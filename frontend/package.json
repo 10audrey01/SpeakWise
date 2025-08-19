@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "start": "expo start",
+    "test": "jest",
+    "test:watch": "jest --watch",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
