@@ -284,6 +284,7 @@ const ButtonText = React.forwardRef<React.ComponentRef<typeof UIButton.Text>, IB
         action,
         class: className,
       })}
+      style={[props.style, { fontFamily: 'Poppins-Medium' }]}
     />
   );
 });
