@@ -1,4 +1,4 @@
-import { Modal, Text } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
@@ -28,6 +28,40 @@ export default function HomeScreen() {
         onRequestClose={() => setModalVisible(false)}
       >
         <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
+          {/* Overlapping purple circles */}
+          <View
+            style={{
+              position: 'absolute',
+              top: insets.top + 75,
+              right: insets.right,
+              zIndex: 2,
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            <View
+              style={{
+                width: 204,
+                height: 192,
+                borderRadius: 100,
+                backgroundColor: '#512888B3', // 70% opacity
+                position: 'absolute',
+                top: -110,
+                right: -100,
+              }}
+            />
+            <View
+              style={{
+                width: 204,
+                height: 192,
+                borderRadius: 100,
+                backgroundColor: '#512888B3', // 70% opacity
+                position: 'absolute',
+                top: -215,
+                right: -35,
+              }}
+            />
+          </View>
           <Button
             onPress={() => setModalVisible(false)}
             style={{
