@@ -17,7 +17,13 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal animationType="slide" presentationStyle="fullScreen" statusBarTranslucent={true} visible={visible}>
+    <Modal
+      animationType="slide"
+      presentationStyle="fullScreen"
+      statusBarTranslucent={true}
+      visible={visible}
+      testID="analysis-modal"
+    >
       <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
         {/* Overlapping purple circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
@@ -34,6 +40,7 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
             zIndex: 1,
             backgroundColor: 'transparent',
           }}
+          testID="close-modal"
         >
           <ButtonText style={{ fontSize: 70, lineHeight: 40, color: 'black' }}>×</ButtonText>
         </Button>
@@ -43,10 +50,14 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
             {loading && (
               <>
                 <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
-                <ActivityIndicator size={48} color="gray" className="mt-4" />
+                <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
               </>
             )}
-            {showNext && <Text className="text-center font-heading text-3xl">Analysis complete!</Text>}
+            {showNext && (
+              <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                Analysis complete!
+              </Text>
+            )}
           </VStack>
         </Center>
       </SafeAreaView>

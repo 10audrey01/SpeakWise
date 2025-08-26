@@ -3,7 +3,6 @@ import { Center } from '@/components/ui/center';
 import { VStack } from '@/components/ui/vstack';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnalysisModal from '@/components/AnalysisModal';
 
 export default function HomeScreen() {

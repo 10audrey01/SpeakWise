@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { config } from './config';
 import { View, ViewProps } from 'react-native';
 import { OverlayProvider } from '@gluestack-ui/overlay';
@@ -15,15 +15,19 @@ export function GluestackUIProvider({
   children?: React.ReactNode;
   style?: ViewProps['style'];
 }) {
-  const { colorScheme, setColorScheme } = useColorScheme();
+  // Use the 'dark' class for manual dark mode toggling with Tailwind (darkMode: 'class').
+  // If mode is 'system', resolve to the current OS color scheme.
+  // This enables both manual and automatic dark mode support.
+  // Note: Without 'darkMode: "class"' in tailwind.config.js, tests will fail when manually setting color scheme.
+  const { colorScheme } = useColorScheme();
 
-  useEffect(() => {
-    setColorScheme(mode);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  const className = useMemo(() => (mode === 'dark' ? 'dark' : ''), [mode]);
+
+  // Map 'system' mode to the current color scheme
+  const resolvedMode: 'light' | 'dark' = mode === 'system' ? (colorScheme === 'dark' ? 'dark' : 'light') : mode;
 
   return (
-    <View style={[config[colorScheme!], { flex: 1, height: '100%', width: '100%' }, props.style]}>
+    <View className={className} style={[config[resolvedMode], { flex: 1, height: '100%', width: '100%' }, props.style]}>
       <OverlayProvider>
         <ToastProvider>{props.children}</ToastProvider>
       </OverlayProvider>
