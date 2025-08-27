@@ -39,10 +39,11 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
             left: insets.left,
             zIndex: 1,
             backgroundColor: 'transparent',
+            height: 70,
           }}
           testID="close-modal"
         >
-          <ButtonText style={{ fontSize: 70, lineHeight: 40, color: 'black' }}>×</ButtonText>
+          <ButtonText style={{ fontSize: 70, lineHeight: 70, color: 'black' }}>×</ButtonText>
         </Button>
         {/* Modal content */}
         <Center className="flex-1 p-6">
