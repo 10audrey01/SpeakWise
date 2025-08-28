@@ -28,7 +28,7 @@ export default function Accordian({ title, children, size, style }: AccordianPro
       isDisabled={false}
       className={`border border-outline-300 w-[100%] overflow-hidden rounded-lg ${style}`}
     >
-      <AccordionItem value={title}>
+      <AccordionItem value={title} testID={`${title.toLowerCase().replace(/\s+/g, "-")}-accordian`}>
         <AccordionHeader>
           <AccordionTrigger>
             {({ isExpanded }: { isExpanded: boolean }) => {

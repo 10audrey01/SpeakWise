@@ -17,6 +17,7 @@ type AnalysisModalProps = {
   onClose: () => void;
 };
 
+// TO BE DELETED ONCE API RESULTS ARE RETURNED
 const mockAnalysisResult: AnalysisResultData = {
   referenceText: 'She sells seashells by the seashore.',
   overallScore: 85,
@@ -76,7 +77,7 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Your feedback:
                   </Text>
-                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                  <Text className="text-center font-heading text-3xl">
                     {analysisResultData?.referenceText}
                   </Text>
                 </CenteredCard>
