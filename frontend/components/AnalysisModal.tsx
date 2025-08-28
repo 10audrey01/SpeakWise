@@ -1,10 +1,14 @@
-import { Modal, View, Text, StyleSheet } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, ButtonText } from '@/components/ui/button';
-import { Center } from '@/components/ui/center';
-import { VStack } from '@/components/ui/vstack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator } from 'react-native';
+import { useState } from 'react';
+import { AccordionContentText } from './ui/accordion';
+import CenteredCard from './CenteredCard';
+import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
+import { AnalysisResultData } from '@/types/AnalysisResultData';
+import CustomAccordion from './CustomAccordion';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -13,8 +17,20 @@ type AnalysisModalProps = {
   onClose: () => void;
 };
 
+// TO BE DELETED ONCE API RESULTS ARE RETURNED
+const mockAnalysisResult: AnalysisResultData = {
+  referenceText: 'She sells seashells by the seashore.',
+  overallScore: 85,
+  potentialIssues: ['Imprecise consonants', 'Slow rate'],
+  phonemeErrors: [
+    { intended: 'sh', given: 's', position: 4 },
+    { intended: 'sh', given: 's', position: 10 },
+  ],
+};
+
 export default function AnalysisModal({ visible, loading, showNext, onClose }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
+  const [analysisResultData, setAnalysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
 
   return (
     <Modal
@@ -46,21 +62,40 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
           <ButtonText style={{ fontSize: 70, lineHeight: 70, color: 'black' }}>×</ButtonText>
         </Button>
         {/* Modal content */}
-        <Center className="flex-1 p-6">
-          <VStack space="md" className="w-full p-6">
-            {loading && (
+        {loading && (
+          <CenteredCard centerStyle="flex-1">
+            <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
+            <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+          </CenteredCard>
+        )}
+        {showNext && (
+          <>
+            {analysisResultData && (
               <>
-                <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
-                <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+                {/* Heading and overall score */}
+                <CenteredCard centerStyle="mt-[200px]">
+                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                    Your feedback:
+                  </Text>
+                  <Text className="text-center font-heading text-3xl">{analysisResultData?.referenceText}</Text>
+                </CenteredCard>
+                {/* Potential issues and phoneme error accordions */}
+                <ScrollView className="grow-0">
+                  <CenteredCard>
+                    <CustomAccordion title="Potential Issues" style="mb-3">
+                      {analysisResultData.potentialIssues.map((issue, index) => (
+                        <AccordionContentText key={index} className="text-[17px]">
+                          {`\u2022 ${issue}`}
+                        </AccordionContentText>
+                      ))}
+                    </CustomAccordion>
+                    <PhonemeErrorsAccordion analysisResultData={analysisResultData}></PhonemeErrorsAccordion>
+                  </CenteredCard>
+                </ScrollView>
               </>
             )}
-            {showNext && (
-              <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                Analysis complete!
-              </Text>
-            )}
-          </VStack>
-        </Center>
+          </>
+        )}
       </SafeAreaView>
     </Modal>
   );

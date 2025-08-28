@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import HomeScreen from '../app/(tabs)/index';
 
@@ -36,7 +36,7 @@ describe('index', () => {
   it('shows next step after loading completes', async () => {
     jest.useFakeTimers();
 
-    const { getByText, queryByTestId, findByTestId } = render(
+    const { getByText, queryByTestId, findByTestId, getByDisplayValue } = render(
       <NavigationContainer>
         <Tab.Navigator>
           <Tab.Screen name="Test" component={HomeScreen} />
@@ -52,7 +52,18 @@ describe('index', () => {
     });
 
     await findByTestId('analysis-complete');
+    const issuesAccordion = await findByTestId('potential-issues-accordion');
+    const phenomeErrorsAccordion = await findByTestId('phoneme-errors-accordion');
+    const { getByText: getByTextWithinPhoneme } = within(phenomeErrorsAccordion);
+    const { getByText: getByTextWithinIssues } = within(issuesAccordion);
+
     expect(queryByTestId('analysis-complete')).toBeTruthy();
+    expect(queryByTestId('potential-issues-accordion')).toBeTruthy();
+    expect(queryByTestId('phoneme-errors-accordion')).toBeTruthy();
+
+    expect(getByTextWithinPhoneme('• "s" instead of "sh"')).toBeTruthy();
+    expect(getByTextWithinIssues('• Slow rate')).toBeTruthy();
+    expect(getByTextWithinIssues('• Imprecise consonants')).toBeTruthy();
 
     jest.useRealTimers();
   });

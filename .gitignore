@@ -33,6 +33,7 @@
 
 # Icon must end with two \r
 Icon
+!frontend/components/ui/icon/
 
 
 # Thumbnails
