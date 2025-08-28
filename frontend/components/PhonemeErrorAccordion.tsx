@@ -1,6 +1,6 @@
 import { AccordionContentText } from './ui/accordion';
-import Accordian from './Accordian';
-import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData'
+import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
+import CustomAccordion from './CustomAccordion';
 
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
@@ -26,13 +26,13 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
  * [reference text]
  * You:
  * [user's spoken text]
- * 
+ *
  * @param param0 - The props for the component.
  * @returns The rendered component.
  */
-export default function PhonemeErrorsAccordian({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
+export default function PhonemeErrorsAccordion({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
   return (
-    <Accordian title="Phoneme Errors">
+    <CustomAccordion title="Phoneme Errors">
       {getUniquePhonemeErrors(analysisResultData.phonemeErrors).map((error, index) => (
         <AccordionContentText key={index} className="mb-8 text-[17px]">
           {`\u2022 "${error.given}" instead of "${error.intended}"`}
@@ -42,6 +42,6 @@ export default function PhonemeErrorsAccordian({ analysisResultData }: { analysi
       <AccordionContentText className="mb-6 text-[17px]">{analysisResultData.referenceText}</AccordionContentText>
       <AccordionContentText className="mb-2 text-[17px]">You:</AccordionContentText>
       <AccordionContentText className="mb-2 text-[17px]">{analysisResultData.referenceText}</AccordionContentText>
-    </Accordian>
+    </CustomAccordion>
   );
 }

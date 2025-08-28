@@ -10,7 +10,7 @@ import {
 import { ChevronUpIcon, ChevronDownIcon } from '@/components/ui/icon';
 import { ReactNode } from 'react';
 
-type AccordianProps = {
+type AccordionProps = {
   title: string;
   children: ReactNode;
   size?: 'sm' | 'md' | 'lg';
@@ -18,7 +18,7 @@ type AccordianProps = {
 };
 
 
-export default function Accordian({ title, children, size, style }: AccordianProps) {
+export default function CustomAccordion({ title, children, size, style }: AccordionProps) {
   return (
     <Accordion
       size={size || "md"}
@@ -28,7 +28,7 @@ export default function Accordian({ title, children, size, style }: AccordianPro
       isDisabled={false}
       className={`border border-outline-300 w-[100%] overflow-hidden rounded-lg ${style}`}
     >
-      <AccordionItem value={title} testID={`${title.toLowerCase().replace(/\s+/g, "-")}-accordian`}>
+      <AccordionItem value={title} testID={`${title.toLowerCase().replace(/\s+/g, "-")}-accordion`}>
         <AccordionHeader>
           <AccordionTrigger>
             {({ isExpanded }: { isExpanded: boolean }) => {

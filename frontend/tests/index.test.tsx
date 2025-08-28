@@ -52,14 +52,14 @@ describe('index', () => {
     });
 
     await findByTestId('analysis-complete');
-    const issuesAccordian = await findByTestId('potential-issues-accordian');
-    const phenomeErrorsAccordian = await findByTestId('phoneme-errors-accordian');
-    const { getByText: getByTextWithinPhoneme } = within(phenomeErrorsAccordian);
-    const { getByText: getByTextWithinIssues } = within(issuesAccordian);
+    const issuesAccordion = await findByTestId('potential-issues-accordion');
+    const phenomeErrorsAccordion = await findByTestId('phoneme-errors-accordion');
+    const { getByText: getByTextWithinPhoneme } = within(phenomeErrorsAccordion);
+    const { getByText: getByTextWithinIssues } = within(issuesAccordion);
 
     expect(queryByTestId('analysis-complete')).toBeTruthy();
-    expect(queryByTestId('potential-issues-accordian')).toBeTruthy();
-    expect(queryByTestId('phoneme-errors-accordian')).toBeTruthy();
+    expect(queryByTestId('potential-issues-accordion')).toBeTruthy();
+    expect(queryByTestId('phoneme-errors-accordion')).toBeTruthy();
 
     expect(getByTextWithinPhoneme('• "s" instead of "sh"')).toBeTruthy();
     expect(getByTextWithinIssues('• Slow rate')).toBeTruthy();

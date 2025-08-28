@@ -4,11 +4,11 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator } from 'react-native';
 import { useState } from 'react';
-import Accordian from './Accordian';
 import { AccordionContentText } from './ui/accordion';
 import CenteredCard from './CenteredCard';
-import PhonemeErrorsAccordian from './PhonemeErrorAccordian';
+import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
+import CustomAccordion from './CustomAccordion';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -72,26 +72,24 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
           <>
             {analysisResultData && (
               <>
-              {/* Heading and overall score */}
+                {/* Heading and overall score */}
                 <CenteredCard centerStyle="mt-[200px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Your feedback:
                   </Text>
-                  <Text className="text-center font-heading text-3xl">
-                    {analysisResultData?.referenceText}
-                  </Text>
+                  <Text className="text-center font-heading text-3xl">{analysisResultData?.referenceText}</Text>
                 </CenteredCard>
-                {/* Potential issues and phoneme error accordians */}
+                {/* Potential issues and phoneme error accordions */}
                 <ScrollView className="grow-0">
                   <CenteredCard>
-                    <Accordian title="Potential Issues" style="mb-3">
+                    <CustomAccordion title="Potential Issues" style="mb-3">
                       {analysisResultData.potentialIssues.map((issue, index) => (
                         <AccordionContentText key={index} className="text-[17px]">
                           {`\u2022 ${issue}`}
                         </AccordionContentText>
                       ))}
-                    </Accordian>
-                    <PhonemeErrorsAccordian analysisResultData={analysisResultData}></PhonemeErrorsAccordian>
+                    </CustomAccordion>
+                    <PhonemeErrorsAccordion analysisResultData={analysisResultData}></PhonemeErrorsAccordion>
                   </CenteredCard>
                 </ScrollView>
               </>
