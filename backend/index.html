@@ -14,6 +14,7 @@
         button:hover { background-color: #0056b3; }
         #status-container { margin-top: 20px; background: #e9ecef; padding: 15px; border-radius: 8px; }
         pre { background-color: #333; color: #f4f4f4; padding: 15px; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; }
+        .correct { background-color: #28a745; color: white; }
     </style>
 </head>
 <body>
@@ -39,71 +40,56 @@
     </div>
 
     <script>
-        // --- TypeScript Code to Interact with the API ---
-
         const API_BASE_URL = "http://localhost:8000";
-
         const form = document.getElementById('analysis-form');
         const statusMessage = document.getElementById('status-message');
         const resultOutput = document.getElementById('result-output');
 
-        // Function to poll the results endpoint
         const pollForResult = async (analysisId) => {
             statusMessage.textContent = `Polling for results for ID: ${analysisId}...`;
-
             const intervalId = setInterval(async () => {
                 try {
                     const response = await fetch(`${API_BASE_URL}/analysis/${analysisId}`);
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! Status: ${response.status}`);
-                    }
+                    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                    
                     const data = await response.json();
-
                     statusMessage.textContent = `Status: ${data.status}. ${data.message || ''}`;
 
-                    // If the job is completed, stop polling and show the result
                     if (data.status === 'completed') {
                         clearInterval(intervalId);
                         statusMessage.textContent = `Status: ${data.status}. Analysis complete!`;
-                        // The final result is now nested inside a 'result' key
-                        resultOutput.textContent = JSON.stringify(data.result, null, 2);
+                        
+                        // --- NEW: Check for the isCorrect flag ---
+                        if (data.result.isCorrect) {
+                            resultOutput.classList.add('correct');
+                            resultOutput.textContent = `✅ Correctly Pronounced!\n\nOverall Score: ${data.result.overallScore}`;
+                        } else {
+                            resultOutput.classList.remove('correct');
+                            resultOutput.textContent = JSON.stringify(data.result, null, 2);
+                        }
                     }
-
                 } catch (error) {
                     console.error('Polling error:', error);
                     statusMessage.textContent = `Error polling for results: ${error.message}`;
                     clearInterval(intervalId);
                 }
-            }, 3000); // Poll every 3 seconds
+            }, 3000);
         };
 
-        // Event listener for the form submission
         form.addEventListener('submit', async (event) => {
-            event.preventDefault(); // Prevent the browser from reloading the page
-
+            event.preventDefault();
             statusMessage.textContent = 'Submitting request...';
             resultOutput.textContent = 'No result yet.';
-
+            resultOutput.classList.remove('correct');
             const formData = new FormData(form);
 
             try {
-                // Step 1: POST the data to start the analysis
-                const response = await fetch(`${API_BASE_URL}/analysis`, {
-                    method: 'POST',
-                    body: formData, // No 'Content-Type' header needed; the browser sets it for FormData
-                });
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
-
+                const response = await fetch(`${API_BASE_URL}/analysis`, { method: 'POST', body: formData });
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                
                 const data = await response.json();
                 statusMessage.textContent = `Status: ${data.status}. ${data.message}`;
-
-                // Step 2: Start polling for the result using the returned analysisId
-                if (data.analysisId) {
-                    pollForResult(data.analysisId);
-                }
+                if (data.analysisId) pollForResult(data.analysisId);
 
             } catch (error) {
                 console.error('Submission error:', error);
