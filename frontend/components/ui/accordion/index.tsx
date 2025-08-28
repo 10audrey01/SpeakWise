@@ -40,7 +40,7 @@ const accordionItemStyle = tva({
   },
 });
 const accordionTitleTextStyle = tva({
-  base: 'text-typography-900 font-bold flex-1 text-left',
+  base: 'text-typography-900 font-medium flex-1 text-left',
   parentVariants: {
     size: {
       sm: 'text-sm',
@@ -63,7 +63,7 @@ const accordionIconStyle = tva({
   },
 });
 const accordionContentTextStyle = tva({
-  base: 'text-typography-700 font-normal',
+  base: 'text-typography-700 font-body',
   parentVariants: {
     size: {
       sm: 'text-sm',

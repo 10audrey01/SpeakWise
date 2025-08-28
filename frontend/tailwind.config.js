@@ -176,6 +176,7 @@ module.exports = {
       },
       fontFamily: {
         heading: ['Poppins-Bold'],
+        medium: ['Poppins-Medium'],
         body: ['Poppins-Regular'],
         mono: undefined,
         roboto: ['Roboto', 'sans-serif'],
