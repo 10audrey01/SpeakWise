@@ -48,6 +48,7 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
               action="primary"
               className="bg-primary-500"
               style={{
+                backgroundColor: '#512888',
                 marginTop: 8,
                 paddingHorizontal: 12,
                 paddingVertical: 6,
@@ -55,8 +56,8 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
                 alignItems: 'center',
               }}
             >
-              <ButtonIcon as={PlayIcon}></ButtonIcon>
               <ButtonText>Coach</ButtonText>
+              <ButtonIcon as={PlayIcon} fill="transparent"></ButtonIcon>
             </Button>
           </ButtonGroup>
         </View>
