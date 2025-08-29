@@ -1,6 +1,8 @@
-import { AccordionContentText } from './ui/accordion';
+import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
+import { AccordionContentText } from './ui/accordion';
+import { Button, ButtonText } from './ui/button';
 
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
@@ -34,9 +36,14 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
   return (
     <CustomAccordion title="Phoneme Errors">
       {getUniquePhonemeErrors(analysisResultData.phonemeErrors).map((error, index) => (
-        <AccordionContentText key={index} className="mb-8 text-[17px]">
-          {`\u2022 "${error.given}" instead of "${error.intended}"`}
-        </AccordionContentText>
+        <View key={index} className="mb-8">
+          <AccordionContentText className="text-[17px]">
+            {`\u2022 "${error.given}" instead of "${error.intended}"`}
+          </AccordionContentText>
+          <Button size="md" variant="solid" action="primary" className="bg-primary-500">
+            <ButtonText>Coach</ButtonText>
+          </Button>
+        </View>
       ))}
       <AccordionContentText className="mb-2 text-[17px]">Target:</AccordionContentText>
       <AccordionContentText className="mb-6 text-[17px]">{analysisResultData.referenceText}</AccordionContentText>
