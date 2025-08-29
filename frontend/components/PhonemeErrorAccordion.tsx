@@ -2,7 +2,8 @@ import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
 import { AccordionContentText } from './ui/accordion';
-import { Button, ButtonText } from './ui/button';
+import { Button, ButtonGroup, ButtonIcon, ButtonText } from './ui/button';
+import { PlayIcon } from './ui/icon';
 
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
@@ -40,9 +41,24 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
           <AccordionContentText className="text-[17px]">
             {`\u2022 "${error.given}" instead of "${error.intended}"`}
           </AccordionContentText>
-          <Button size="md" variant="solid" action="primary" className="bg-primary-500">
-            <ButtonText>Coach</ButtonText>
-          </Button>
+          <ButtonGroup>
+            <Button
+              size="sm"
+              variant="solid"
+              action="primary"
+              className="bg-primary-500"
+              style={{
+                marginTop: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 6,
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              <ButtonIcon as={PlayIcon}></ButtonIcon>
+              <ButtonText>Coach</ButtonText>
+            </Button>
+          </ButtonGroup>
         </View>
       ))}
       <AccordionContentText className="mb-2 text-[17px]">Target:</AccordionContentText>
