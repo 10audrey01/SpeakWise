@@ -1,0 +1,57 @@
+import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from "@/types/AnalysisResultData";
+
+// CHANGE TO BACKEND IP ADDRESS
+const API_BASE_URL = 'http://{IPv4 Address}:8000'; 
+
+/**
+ * Submit an audio file for pronunciation analysis
+ * @param referenceText The text that should be pronounced
+ * @param audioFile The audio file containing the pronunciation
+ * @returns Promise with the analysis job information
+ */
+export async function submitAnalysis (
+  referenceText: string,
+  audioFile: File
+): Promise<AnalysisJobStatusResponse>{
+  // Match backend expectation for form-data
+  const formData = new FormData();
+  formData.append('referenceText', referenceText);
+  formData.append('audioData', audioFile);
+  const response = await fetch(`${API_BASE_URL}/analysis`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to submit analysis: ${response.status}`);
+  }
+  const result: AnalysisJobStatusResponse = await response.json();
+  return result;
+};
+
+/**
+ * Check the status of an analysis job or get the completed results
+ * @param analysisId The ID of the analysis job
+ * @returns Promise with either job status or completed results
+ */
+export async function getAnalysisResult(
+  analysisId: string
+): Promise<AnalysisJobStatusResponse | AnalysisCompletedResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/analysis/${analysisId}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to submit analysis: ${response.status}`);
+    }
+
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
