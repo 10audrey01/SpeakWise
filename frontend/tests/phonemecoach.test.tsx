@@ -3,12 +3,17 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import React, { ReactNode } from 'react';
 import PhonemeErrorsAccordion from '../components/PhonemeErrorAccordion';
 // This test case checks that the PhonemeErrorsAccordion component:
-// - Renders a "Coach" button for each phoneme error in the provided mock data.
-// - Verifies the number of "Coach" buttons matches the number of phoneme errors.
+// - Renders a "Sample" button for each phoneme error in the provided mock data.
+// - Verifies the number of "Sample" buttons matches the number of phoneme errors.
 // - Simulates a press event on each button to ensure it is interactive.
 // It does not check the actual log output or callback, but confirms the buttons are rendered and can be pressed.
 
 // Mock Animated to prevent async updates
+jest.mock('@expo/vector-icons', () => ({
+  ...jest.requireActual('@expo/vector-icons'),
+  FontAwesome: () => null, // or your icon component name
+}));
+
 jest.mock('react-native', () => {
   const RN = jest.requireActual('react-native');
 
@@ -45,7 +50,7 @@ describe('PhonemeErrorsAccordion', () => {
     jest.clearAllMocks();
   });
 
-  it('renders a Coach button for each phoneme error', () => {
+  it('renders a Sample button for each phoneme error', () => {
     // ARRANGE
     const { getAllByText } = render(
       <TestWrapper>
@@ -54,7 +59,7 @@ describe('PhonemeErrorsAccordion', () => {
     );
 
     // ASSERT
-    const coachButtons = getAllByText('Coach');
+    const coachButtons = getAllByText('Sample');
     expect(coachButtons.length).toBe(mockAnalysisResultData.phonemeErrors.length);
   });
 
@@ -65,7 +70,7 @@ describe('PhonemeErrorsAccordion', () => {
       </TestWrapper>,
     );
 
-    const coachButtons = getAllByText('Coach');
+    const coachButtons = getAllByText('Sample');
     for (const button of coachButtons) {
       await act(async () => {
         fireEvent.press(button);

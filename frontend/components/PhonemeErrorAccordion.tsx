@@ -1,9 +1,9 @@
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
 import { AccordionContentText } from './ui/accordion';
-import { Button, ButtonIcon, ButtonText } from './ui/button';
-import { PlayIcon } from './ui/icon';
+import { Button, ButtonText } from './ui/button';
 
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
@@ -51,11 +51,11 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
               marginLeft: 0,
             }}
             onPress={() => {
-              console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
+              console.log(`Sample button clicked for error: given="${error.given}", intended="${error.intended}"`);
             }}
           >
-            <ButtonText className="text-[13px] font-semibold text-white">Coach</ButtonText>
-            <ButtonIcon as={PlayIcon} className="ml-1 h-3.5 w-3.5" fill="transparent" />
+            <ButtonText className="text-[13px] font-semibold text-white">Sample</ButtonText>
+            <FontAwesome name="volume-up" size={15} color="white" />
           </Button>
         </View>
       ))}
