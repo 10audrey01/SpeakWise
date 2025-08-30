@@ -1,6 +1,6 @@
 import { Modal, View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, ButtonText } from '@/components/ui/button';
+import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator } from 'react-native';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import CenteredCard from './CenteredCard';
 import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -101,39 +102,46 @@ export default function AnalysisModal({ visible, loading, showNext, onClose, onP
             )}
           </>
         )}
+        {/* Coach and You Buttons and Bar */}
         {showNext && (
-        <View
-          style={[
-            styles.bottomBar,
-            { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 },
-          ]}
-          testID="analysis-bottom-bar"
-        >
-          <View style={styles.bottomButtons}>
-            <Button
-              action="primary"
-              size="lg"
-              onPress={onPressCoach}
-              disabled={!!loading || !!coachDisabled}
-              className="flex-1 bg-[#512888]" 
-              testID="btn-coach"
-            >
-              <ButtonText size="lg">Coach</ButtonText>
-            </Button>
+          <View
+            style={[
+              styles.bottomBar,
+              { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 },
+            ]}
+            testID="analysis-bottom-bar"
+          >
+            <View style={styles.bottomButtons}>
+              <Button
+                action="primary"
+                size="lg"
+                onPress={onPressCoach}
+                disabled={!!coachDisabled || !!loading}
+                className="flex-1 bg-[#512888]"
+                testID="btn-coach"
+              >
+                <ButtonText size="lg" className="mr-2 text-white">
+                  Coach
+                </ButtonText>
+                <FontAwesome name="volume-up" size={20} color="white" />
+              </Button>
 
-            <Button
-              action="primary"
-              size="lg"
-              onPress={onPressYou}
-              disabled={!!loading || !!youDisabled}
-              className="flex-1 bg-[#512888]" 
-              testID="btn-you"
-            >
-              <ButtonText size="lg">You</ButtonText>
-            </Button>
+              <Button
+                action="primary"
+                size="lg"
+                onPress={onPressYou}
+                disabled={!!youDisabled || !!loading}
+                className="flex-1 bg-[#512888]"
+                testID="btn-you"
+              >
+                <ButtonText size="lg" className="mr-2 text-white">
+                  You
+                </ButtonText>
+                <FontAwesome name="volume-up" size={20} color="white" />
+              </Button>
+            </View>
           </View>
-        </View>
-      )}
+        )}
       </SafeAreaView>
     </Modal>
   );
