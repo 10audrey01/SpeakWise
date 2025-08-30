@@ -15,6 +15,11 @@ type AnalysisModalProps = {
   loading: boolean;
   showNext: boolean;
   onClose: () => void;
+
+  onPressCoach?: () => void;
+  onPressYou?: () => void;
+  coachDisabled?: boolean;
+  youDisabled?: boolean;
 };
 
 // TO BE DELETED ONCE API RESULTS ARE RETURNED
@@ -28,7 +33,7 @@ const mockAnalysisResult: AnalysisResultData = {
   ],
 };
 
-export default function AnalysisModal({ visible, loading, showNext, onClose }: AnalysisModalProps) {
+export default function AnalysisModal({ visible, loading, showNext, onClose, onPressCoach, onPressYou, coachDisabled, youDisabled }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [analysisResultData, setAnalysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
 
@@ -96,6 +101,39 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
             )}
           </>
         )}
+        {showNext && (
+        <View
+          style={[
+            styles.bottomBar,
+            { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 },
+          ]}
+          testID="analysis-bottom-bar"
+        >
+          <View style={styles.bottomButtons}>
+            <Button
+              action="primary"
+              size="lg"
+              onPress={onPressCoach}
+              disabled={!!loading || !!coachDisabled}
+              className="flex-1 bg-[#512888]" 
+              testID="btn-coach"
+            >
+              <ButtonText size="lg">Coach</ButtonText>
+            </Button>
+
+            <Button
+              action="primary"
+              size="lg"
+              onPress={onPressYou}
+              disabled={!!loading || !!youDisabled}
+              className="flex-1 bg-[#512888]" 
+              testID="btn-you"
+            >
+              <ButtonText size="lg">You</ButtonText>
+            </Button>
+          </View>
+        </View>
+      )}
       </SafeAreaView>
     </Modal>
   );
@@ -129,5 +167,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -210,
     right: -35,
+  },
+  bottomBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 12,
+    backgroundColor: 'white',
+    paddingTop: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 }, 
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 6,
+  },
+  bottomButtons: {
+    flexDirection: 'row',
+    gap: 12,
   },
 });
