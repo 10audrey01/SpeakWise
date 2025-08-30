@@ -11,12 +11,17 @@ const API_BASE_URL = 'http://{IPv4 Address}:8000';
  */
 export async function submitAnalysis (
   referenceText: string,
-  audioFile: File
+  audioFile: AudioFileObject
 ): Promise<AnalysisJobStatusResponse>{
   // Match backend expectation for form-data
   const formData = new FormData();
   formData.append('referenceText', referenceText);
-  formData.append('audioData', audioFile);
+  formData.append('audioData', {
+    uri: audioFile.uri,
+    name: audioFile.name,
+    type: audioFile.type,
+  } as any);
+  console.log(formData)
   const response = await fetch(`${API_BASE_URL}/analysis`, {
     method: 'POST',
     body: formData,

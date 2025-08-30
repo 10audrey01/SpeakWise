@@ -1,4 +1,4 @@
-import { getAnalysisResult, submitAnalysis } from "@/services/analysisService";
+import { getAnalysisResult, submitAnalysis, AudioFileObject } from "@/services/analysisService";
 import { AnalysisCompletedResponse, AnalysisResultData } from "@/types/AnalysisResultData";
 import { useState } from "react";
 
@@ -14,10 +14,10 @@ export default function useSpeechAnalysis() {
   /**
    * Submit speech for analysis and poll for results
    * @param {string} referenceText - The expected text that should match the audio
-   * @param {File} audioFile - The audio file containing speech to be analyzed
+   * @param {AudioFileObject} audioFile - The audio file containing speech to be analyzed
    * @returns {Promise<AnalysisResultData | null>} Promise resolving to analysis results or null if failed
    */
-  async function analyseSpeech(referenceText: string, audioFile: File): Promise<AnalysisResultData | null>{
+  async function analyseSpeech(referenceText: string, audioFile: AudioFileObject): Promise<AnalysisResultData | null>{
     setIsLoading(true);
     setError(null);
     try {
