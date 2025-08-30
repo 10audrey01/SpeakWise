@@ -1,14 +1,13 @@
-import { Modal, View, Text, StyleSheet, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal, View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, ButtonText } from '@/components/ui/button';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ActivityIndicator } from 'react-native';
 import { useState } from 'react';
 import { AccordionContentText } from './ui/accordion';
 import CenteredCard from './CenteredCard';
 import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
+import ExitConfirmationDialog from './ExitConfirmationDialog';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -30,7 +29,21 @@ const mockAnalysisResult: AnalysisResultData = {
 
 export default function AnalysisModal({ visible, loading, showNext, onClose }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [analysisResultData, setAnalysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
+  const [analysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
+  const [showExitDialog, setShowExitDialog] = useState(false);
+
+  const handleClosePress = () => {
+    setShowExitDialog(true);
+  };
+
+  const handleCancelExit = () => {
+    setShowExitDialog(false);
+  };
+
+  const handleConfirmExit = () => {
+    setShowExitDialog(false);
+    onClose();
+  };
 
   return (
     <Modal
@@ -48,7 +61,7 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
         </View>
         {/* Close button */}
         <Button
-          onPress={onClose}
+          onPress={handleClosePress}
           style={{
             position: 'absolute',
             top: insets.top,
@@ -96,6 +109,13 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
             )}
           </>
         )}
+        
+        {/* Exit Confirmation Dialog */}
+        <ExitConfirmationDialog
+          isOpen={showExitDialog}
+          onClose={handleCancelExit}
+          onConfirm={handleConfirmExit}
+        />
       </SafeAreaView>
     </Modal>
   );
