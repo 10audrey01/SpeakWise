@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
 import { AccordionContentText } from './ui/accordion';
-import { Button, ButtonGroup, ButtonIcon, ButtonText } from './ui/button';
+import { Button, ButtonIcon, ButtonText } from './ui/button';
 import { PlayIcon } from './ui/icon';
 
 /**
@@ -37,29 +37,26 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
   return (
     <CustomAccordion title="Phoneme Errors">
       {getUniquePhonemeErrors(analysisResultData.phonemeErrors).map((error, index) => (
-        <View key={index} className="mb-8">
-          <AccordionContentText className="text-[17px]">
+        <View key={index} className="mb-6">
+          <AccordionContentText className="mb-2 text-[17px]">
             {`\u2022 "${error.given}" instead of "${error.intended}"`}
           </AccordionContentText>
-          <ButtonGroup>
-            <Button
-              size="sm"
-              variant="solid"
-              action="primary"
-              className="bg-primary-500"
-              style={{
-                backgroundColor: '#512888',
-                marginTop: 8,
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}
-            >
-              <ButtonText>Coach</ButtonText>
-              <ButtonIcon as={PlayIcon} fill="transparent"></ButtonIcon>
-            </Button>
-          </ButtonGroup>
+          <Button
+            size="sm"
+            variant="solid"
+            action="primary"
+            className="flex-row items-center self-start px-3 py-1"
+            style={{
+              backgroundColor: '#512888',
+              marginLeft: 0,
+            }}
+            onPress={() => {
+              console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
+            }}
+          >
+            <ButtonText className="text-[13px] font-semibold text-white">Coach</ButtonText>
+            <ButtonIcon as={PlayIcon} className="ml-1 h-3.5 w-3.5" fill="transparent" />
+          </Button>
         </View>
       ))}
       <AccordionContentText className="mb-2 text-[17px]">Target:</AccordionContentText>
