@@ -14,6 +14,8 @@ type AnalysisModalProps = {
   loading: boolean;
   showNext: boolean;
   onClose: () => void;
+  onSessionPause: () => void;
+  onSessionResume: () => void;
 };
 
 // TO BE DELETED ONCE API RESULTS ARE RETURNED
@@ -27,22 +29,24 @@ const mockAnalysisResult: AnalysisResultData = {
   ],
 };
 
-export default function AnalysisModal({ visible, loading, showNext, onClose }: AnalysisModalProps) {
+export default function AnalysisModal({ visible, loading, showNext, onClose, onSessionPause, onSessionResume }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [analysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
   const [showExitDialog, setShowExitDialog] = useState(false);
 
   const handleClosePress = () => {
     setShowExitDialog(true);
+    onSessionPause(); // Pause the session when exit dialog opens
   };
 
   const handleCancelExit = () => {
     setShowExitDialog(false);
+    onSessionResume(); // Resume the session when user cancels exit
   };
 
   const handleConfirmExit = () => {
     setShowExitDialog(false);
-    onClose();
+    onClose(); // This will also clear the timer in the parent component
   };
 
   return (
