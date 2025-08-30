@@ -7,6 +7,9 @@ import HomeScreen from '../app/(tabs)/index';
 const Tab = createBottomTabNavigator();
 
 describe('index', () => {
+  afterEach(() => {
+    jest.clearAllTimers();
+  });
   it('renders Analyse Speech button', () => {
     const { getByText } = render(
       <NavigationContainer>
@@ -35,8 +38,8 @@ describe('index', () => {
 
   it('shows next step after loading completes', async () => {
     jest.useFakeTimers();
-
-    const { getByText, queryByTestId, findByTestId, getByDisplayValue } = render(
+    
+    const { getByText, queryByTestId, findByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
           <Tab.Screen name="Test" component={HomeScreen} />
@@ -64,12 +67,12 @@ describe('index', () => {
     expect(getByTextWithinPhoneme('• "s" instead of "sh"')).toBeTruthy();
     expect(getByTextWithinIssues('• Slow rate')).toBeTruthy();
     expect(getByTextWithinIssues('• Imprecise consonants')).toBeTruthy();
-
+    
     jest.useRealTimers();
   });
 
-  it('closes modal when onClose is called', () => {
-    const { getByText, queryByTestId } = render(
+  it('opens exit confirmation dialog when close button is pressed', () => {
+    const { getByText, queryByTestId, getByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
           <Tab.Screen name="Test" component={HomeScreen} />
@@ -78,11 +81,39 @@ describe('index', () => {
     );
     const button = getByText(/Analyse Speech/i);
     fireEvent.press(button);
-    // Simulate closing modal
-    const closeButton = queryByTestId('close-modal');
-    if (closeButton) {
-      fireEvent.press(closeButton);
-    }
+    
+    // Modal should be visible
+    expect(queryByTestId('analysis-modal')).toBeTruthy();
+    
+    // Click close button - should open exit confirmation dialog
+    const closeButton = getByTestId('close-modal');
+    fireEvent.press(closeButton);
+    
+    // Exit confirmation dialog should appear
+    expect(getByText('Are you sure you want to exit?')).toBeTruthy();
+    expect(queryByTestId('analysis-modal')).toBeTruthy(); // Modal should still be open
+  });
+
+  it('closes modal when exit is confirmed', () => {
+    const { getByText, queryByTestId, getByTestId } = render(
+      <NavigationContainer>
+        <Tab.Navigator>
+          <Tab.Screen name="Test" component={HomeScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>,
+    );
+    const button = getByText(/Analyse Speech/i);
+    fireEvent.press(button);
+    
+    // Click close button to open exit dialog
+    const closeButton = getByTestId('close-modal');
+    fireEvent.press(closeButton);
+    
+    // Confirm exit
+    const confirmButton = getByText('Confirm');
+    fireEvent.press(confirmButton);
+    
+    // Modal should now be closed
     expect(queryByTestId('analysis-modal')).toBeNull();
   });
 });

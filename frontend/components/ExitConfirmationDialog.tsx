@@ -22,6 +22,7 @@ export default function ExitConfirmationDialog({
       visible={isOpen}
       animationType="fade"
       onRequestClose={onClose}
+      testID="exit-confirmation-modal"
     >
       <View style={{ 
         flex: 1, 
@@ -61,6 +62,7 @@ export default function ExitConfirmationDialog({
               variant="outline"
               size="sm"
               onPress={onClose}
+              testID="close-dialog-button"
               style={{ 
                 padding: 4,
                 borderColor: 'transparent',
