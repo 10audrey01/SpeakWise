@@ -22,6 +22,7 @@ export default function ExitConfirmationDialog({
       visible={isOpen}
       animationType="fade"
       onRequestClose={onClose}
+      statusBarTranslucent={true}
       testID="exit-confirmation-modal"
     >
       <View className="flex-1 justify-center items-center bg-black/50">
