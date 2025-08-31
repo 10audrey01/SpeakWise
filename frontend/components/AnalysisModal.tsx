@@ -23,7 +23,6 @@ const mockAnalysisResult: AnalysisResultData = {
   phonemeErrors: [
     { intended: 'sh', given: 's', position: 4 },
     { intended: 'sh', given: 's', position: 10 },
-    { intended: 'a', given: 'e', position: 11 },
   ],
 };
 
