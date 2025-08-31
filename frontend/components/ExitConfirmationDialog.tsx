@@ -4,9 +4,9 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
 interface ExitConfirmationDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
+  readonly onConfirm: () => void;
 }
 
 export default function ExitConfirmationDialog({ 
@@ -24,38 +24,11 @@ export default function ExitConfirmationDialog({
       onRequestClose={onClose}
       testID="exit-confirmation-modal"
     >
-      <View style={{ 
-        flex: 1, 
-        justifyContent: 'center', 
-        alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)' 
-      }}>
-        <View style={{
-          backgroundColor: 'white',
-          borderRadius: 12,
-          padding: 24,
-          margin: 20,
-          maxWidth: 340,
-          width: '90%',
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.25,
-          shadowRadius: 8,
-          elevation: 5,
-        }}>
+      <View className="flex-1 justify-center items-center bg-black/50">
+        <View className="bg-white rounded-xl p-6 mx-5 max-w-[340px] w-[90%] shadow-lg">
           {/* Header with title and close button */}
-          <View style={{ 
-            flexDirection: 'row', 
-            justifyContent: 'space-between', 
-            alignItems: 'center',
-            marginBottom: 16 
-          }}>
-            <Text style={{
-              fontSize: 18,
-              fontWeight: '600',
-              color: '#1F2937',
-              fontFamily: 'Poppins-Medium'
-            }}>
+          <View className="flex-row justify-between items-center mb-4">
+            <Text className="text-lg font-semibold text-gray-800 font-[Poppins-Medium]">
               Are you sure you want to exit?
             </Text>
             <Button
@@ -63,50 +36,28 @@ export default function ExitConfirmationDialog({
               size="sm"
               onPress={onClose}
               testID="close-dialog-button"
-              style={{ 
-                padding: 4,
-                borderColor: 'transparent',
-                backgroundColor: 'transparent'
-              }}
+              className="p-1 border-transparent bg-transparent"
             >
               <IconSymbol name="xmark" size={20} color="#6B7280" />
             </Button>
           </View>
 
           {/* Body text */}
-          <View style={{ marginBottom: 24 }}>
-            <Text style={{
-              fontSize: 14,
-              lineHeight: 20,
-              color: '#6B7280',
-              fontFamily: 'Poppins-Regular'
-            }}>
+          <View className="mb-6">
+            <Text className="text-sm leading-5 text-gray-500 font-[Poppins-Regular]">
               If you exit now, you might miss feedback from the remaining prompts. Do you still want to leave?
             </Text>
           </View>
 
           {/* Footer buttons */}
-          <View style={{ 
-            flexDirection: 'row', 
-            justifyContent: 'flex-end',
-            gap: 12 
-          }}>
+          <View className="flex-row justify-end gap-3">
             <Button
               variant="outline"
               size="sm"
               onPress={onClose}
-              style={{
-                paddingHorizontal: 20,
-                paddingVertical: 8,
-                borderColor: '#D1D5DB',
-                backgroundColor: 'transparent'
-              }}
+              className="px-5 py-2 border-gray-300 bg-transparent"
             >
-              <ButtonText style={{ 
-                color: '#6B7280',
-                fontFamily: 'Poppins-Medium',
-                fontSize: 14
-              }}>
+              <ButtonText className="text-gray-500 font-[Poppins-Medium] text-sm">
                 Cancel
               </ButtonText>
             </Button>
@@ -114,17 +65,9 @@ export default function ExitConfirmationDialog({
             <Button
               size="sm"
               onPress={onConfirm}
-              style={{
-                paddingHorizontal: 20,
-                paddingVertical: 8,
-                backgroundColor: '#7C3AED',
-              }}
+              className="px-5 py-2 bg-violet-600"
             >
-              <ButtonText style={{ 
-                color: 'white',
-                fontFamily: 'Poppins-Medium',
-                fontSize: 14
-              }}>
+              <ButtonText className="text-white font-[Poppins-Medium] text-sm">
                 Confirm
               </ButtonText>
             </Button>

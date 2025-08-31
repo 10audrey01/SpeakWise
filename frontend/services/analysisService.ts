@@ -1,7 +1,7 @@
 import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from "@/types/AnalysisResultData";
 
 // CHANGE TO BACKEND IP ADDRESS
-const API_BASE_URL = 'http://192.168.1.21:8000';
+const API_BASE_URL = 'http://{localhost}:8000';
 
 
 export type AudioFileObject = {
