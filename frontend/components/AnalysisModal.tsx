@@ -13,25 +13,14 @@ type AnalysisModalProps = {
   visible: boolean;
   loading: boolean;
   showNext: boolean;
+  speechResult: AnalysisResultData | null;
   onClose: () => void;
   onSessionPause: () => void;
   onSessionResume: () => void;
 };
 
-// TO BE DELETED ONCE API RESULTS ARE RETURNED
-const mockAnalysisResult: AnalysisResultData = {
-  referenceText: 'She sells seashells by the seashore.',
-  overallScore: 85,
-  potentialIssues: ['Imprecise consonants', 'Slow rate'],
-  phonemeErrors: [
-    { intended: 'sh', given: 's', position: 4 },
-    { intended: 'sh', given: 's', position: 10 },
-  ],
-};
-
-export default function AnalysisModal({ visible, loading, showNext, onClose, onSessionPause, onSessionResume }: AnalysisModalProps) {
+export default function AnalysisModal({ visible, loading, showNext, speechResult, onClose, onSessionPause, onSessionResume }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [analysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
   const [showExitDialog, setShowExitDialog] = useState(false);
 
   const handleClosePress = () => {
@@ -87,26 +76,26 @@ export default function AnalysisModal({ visible, loading, showNext, onClose, onS
         )}
         {showNext && (
           <>
-            {analysisResultData && (
+            {speechResult && (
               <>
                 {/* Heading and overall score */}
                 <CenteredCard centerStyle="mt-[200px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Your feedback:
                   </Text>
-                  <Text className="text-center font-heading text-3xl">{analysisResultData?.referenceText}</Text>
+                  <Text className="text-center font-heading text-3xl">{speechResult?.referenceText}</Text>
                 </CenteredCard>
                 {/* Potential issues and phoneme error accordions */}
                 <ScrollView className="grow-0">
                   <CenteredCard>
                     <CustomAccordion title="Potential Issues" style="mb-3">
-                      {analysisResultData.potentialIssues.map((issue, index) => (
+                      {speechResult.potentialIssues.map((issue, index) => (
                         <AccordionContentText key={index} className="text-[17px]">
                           {`\u2022 ${issue}`}
                         </AccordionContentText>
                       ))}
                     </CustomAccordion>
-                    <PhonemeErrorsAccordion analysisResultData={analysisResultData}></PhonemeErrorsAccordion>
+                    <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
                   </CenteredCard>
                 </ScrollView>
               </>

@@ -1,12 +1,44 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
-import { act, fireEvent, render, within } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
-import HomeScreen from '../app/(tabs)/index';
+import HomeScreen from '../index';
+import { AnalysisResultData } from '@/types/AnalysisResultData';
+
+// Mock the useSpeechAnalysis hook
+jest.mock('@/hooks/useSpeechAnalysis');
+
+const mockAnalyseSpeech = jest.fn();
+const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
+
+// Mock data for successful analysis
+const mockAnalysisResult: AnalysisResultData = {
+  isCorrect: false,
+  referenceText: 'She sells seashells by the seashore.',
+  overallScore: 75,
+  potentialIssues: ['Slow rate', 'Imprecise consonants'],
+  phonemeErrors: [
+    {
+      intended: 'sh',
+      given: 's',
+      position: 5,
+    },
+  ],
+};
 
 const Tab = createBottomTabNavigator();
 
 describe('index', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // Default mock implementation
+    mockUseSpeechAnalysis.mockReturnValue({
+      analyseSpeech: mockAnalyseSpeech,
+      isLoading: false,
+      error: null,
+    });
+  });
+
   afterEach(() => {
     jest.clearAllTimers();
   });
@@ -22,6 +54,13 @@ describe('index', () => {
   });
 
   it('opens modal and shows loading when Analyse Speech is pressed', () => {
+    // Mock isLoading to be true for this test
+    mockUseSpeechAnalysis.mockReturnValue({
+      analyseSpeech: mockAnalyseSpeech,
+      isLoading: true,
+      error: null,
+    });
+
     const { getByText, queryByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
@@ -38,7 +77,9 @@ describe('index', () => {
 
   it('shows next step after loading completes', async () => {
     jest.useFakeTimers();
-    
+    // Mock successful analysis
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
+
     const { getByText, queryByTestId, findByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
@@ -48,11 +89,6 @@ describe('index', () => {
     );
     const button = getByText(/Analyse Speech/i);
     fireEvent.press(button);
-
-    // Wrap timer advancement in act
-    await act(async () => {
-      jest.runAllTimers();
-    });
 
     await findByTestId('analysis-complete');
     const issuesAccordion = await findByTestId('potential-issues-accordion');
