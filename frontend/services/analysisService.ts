@@ -3,6 +3,13 @@ import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from "@/types/An
 // CHANGE TO BACKEND IP ADDRESS
 const API_BASE_URL = 'http://{IPv4 Address}:8000'; 
 
+export type AudioFileObject = {
+  uri: string;
+  name: string;
+  type: string;
+};
+
+
 /**
  * Submit an audio file for pronunciation analysis
  * @param referenceText The text that should be pronounced
