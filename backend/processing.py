@@ -1,5 +1,5 @@
-import time
 import random
+import time
 
 # A comprehensive list of the 44 English phonemes
 PHONEMES = [
@@ -58,6 +58,7 @@ def analyze_speech(reference_text: str, audio_data: bytes):
     if random.random() < 0.25: 
         print("--- Generating a 'perfect pronunciation' response. ---")
         is_correct = True
+        transcription = [] # Empty list for phoneme transcription (unnecessary)
         phoneme_errors = [] # Empty list for no errors
         potential_issues = [] # Empty list for no issues
         overall_score = round(random.uniform(98, 100), 1)
@@ -95,6 +96,7 @@ def analyze_speech(reference_text: str, audio_data: bytes):
     mock_result = {
         "isCorrect": is_correct,
         "referenceText": sentence,
+        "phonemeTranscription": transcription,
         "overallScore": overall_score,
         "potentialIssues": potential_issues,
         "phonemeErrors": phoneme_errors
