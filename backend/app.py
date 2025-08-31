@@ -20,6 +20,7 @@ class PhonemeError(BaseModel):
     position: int = Field(..., example=1)
 
 class AnalysisResultData(BaseModel):
+    isCorrect: bool = Field(..., example=False)
     referenceText: str = Field(..., example="She sells seashells by the seashore.")
     overallScore: float = Field(..., example=85.3)
     potentialIssues: List[str] = Field(..., example=["Imprecise consonants", "Slow rate"])
@@ -44,6 +45,7 @@ class CompletedResponse(BaseModel):
                 "status": "completed",
                 "referenceText": "She sells seashells",
                 "result": {
+                    "isCorrect": False,
                     "referenceText": "She sells seashells by the seashore.",
                     "overallScore": 85.3,
                     "potentialIssues": [
