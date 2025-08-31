@@ -3,6 +3,7 @@ import * as Speech from 'expo-speech';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
+import { cueFor } from './phonemeUtils';
 import { AccordionContentText } from './ui/accordion';
 import { Button, ButtonText } from './ui/button';
 /**
@@ -29,7 +30,7 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
  */
 const speakPhoneme = (phoneme: string) => {
   Speech.stop();
-  Speech.speak(phoneme, { language: 'en-US', rate: 0.9 });
+  Speech.speak(cueFor(phoneme), { language: 'en-US', rate: 0.9 });
 };
 
 /**
