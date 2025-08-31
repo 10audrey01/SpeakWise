@@ -50,7 +50,7 @@ describe('PhonemeErrorsAccordion', () => {
     jest.clearAllMocks();
   });
 
-  it('renders a Sample button for each phoneme error', () => {
+  it('renders a Example button for each phoneme error', () => {
     // ARRANGE
     const { getAllByText } = render(
       <TestWrapper>
@@ -59,7 +59,7 @@ describe('PhonemeErrorsAccordion', () => {
     );
 
     // ASSERT
-    const coachButtons = getAllByText('Sample');
+    const coachButtons = getAllByText('Example');
     expect(coachButtons.length).toBe(mockAnalysisResultData.phonemeErrors.length);
   });
 
@@ -70,7 +70,7 @@ describe('PhonemeErrorsAccordion', () => {
       </TestWrapper>,
     );
 
-    const coachButtons = getAllByText('Sample');
+    const coachButtons = getAllByText('Example');
     for (const button of coachButtons) {
       await act(async () => {
         fireEvent.press(button);

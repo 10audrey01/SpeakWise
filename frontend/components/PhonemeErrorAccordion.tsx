@@ -61,11 +61,11 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
               marginLeft: 0,
             }}
             onPress={() => {
-              console.log(`Sample button clicked for error: given="${error.given}", intended="${error.intended}"`);
+              console.log(`Example button clicked for error: given="${error.given}", intended="${error.intended}"`);
               speakPhoneme(error.intended);
             }}
           >
-            <ButtonText className="text-[13px] font-semibold text-white">Sample</ButtonText>
+            <ButtonText className="text-[13px] font-semibold text-white">Example</ButtonText>
             <FontAwesome name="volume-up" size={15} color="white" />
           </Button>
         </View>
