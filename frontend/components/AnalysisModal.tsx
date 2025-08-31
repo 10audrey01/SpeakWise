@@ -1,13 +1,14 @@
-import { Modal, View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, ButtonText } from '@/components/ui/button';
-import { useState } from 'react';
-import { AccordionContentText } from './ui/accordion';
-import CenteredCard from './CenteredCard';
-import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
+import { useState } from 'react';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import CenteredCard from './CenteredCard';
 import CustomAccordion from './CustomAccordion';
 import ExitConfirmationDialog from './ExitConfirmationDialog';
+import { HighlightedText } from './HighlightedText';
+import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
+import { AccordionContentText } from './ui/accordion';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -19,7 +20,15 @@ type AnalysisModalProps = {
   onSessionResume: () => void;
 };
 
-export default function AnalysisModal({ visible, loading, showNext, speechResult, onClose, onSessionPause, onSessionResume }: AnalysisModalProps) {
+export default function AnalysisModal({
+  visible,
+  loading,
+  showNext,
+  speechResult,
+  onClose,
+  onSessionPause,
+  onSessionResume,
+}: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [showExitDialog, setShowExitDialog] = useState(false);
 
@@ -83,7 +92,13 @@ export default function AnalysisModal({ visible, loading, showNext, speechResult
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Your feedback:
                   </Text>
-                  <Text className="text-center font-heading text-3xl">{speechResult?.referenceText}</Text>
+                  <HighlightedText
+                    className="text-center font-heading text-3xl"
+                    text={speechResult?.referenceText}
+                    phonemeTranscription={speechResult?.phonemeTranscription}
+                    errors={speechResult?.phonemeErrors}
+                    mode="target"
+                  />
                 </CenteredCard>
                 {/* Potential issues and phoneme error accordions */}
                 <ScrollView className="grow-0">
@@ -102,13 +117,9 @@ export default function AnalysisModal({ visible, loading, showNext, speechResult
             )}
           </>
         )}
-        
+
         {/* Exit Confirmation Dialog */}
-        <ExitConfirmationDialog
-          isOpen={showExitDialog}
-          onClose={handleCancelExit}
-          onConfirm={handleConfirmExit}
-        />
+        <ExitConfirmationDialog isOpen={showExitDialog} onClose={handleCancelExit} onConfirm={handleConfirmExit} />
       </SafeAreaView>
     </Modal>
   );
