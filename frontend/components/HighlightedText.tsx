@@ -196,7 +196,10 @@ export const HighlightedText: React.FC<Props> = ({
   const errorByPhoneme = React.useMemo(() => {
     const m = new Map<number, PhonemeError>();
     for (const e of errors || []) {
-      if (typeof e.position === 'number') m.set(e.position, e);
+      if (typeof e.position === 'number') {
+        // subtract 1: position in errors is 1-indexed
+        m.set(e.position - 1, e);
+      }
     }
     return m;
   }, [errors]);
