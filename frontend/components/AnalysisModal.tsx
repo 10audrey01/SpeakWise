@@ -57,31 +57,49 @@ export default function AnalysisModal({ visible, loading, showNext, speechResult
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
           </CenteredCard>
         )}
-        {showNext && speechResult && (
+        {showNext && (
           <>
-            {speechResult && (
-              <>
-                {/* Heading and overall score */}
+            {speechResult ? (
+              // If pronunciation is correct, display success message
+              speechResult.isCorrect ? (
                 <CenteredCard centerStyle="mt-[200px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Your feedback:
+                    Well Done!
                   </Text>
-                  <Text className="text-center font-heading text-3xl">{speechResult?.referenceText}</Text>
+                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+                  <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
+                  <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
+                    <ButtonText className="text-black">
+                      Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
+                    </ButtonText>
+                  </Button>
                 </CenteredCard>
-                {/* Potential issues and phoneme error accordions */}
-                <ScrollView className="grow-0">
-                  <CenteredCard>
-                    <CustomAccordion title="Potential Issues" style="mb-3">
-                      {speechResult.potentialIssues.map((issue, index) => (
-                        <AccordionContentText key={index} className="text-[17px]">
-                          {`\u2022 ${issue}`}
-                        </AccordionContentText>
-                      ))}
-                    </CustomAccordion>
-                    <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
+              ) : (
+                // If pronunciation is incorrect, display feedback via accordions
+                <>
+                  <CenteredCard centerStyle="mt-[200px]">
+                    <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                      Your feedback:
+                    </Text>
+                    <Text className="text-center font-heading text-3xl">{speechResult.referenceText}</Text>
                   </CenteredCard>
-                </ScrollView>
-              </>
+                  <ScrollView className="grow-0">
+                    <CenteredCard>
+                      <CustomAccordion title="Potential Issues" style="mb-3">
+                        {speechResult.potentialIssues.map((issue, index) => (
+                          <AccordionContentText key={index} className="text-[17px]">
+                            {`\u2022 ${issue}`}
+                          </AccordionContentText>
+                        ))}
+                      </CustomAccordion>
+                      <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
+                    </CenteredCard>
+                  </ScrollView>
+                </>
+              )
+            ) : (
+              // TODO: Handle error case
+              console.log('No speech result available.')
             )}
           </>
         )}
