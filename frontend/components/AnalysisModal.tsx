@@ -14,30 +14,12 @@ type AnalysisModalProps = {
   visible: boolean;
   loading: boolean;
   showNext: boolean;
+  speechResult: AnalysisResultData | null;
   onClose: () => void;
 };
 
-// TO BE DELETED ONCE API RESULTS ARE RETURNED
-const mockAnalysisResult: AnalysisResultData = {
-  referenceText: 'She sells seashells by the seashore.',
-  overallScore: 85,
-  potentialIssues: ['Imprecise consonants', 'Slow rate'],
-  phonemeErrors: [
-    { intended: 'sh', given: 's', position: 4 },
-    { intended: 'sh', given: 's', position: 10 },
-  ],
-};
-
-const mockAnalysisNoError: AnalysisResultData = {
-  referenceText: 'She sells seashells by the seashore.',
-  overallScore: 100,
-  potentialIssues: [],
-  phonemeErrors: [],
-};
-
-export default function AnalysisModal({ visible, loading, showNext, onClose }: AnalysisModalProps) {
+export default function AnalysisModal({ visible, loading, showNext, speechResult, onClose }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [analysisResultData, setAnalysisResultData] = useState<AnalysisResultData | null>(mockAnalysisNoError);
 
   return (
     <Modal
@@ -75,48 +57,31 @@ export default function AnalysisModal({ visible, loading, showNext, onClose }: A
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
           </CenteredCard>
         )}
-        {showNext && (
+        {showNext && speechResult && (
           <>
-            {analysisResultData && analysisResultData.overallScore === 100 ? (
+            {speechResult && (
               <>
+                {/* Heading and overall score */}
                 <CenteredCard centerStyle="mt-[200px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Well Done!
+                    Your feedback:
                   </Text>
-                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
-                  <Text className="text-center font-heading text-3xl">{`"${analysisResultData.referenceText}"`}</Text>
-                  <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
-                    <ButtonText className="text-black">
-                      Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
-                    </ButtonText>
-                  </Button>
+                  <Text className="text-center font-heading text-3xl">{speechResult?.referenceText}</Text>
                 </CenteredCard>
-              </>
-            ) : (
-              analysisResultData && (
-                <>
-                  {/* Heading and overall score */}
-                  <CenteredCard centerStyle="mt-[200px]">
-                    <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                      Your feedback:
-                    </Text>
-                    <Text className="text-center font-heading text-3xl">{`"${analysisResultData.referenceText}"`}</Text>
+                {/* Potential issues and phoneme error accordions */}
+                <ScrollView className="grow-0">
+                  <CenteredCard>
+                    <CustomAccordion title="Potential Issues" style="mb-3">
+                      {speechResult.potentialIssues.map((issue, index) => (
+                        <AccordionContentText key={index} className="text-[17px]">
+                          {`\u2022 ${issue}`}
+                        </AccordionContentText>
+                      ))}
+                    </CustomAccordion>
+                    <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
                   </CenteredCard>
-                  {/* Potential issues and phoneme error accordions */}
-                  <ScrollView className="grow-0">
-                    <CenteredCard>
-                      <CustomAccordion title="Potential Issues" style="mb-3">
-                        {analysisResultData.potentialIssues.map((issue, index) => (
-                          <AccordionContentText key={index} className="text-[17px]">
-                            {`\u2022 ${issue}`}
-                          </AccordionContentText>
-                        ))}
-                      </CustomAccordion>
-                      <PhonemeErrorsAccordion analysisResultData={analysisResultData} />
-                    </CenteredCard>
-                  </ScrollView>
-                </>
-              )
+                </ScrollView>
+              </>
             )}
           </>
         )}
