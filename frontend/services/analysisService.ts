@@ -1,7 +1,8 @@
 import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from "@/types/AnalysisResultData";
 
 // CHANGE TO BACKEND IP ADDRESS
-const API_BASE_URL = 'http://localhost:8000'; 
+const API_BASE_URL = 'http://192.168.1.21:8000';
+
 
 export type AudioFileObject = {
   uri: string;
@@ -23,26 +24,20 @@ export async function submitAnalysis (
   // Match backend expectation for form-data
   const formData = new FormData();
   formData.append('referenceText', referenceText);
-  
-  // Create a proper blob/file from the audio file URI
-  const response = await fetch(audioFile.uri);
-  const blob = await response.blob();
-  formData.append('audioData', blob, audioFile.name);
-  
-  console.log('Submitting analysis with:', { referenceText, fileName: audioFile.name });
-  
-  const apiResponse = await fetch(`${API_BASE_URL}/analysis`, {
+  formData.append('audioData', {
+    uri: audioFile.uri,
+    name: audioFile.name,
+    type: audioFile.type,
+  } as any);
+  console.log(formData)
+  const response = await fetch(`${API_BASE_URL}/analysis`, {
     method: 'POST',
     body: formData,
   });
-  
-  if (!apiResponse.ok) {
-    const errorText = await apiResponse.text();
-    console.error('Analysis submission failed:', errorText);
-    throw new Error(`Failed to submit analysis: ${apiResponse.status} - ${errorText}`);
+  if (!response.ok) {
+    throw new Error(`Failed to submit analysis: ${response.status}`);
   }
-  
-  const result: AnalysisJobStatusResponse = await apiResponse.json();
+  const result: AnalysisJobStatusResponse = await response.json();
   return result;
 };
 
