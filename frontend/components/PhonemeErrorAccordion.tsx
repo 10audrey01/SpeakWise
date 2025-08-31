@@ -1,10 +1,10 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import * as Speech from 'expo-speech';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
 import { AccordionContentText } from './ui/accordion';
 import { Button, ButtonText } from './ui/button';
-
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
  * @param errors - Array of phoneme errors to filter.
@@ -20,6 +20,16 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
     addedErrors.add(key);
     return true;
   });
+};
+
+/**
+ * Produces audio once given specific phoneme in string.
+ * @param phonome - Target phonome which is to be produced.
+ * @returns void
+ */
+const speakPhoneme = (phoneme: string) => {
+  Speech.stop();
+  Speech.speak(phoneme, { language: 'en-US', rate: 0.9 });
 };
 
 /**
@@ -52,6 +62,7 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
             }}
             onPress={() => {
               console.log(`Sample button clicked for error: given="${error.given}", intended="${error.intended}"`);
+              speakPhoneme(error.intended);
             }}
           >
             <ButtonText className="text-[13px] font-semibold text-white">Sample</ButtonText>
