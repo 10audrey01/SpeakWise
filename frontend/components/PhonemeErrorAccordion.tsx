@@ -3,9 +3,10 @@ import * as Speech from 'expo-speech';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
-import { cueFor } from './phonemeUtils';
 import { AccordionContentText } from './ui/accordion';
+import { useAudioPlayer } from 'expo-audio';
 import { Button, ButtonText } from './ui/button';
+import { phonemeAudios } from './phonemeUtils';
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
  * @param errors - Array of phoneme errors to filter.
@@ -23,15 +24,6 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
   });
 };
 
-/**
- * Produces audio once given specific phoneme in string.
- * @param phonome - Target phonome which is to be produced.
- * @returns void
- */
-const speakPhoneme = (phoneme: string) => {
-  Speech.stop();
-  Speech.speak(cueFor(phoneme), { language: 'en-US', rate: 0.9 });
-};
 
 /**
  * PhonemeErrorsAccordian component displays an accordian of unique phoneme errors in the format:
@@ -45,11 +37,16 @@ const speakPhoneme = (phoneme: string) => {
  * @returns The rendered component.
  */
 export default function PhonemeErrorsAccordion({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
+  // Create players for all phonemes in mapping
+  const players = Object.fromEntries(
+    Object.entries(phonemeAudios).map(([phoneme, src]) => [phoneme, useAudioPlayer(src)])
+  );
+
   return (
     <CustomAccordion title="Phoneme Errors">
       {getUniquePhonemeErrors(analysisResultData.phonemeErrors).map((error, index) => (
-        <View key={index} className="mb-6">
-          <AccordionContentText className="mb-2 text-[17px]">
+        <View key={index} className="mb-6 flex flex-row gap-2 items-center justify-between">
+          <AccordionContentText className="text-[17px]">
             {`\u2022 "${error.given}" instead of "${error.intended}"`}
           </AccordionContentText>
           <Button
@@ -63,10 +60,14 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
             }}
             onPress={() => {
               console.log(`Example button clicked for error: given="${error.given}", intended="${error.intended}"`);
-              speakPhoneme(error.intended);
+              const player = players[error.intended];
+              if (player) {
+                player.seekTo(0);
+                player.play();
+              }
             }}
           >
-            <ButtonText className="text-[13px] font-semibold text-white">Example</ButtonText>
+            <ButtonText className="text-[13px] font-semibold text-white">{`"${error.intended}"`}</ButtonText>
             <FontAwesome name="volume-up" size={15} color="white" />
           </Button>
         </View>
