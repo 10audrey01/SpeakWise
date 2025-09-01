@@ -55,6 +55,7 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
             style={{
               backgroundColor: '#512888',
               marginLeft: 0,
+              minWidth: 75,
             }}
             onPress={() => {
               console.log(`Example button clicked for error: given="${error.given}", intended="${error.intended}"`);
