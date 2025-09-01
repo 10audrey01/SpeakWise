@@ -1,12 +1,11 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import * as Speech from 'expo-speech';
+import { useAudioPlayer } from 'expo-audio';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
+import { phonemeAudios } from '../utils/PhonemeUtils';
 import CustomAccordion from './CustomAccordion';
 import { AccordionContentText } from './ui/accordion';
-import { useAudioPlayer } from 'expo-audio';
 import { Button, ButtonText } from './ui/button';
-import { phonemeAudios } from './phonemeUtils';
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
  * @param errors - Array of phoneme errors to filter.
@@ -24,7 +23,6 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
   });
 };
 
-
 /**
  * PhonemeErrorsAccordian component displays an accordian of unique phoneme errors in the format:
  * • "given" instead of "intended"
@@ -39,13 +37,13 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
 export default function PhonemeErrorsAccordion({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
   // Create players for all phonemes in mapping
   const players = Object.fromEntries(
-    Object.entries(phonemeAudios).map(([phoneme, src]) => [phoneme, useAudioPlayer(src)])
+    Object.entries(phonemeAudios).map(([phoneme, src]) => [phoneme, useAudioPlayer(src)]),
   );
 
   return (
     <CustomAccordion title="Phoneme Errors">
       {getUniquePhonemeErrors(analysisResultData.phonemeErrors).map((error, index) => (
-        <View key={index} className="mb-6 flex flex-row gap-2 items-center justify-between">
+        <View key={index} className="mb-6 flex flex-row items-center justify-between gap-2">
           <AccordionContentText className="text-[17px]">
             {`\u2022 "${error.given}" instead of "${error.intended}"`}
           </AccordionContentText>

@@ -6,6 +6,13 @@ import HomeScreen from '../app/(tabs)/index';
 
 const Tab = createBottomTabNavigator();
 
+jest.mock('expo-audio', () => ({
+  useAudioPlayer: jest.fn(() => ({
+    play: jest.fn(),
+    seekTo: jest.fn(),
+  })),
+}));
+
 describe('index', () => {
   it('renders Analyse Speech button', () => {
     const { getByText } = render(
