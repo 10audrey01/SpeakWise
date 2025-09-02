@@ -1,7 +1,7 @@
 import { Modal, View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, ButtonText } from '@/components/ui/button';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AccordionContentText } from './ui/accordion';
 import CenteredCard from './CenteredCard';
 import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
@@ -31,21 +31,15 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
   const [showExitDialog, setShowExitDialog] = useState(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState(false);
-  const remainingTimeRef = useRef<number>(10000);
-  const startTimeRef = useRef<number>(0);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
 
   const handleAnalyseSpeech = async () => {
     console.log(AUDIO_FILE);
     setShowNext(false);
-    remainingTimeRef.current = 10000;
-    startTimeRef.current = Date.now();
 
     const result = await analyseSpeech(REFERENCE_TEXT, AUDIO_FILE);
-    if (result) {
-      console.log(result);
-      setSpeechResult(result);
-    }
+    console.log(result);
+    setSpeechResult(result);
     setShowNext(true);
   };
 
@@ -61,8 +55,6 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
     setShowExitDialog(false);
     setShowNext(false);
     setSpeechResult(null);
-    remainingTimeRef.current = 10000;
-    startTimeRef.current = 0;
     onClose();
   };
 
@@ -103,13 +95,13 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
           </CenteredCard>
         )}
         {/* Modal content */}
-        {isLoading && (
+        {isLoading && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
           </CenteredCard>
         )}
-        {showNext && (
+        {showNext && !showExitDialog && (
           <>
             {speechResult ? (
               // If pronunciation is correct, display success message
