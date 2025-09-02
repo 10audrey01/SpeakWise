@@ -1,12 +1,12 @@
-import { Button, ButtonText } from '@/components/ui/button';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
-import { useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import CenteredCard from './CenteredCard';
-import CustomAccordion from './CustomAccordion';
-import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
+import { Button, ButtonText } from '@/components/ui/button';
+import { useState } from 'react';
 import { AccordionContentText } from './ui/accordion';
+import CenteredCard from './CenteredCard';
+import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
+import { AnalysisResultData } from '@/types/AnalysisResultData';
+import CustomAccordion from './CustomAccordion';
 
 type AnalysisModalProps = {
   visible: boolean;
