@@ -20,7 +20,7 @@ export default function HomeScreen() {
       <Center className="flex-1 bg-white p-6">
         <VStack space="md" className="w-full max-w-[300px] bg-white">
           <Button size="md" variant="solid" action="secondary" onPress={handleOpenModal}>
-            <ButtonText className="text-white">Open modal</ButtonText>
+            <ButtonText className="text-white">Open Modal</ButtonText>
           </Button>
         </VStack>
       </Center>
