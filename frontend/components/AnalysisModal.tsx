@@ -8,6 +8,8 @@ import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
 import ExitConfirmationDialog from './ExitConfirmationDialog';
+import { Alert, AlertText, AlertIcon } from './ui/alert';
+import { CloseCircleIcon } from './ui/icon/index';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -19,7 +21,15 @@ type AnalysisModalProps = {
   onSessionResume: () => void;
 };
 
-export default function AnalysisModal({ visible, loading, showNext, speechResult, onClose, onSessionPause, onSessionResume }: AnalysisModalProps) {
+export default function AnalysisModal({
+  visible,
+  loading,
+  showNext,
+  speechResult,
+  onClose,
+  onSessionPause,
+  onSessionResume,
+}: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [showExitDialog, setShowExitDialog] = useState(false);
 
@@ -115,18 +125,35 @@ export default function AnalysisModal({ visible, loading, showNext, speechResult
                 </>
               )
             ) : (
-              // TODO: Handle error case
-              console.log('No speech result available.')
+              // Handle error case
+              <CenteredCard centerStyle="mt-[200px]">
+                <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                  Your feedback:
+                </Text>
+                <Alert action="error" variant="outline" className="mt-[30px] flex-col">
+                  <View className="flex-row pr-4">
+                    <View className="h-full">
+                      <AlertIcon size="xl" as={CloseCircleIcon} />
+                    </View>
+                    <View className="items-left ml-3 flex-1 flex-col">
+                      <Text className="font-medium text-lg text-[#991b1b]">Unable to analyse audio</Text>
+                      <Text className="mt-2 font-body text-lg">
+                        Sorry, there was an error analysing your audio. We have no feedback to give you right now.
+                      </Text>
+                      <Button variant="solid" action="secondary" className="w-90 mt-4" onPress={() => {}}>
+                        <Text className="font-medium text-white">Try again</Text>
+                      </Button>
+                    </View>
+                  </View>
+                  <View className="w-full items-center"></View>
+                </Alert>
+              </CenteredCard>
             )}
           </>
         )}
-        
+
         {/* Exit Confirmation Dialog */}
-        <ExitConfirmationDialog
-          isOpen={showExitDialog}
-          onClose={handleCancelExit}
-          onConfirm={handleConfirmExit}
-        />
+        <ExitConfirmationDialog isOpen={showExitDialog} onClose={handleCancelExit} onConfirm={handleConfirmExit} />
       </SafeAreaView>
     </Modal>
   );

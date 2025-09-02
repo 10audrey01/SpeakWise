@@ -27,28 +27,17 @@ export default function HomeScreen() {
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
 
   const handleAnalyseSpeech = async () => {
-    console.log(AUDIO_FILE)
+    console.log(AUDIO_FILE);
     setModalVisible(true);
     setShowNext(false);
     setSessionPaused(false);
     remainingTimeRef.current = 10000;
     startTimeRef.current = Date.now();
-    
-    // Start timer while API call is happening
-    timerRef.current = setTimeout(() => {
-      setShowNext(true);
-    }, 3000);
 
     const result = await analyseSpeech(REFERENCE_TEXT, AUDIO_FILE);
-    if (result) {
-      console.log(result)
-      setSpeechResult(result);
-      setShowNext(true);
-    } else {
-      // Close modal if analysis failed
-      setModalVisible(false);
-      console.log("Analysis failed.");
-    }
+    console.log(result);
+    setSpeechResult(result);
+    setShowNext(true);
   };
 
   const handleCloseModal = () => {
@@ -65,7 +54,7 @@ export default function HomeScreen() {
     if (timerRef.current && isLoading) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
-      
+
       // Calculate remaining time
       const elapsed = Date.now() - startTimeRef.current;
       remainingTimeRef.current = Math.max(0, remainingTimeRef.current - elapsed);
@@ -92,10 +81,10 @@ export default function HomeScreen() {
           </Button>
         </VStack>
       </Center>
-      <AnalysisModal 
-        visible={modalVisible} 
-        loading={isLoading} 
-        showNext={showNext} 
+      <AnalysisModal
+        visible={modalVisible}
+        loading={isLoading}
+        showNext={showNext}
         speechResult={speechResult}
         onClose={handleCloseModal}
         onSessionPause={handleSessionPause}
