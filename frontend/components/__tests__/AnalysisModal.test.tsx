@@ -102,6 +102,37 @@ describe('Analysis modal', () => {
     expect(queryByTestId('phoneme-errors-accordion')).toBeNull();
   });
 
+  it('shows error message when analysis fails', async () => {
+    mockAnalyseSpeech.mockResolvedValue(null);
+
+    const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
+    fireEvent.press(getByText(/Analyse Speech/i));
+    await findByTestId('analysis-complete');
+    // Error message and Try Again button should be visible
+    expect(getByText('Unable to analyse audio')).toBeTruthy();
+    expect(
+      getByText('Sorry, there was an error analysing your audio. We have no feedback to give you right now.'),
+    ).toBeTruthy();
+    expect(getByText('Try again')).toBeTruthy();
+  });
+
+  it('calls analyseSpeech again when Try Again is pressed after error', async () => {
+    mockAnalyseSpeech.mockResolvedValueOnce(null); // First call fails
+    mockAnalyseSpeech.mockResolvedValueOnce(mockAnalysisNoErrorsResult); // Second call succeeds
+
+    const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
+    fireEvent.press(getByText(/Analyse Speech/i));
+    await findByTestId('analysis-complete');
+
+    // Press Try Again
+    fireEvent.press(getByText('Try again'));
+    await findByTestId('analysis-complete');
+    expect(getByText(/Well Done!/i)).toBeTruthy();
+    expect(mockAnalyseSpeech).toHaveBeenCalledTimes(2);
+  });
+
   it('opens exit dialog when close button is pressed', () => {
     const { getByTestId, getByText, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
