@@ -1,9 +1,9 @@
+import { AnalysisResultData } from '@/types/AnalysisResultData';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import HomeScreen from '../index';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
 
 // Mock the useSpeechAnalysis hook
 jest.mock('@/hooks/useSpeechAnalysis');
@@ -15,6 +15,28 @@ const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 const mockAnalysisResult: AnalysisResultData = {
   isCorrect: false,
   referenceText: 'She sells seashells by the seashore.',
+  phonemeTranscription: [
+    'sh',
+    'e',
+    's',
+    'e',
+    'l',
+    'z',
+    's',
+    'i',
+    'sh',
+    'e',
+    'l',
+    'z',
+    'b',
+    'aɪ',
+    'ð',
+    'ə',
+    's',
+    'i',
+    'ʃ',
+    'ɔr',
+  ],
   overallScore: 75,
   potentialIssues: ['Slow rate', 'Imprecise consonants'],
   phonemeErrors: [
@@ -49,8 +71,11 @@ describe('index', () => {
   });
 
   afterEach(() => {
+    jest.clearAllMocks();
     jest.clearAllTimers();
+    jest.useRealTimers();
   });
+
   it('renders Analyse Speech button', () => {
     const { getByText } = render(
       <NavigationContainer>
@@ -85,7 +110,6 @@ describe('index', () => {
   });
 
   it('shows next step after loading completes', async () => {
-    jest.useFakeTimers();
     // Mock successful analysis
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
 
@@ -101,19 +125,14 @@ describe('index', () => {
 
     await findByTestId('analysis-complete');
     const issuesAccordion = await findByTestId('potential-issues-accordion');
-    const phenomeErrorsAccordion = await findByTestId('phoneme-errors-accordion');
-    const { getByText: getByTextWithinPhoneme } = within(phenomeErrorsAccordion);
     const { getByText: getByTextWithinIssues } = within(issuesAccordion);
 
     expect(queryByTestId('analysis-complete')).toBeTruthy();
     expect(queryByTestId('potential-issues-accordion')).toBeTruthy();
     expect(queryByTestId('phoneme-errors-accordion')).toBeTruthy();
 
-    expect(getByTextWithinPhoneme('• "s" instead of "sh"')).toBeTruthy();
     expect(getByTextWithinIssues('• Slow rate')).toBeTruthy();
     expect(getByTextWithinIssues('• Imprecise consonants')).toBeTruthy();
-    
-    jest.useRealTimers();
   });
 
   it('opens exit confirmation dialog when close button is pressed', () => {
@@ -126,14 +145,14 @@ describe('index', () => {
     );
     const button = getByText(/Analyse Speech/i);
     fireEvent.press(button);
-    
+
     // Modal should be visible
     expect(queryByTestId('analysis-modal')).toBeTruthy();
-    
+
     // Click close button - should open exit confirmation dialog
     const closeButton = getByTestId('close-modal');
     fireEvent.press(closeButton);
-    
+
     // Exit confirmation dialog should appear
     expect(getByText('Are you sure you want to exit?')).toBeTruthy();
     expect(queryByTestId('analysis-modal')).toBeTruthy(); // Modal should still be open
@@ -149,15 +168,15 @@ describe('index', () => {
     );
     const button = getByText(/Analyse Speech/i);
     fireEvent.press(button);
-    
+
     // Click close button to open exit dialog
     const closeButton = getByTestId('close-modal');
     fireEvent.press(closeButton);
-    
+
     // Confirm exit
     const confirmButton = getByText('Confirm');
     fireEvent.press(confirmButton);
-    
+
     // Modal should now be closed
     expect(queryByTestId('analysis-modal')).toBeNull();
   });

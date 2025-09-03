@@ -1,15 +1,15 @@
 import asyncio
 import uuid
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body
-from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
+from typing import List
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware  # Import the CORS middleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from typing import List, Optional
 
 # Import the analysis function from our separate processing script
 from processing import analyze_speech
-
 
 # --- Pydantic Models for OpenAPI/Swagger Documentation ---
 # These models define the structure and provide examples for the API documentation.
@@ -22,6 +22,7 @@ class PhonemeError(BaseModel):
 class AnalysisResultData(BaseModel):
     isCorrect: bool = Field(..., example=False)
     referenceText: str = Field(..., example="She sells seashells by the seashore.")
+    phonemeTranscription: List[str] = Field(..., example=['sh', 'ē', 's', 'e', 'l', 'z'])
     overallScore: float = Field(..., example=85.3)
     potentialIssues: List[str] = Field(..., example=["Imprecise consonants", "Slow rate"])
     phonemeErrors: List[PhonemeError]
@@ -47,6 +48,7 @@ class CompletedResponse(BaseModel):
                 "result": {
                     "isCorrect": False,
                     "referenceText": "She sells seashells by the seashore.",
+                    "phonemeTranscription": ['sh', 'ē', 's', 'e', 'l', 'z', 's', 'ē', 'sh', 'e', 'l', 'z', 'b', 'ī', 'th_v', 'e', 's', 'ē', 'sh', 'or'],
                     "overallScore": 85.3,
                     "potentialIssues": [
                         "Imprecise consonants",
