@@ -1,5 +1,8 @@
-import { Button, ButtonText } from '@/components/ui/button';
+import { AccordionContentText } from './ui/accordion';
+import { Alert, AlertIcon } from './ui/alert';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
+import { Asset } from 'expo-asset';
+import { Button, ButtonText } from '@/components/ui/button';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,11 +11,8 @@ import CustomAccordion from './CustomAccordion';
 import ExitConfirmationDialog from './ExitConfirmationDialog';
 import { HighlightedText } from './HighlightedText';
 import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
-import { AccordionContentText } from './ui/accordion';
-import { Alert, AlertIcon } from './ui/alert';
 import { CloseCircleIcon } from './ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
-import { Asset } from 'expo-asset';
 
 // MOCK REFERENCE TEXT AND AUDIO FILE
 const REFERENCE_TEXT = 'She sells seashells by the seashore.';

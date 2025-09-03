@@ -1,7 +1,6 @@
 import { render, fireEvent } from '@testing-library/react-native';
 import React from 'react';
 import HomeScreen from '../index';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
