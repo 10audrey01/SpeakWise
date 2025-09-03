@@ -1,8 +1,6 @@
-import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from "@/types/AnalysisResultData";
+import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from '@/types/AnalysisResultData';
 
-// CHANGE TO BACKEND IP ADDRESS
-const API_BASE_URL = 'http://{localhost}:8000';
-
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
 export type AudioFileObject = {
   uri: string;
@@ -10,17 +8,16 @@ export type AudioFileObject = {
   type: string;
 };
 
-
 /**
  * Submit an audio file for pronunciation analysis
  * @param referenceText The text that should be pronounced
  * @param audioFile The audio file containing the pronunciation
  * @returns Promise with the analysis job information
  */
-export async function submitAnalysis (
+export async function submitAnalysis(
   referenceText: string,
-  audioFile: AudioFileObject
-): Promise<AnalysisJobStatusResponse>{
+  audioFile: AudioFileObject,
+): Promise<AnalysisJobStatusResponse> {
   // Match backend expectation for form-data
   const formData = new FormData();
   formData.append('referenceText', referenceText);
@@ -29,7 +26,7 @@ export async function submitAnalysis (
     name: audioFile.name,
     type: audioFile.type,
   } as any);
-  console.log(formData)
+  console.log(formData);
   const response = await fetch(`${API_BASE_URL}/analysis`, {
     method: 'POST',
     body: formData,
@@ -39,7 +36,7 @@ export async function submitAnalysis (
   }
   const result: AnalysisJobStatusResponse = await response.json();
   return result;
-};
+}
 
 /**
  * Check the status of an analysis job or get the completed results
@@ -47,7 +44,7 @@ export async function submitAnalysis (
  * @returns Promise with either job status or completed results
  */
 export async function getAnalysisResult(
-  analysisId: string
+  analysisId: string,
 ): Promise<AnalysisJobStatusResponse | AnalysisCompletedResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/analysis/${analysisId}`, {
@@ -67,4 +64,4 @@ export async function getAnalysisResult(
     console.log(error);
     throw error;
   }
-};
+}
