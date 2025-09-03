@@ -7,7 +7,7 @@ export type PhonemeError = {
 export type AnalysisResultData = {
   isCorrect: boolean;
   referenceText: string;
-  phonemeTranscription: string[];
+  phonemeTranscription?: string[];
   overallScore: number;
   potentialIssues: string[];
   phonemeErrors: PhonemeError[];

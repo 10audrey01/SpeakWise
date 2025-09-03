@@ -48,6 +48,15 @@ const mockAnalysisResult: AnalysisResultData = {
   ],
 };
 
+// Mock data for successful analysis for no errors
+const mockAnalysisNoErrorsResult: AnalysisResultData = {
+  isCorrect: true,
+  referenceText: 'She sells seashells by the seashore.',
+  overallScore: 100,
+  potentialIssues: [],
+  phonemeErrors: [],
+};
+
 const Tab = createBottomTabNavigator();
 
 describe('index', () => {
@@ -62,8 +71,11 @@ describe('index', () => {
   });
 
   afterEach(() => {
+    jest.clearAllMocks();
     jest.clearAllTimers();
+    jest.useRealTimers();
   });
+
   it('renders Analyse Speech button', () => {
     const { getByText } = render(
       <NavigationContainer>
@@ -98,7 +110,6 @@ describe('index', () => {
   });
 
   it('shows next step after loading completes', async () => {
-    jest.useFakeTimers();
     // Mock successful analysis
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
 
@@ -122,8 +133,6 @@ describe('index', () => {
 
     expect(getByTextWithinIssues('• Slow rate')).toBeTruthy();
     expect(getByTextWithinIssues('• Imprecise consonants')).toBeTruthy();
-
-    jest.useRealTimers();
   });
 
   it('opens exit confirmation dialog when close button is pressed', () => {
@@ -170,5 +179,38 @@ describe('index', () => {
 
     // Modal should now be closed
     expect(queryByTestId('analysis-modal')).toBeNull();
+  });
+
+  it('shows the no error modal when analysis result has no errors', async () => {
+    // Mock analyseSpeech to resolve with the no errors result
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
+
+    const { getByText, queryByTestId, findByTestId } = render(
+      <NavigationContainer>
+        <Tab.Navigator>
+          <Tab.Screen name="Test" component={HomeScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>,
+    );
+    const button = getByText(/Analyse Speech/i);
+    fireEvent.press(button);
+
+    // Wait for the modal to show the analysis complete state
+    const analysisComplete = await findByTestId('analysis-complete');
+    expect(analysisComplete).toBeTruthy();
+
+    // Should show the "Well Done!" message and perfect score modal
+    expect(getByText(/Well Done!/i)).toBeTruthy();
+    expect(getByText(/You pronounced that perfectly/i)).toBeTruthy();
+
+    // Should show the reference text in quotes
+    expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
+
+    // Should NOT show the issues or phoneme accordions
+    expect(queryByTestId('potential-issues-accordion')).toBeNull();
+    expect(queryByTestId('phoneme-errors-accordion')).toBeNull();
+
+    // Should show the Next Prompt button
+    expect(getByText(/Next Prompt/)).toBeTruthy();
   });
 });

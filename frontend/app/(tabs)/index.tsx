@@ -1,12 +1,12 @@
+import AnalysisModal from '@/components/AnalysisModal';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
-import { VStack } from '@/components/ui/vstack';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { useState, useRef } from 'react';
-import AnalysisModal from '@/components/AnalysisModal';
+import { VStack } from '@/components/ui/vstack';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import { Asset } from 'expo-asset';
+import { useRef, useState } from 'react';
 
 // MOCK REFERENCE TEXT AND AUDIO FILE
 const REFERENCE_TEXT = 'She sells seashells by the seashore.';
@@ -27,13 +27,13 @@ export default function HomeScreen() {
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
 
   const handleAnalyseSpeech = async () => {
-    console.log(AUDIO_FILE)
+    console.log(AUDIO_FILE);
     setModalVisible(true);
     setShowNext(false);
     setSessionPaused(false);
     remainingTimeRef.current = 10000;
     startTimeRef.current = Date.now();
-    
+
     // Start timer while API call is happening
     timerRef.current = setTimeout(() => {
       setShowNext(true);
@@ -41,13 +41,13 @@ export default function HomeScreen() {
 
     const result = await analyseSpeech(REFERENCE_TEXT, AUDIO_FILE);
     if (result) {
-      console.log(result)
+      console.log(result);
       setSpeechResult(result);
       setShowNext(true);
     } else {
       // Close modal if analysis failed
       setModalVisible(false);
-      console.log("Analysis failed.");
+      console.log('Analysis failed.');
     }
   };
 
@@ -65,7 +65,7 @@ export default function HomeScreen() {
     if (timerRef.current && isLoading) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
-      
+
       // Calculate remaining time
       const elapsed = Date.now() - startTimeRef.current;
       remainingTimeRef.current = Math.max(0, remainingTimeRef.current - elapsed);
@@ -92,10 +92,10 @@ export default function HomeScreen() {
           </Button>
         </VStack>
       </Center>
-      <AnalysisModal 
-        visible={modalVisible} 
-        loading={isLoading} 
-        showNext={showNext} 
+      <AnalysisModal
+        visible={modalVisible}
+        loading={isLoading}
+        showNext={showNext}
         speechResult={speechResult}
         onClose={handleCloseModal}
         onSessionPause={handleSessionPause}

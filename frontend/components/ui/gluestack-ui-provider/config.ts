@@ -37,7 +37,7 @@ export const config = {
     '--color-tertiary-200': '254 209 170',
     '--color-tertiary-300': '253 180 116',
     '--color-tertiary-400': '251 157 75',
-    '--color-tertiary-500': '231 129 40',
+    '--color-tertiary-500': '248 128 161', //pink
     '--color-tertiary-600': '215 117 31',
     '--color-tertiary-700': '180 98 26',
     '--color-tertiary-800': '130 73 23',
