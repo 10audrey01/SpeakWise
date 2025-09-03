@@ -1,9 +1,9 @@
+import AnalysisModal from '@/components/AnalysisModal';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
-import { VStack } from '@/components/ui/vstack';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { useState, useRef } from 'react';
-import AnalysisModal from '@/components/AnalysisModal';
+import { VStack } from '@/components/ui/vstack';
+import { useState } from 'react';
 
 export default function HomeScreen() {
   const [modalVisible, setModalVisible] = useState(false);
