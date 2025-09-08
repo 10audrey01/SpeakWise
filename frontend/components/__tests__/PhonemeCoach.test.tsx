@@ -21,6 +21,7 @@ jest.mock('react-native', () => {
     useAudioPlayer: jest.fn(() => ({
       play: jest.fn(),
       seekTo: jest.fn(),
+      replace: jest.fn(),
     })),
   }));
 
