@@ -1,12 +1,14 @@
+import React, { useCallback } from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAudioPlayer } from 'expo-audio';
-import { useCallback } from 'react';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import { phonemeAudios } from '../utils/PhonemeUtils';
 import CustomAccordion from './CustomAccordion';
 import { AccordionContentText } from './ui/accordion';
 import { Button, ButtonText } from './ui/button';
+import { HighlightedText } from './HighlightedText';
+
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
  * @param errors - Array of phoneme errors to filter.
@@ -15,7 +17,7 @@ import { Button, ButtonText } from './ui/button';
 const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
   const addedErrors = new Set<string>();
   return errors.filter((error) => {
-    const key = `${error.intended}-${error.given}`;
+    const key = `${error.intended}-${error.given}-${error.position}`;
     if (addedErrors.has(key)) {
       return false;
     }
@@ -25,7 +27,7 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
 };
 
 /**
- * PhonemeErrorsAccordian component displays an accordian of unique phoneme errors in the format:
+ * PhonemeErrorsAccordion component displays an accordion of unique phoneme errors in the format:
  * • "given" instead of "intended"
  * Target:
  * [reference text]
@@ -38,6 +40,7 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
 export default function PhonemeErrorsAccordion({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
   // Create players for all phonemes in mapping
   const player = useAudioPlayer();
+  const uniqueErrors = getUniquePhonemeErrors(analysisResultData.phonemeErrors);
 
   const playPhonemeSound = useCallback(
     (phoneme: string) => {
@@ -53,10 +56,10 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
 
   return (
     <CustomAccordion title="Phoneme Errors">
-      {getUniquePhonemeErrors(analysisResultData.phonemeErrors).map((error, index) => (
+      {uniqueErrors.map((error, index) => (
         <View key={index} className="mb-6 flex flex-row items-center justify-between gap-2">
           <AccordionContentText className="text-[17px]">
-            {`\u2022 "${error.given}" instead of "${error.intended}"`}
+            {`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
           </AccordionContentText>
           <Button
             size="sm"
@@ -78,10 +81,26 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
           </Button>
         </View>
       ))}
+
       <AccordionContentText className="mb-2 text-[17px]">Target:</AccordionContentText>
-      <AccordionContentText className="mb-6 text-[17px]">{analysisResultData.referenceText}</AccordionContentText>
+      <AccordionContentText className="mb-6 text-[17px]">
+        <HighlightedText
+          text={analysisResultData.referenceText}
+          phonemeTranscription={analysisResultData.phonemeTranscription}
+          errors={uniqueErrors}
+          mode="target"
+        />
+      </AccordionContentText>
+
       <AccordionContentText className="mb-2 text-[17px]">You:</AccordionContentText>
-      <AccordionContentText className="mb-2 text-[17px]">{analysisResultData.referenceText}</AccordionContentText>
+      <AccordionContentText className="mb-2 text-[17px]">
+        <HighlightedText
+          text={analysisResultData.referenceText}
+          phonemeTranscription={analysisResultData.phonemeTranscription}
+          errors={uniqueErrors}
+          mode="spoken"
+        />
+      </AccordionContentText>
     </CustomAccordion>
   );
 }
