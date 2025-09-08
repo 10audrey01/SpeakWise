@@ -1,5 +1,6 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAudioPlayer } from 'expo-audio';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import { phonemeAudios } from '../utils/PhonemeUtils';
@@ -36,8 +37,18 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
  */
 export default function PhonemeErrorsAccordion({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
   // Create players for all phonemes in mapping
-  const players = Object.fromEntries(
-    Object.entries(phonemeAudios).map(([phoneme, src]) => [phoneme, useAudioPlayer(src)]),
+  const player = useAudioPlayer();
+
+  const playPhonemeSound = useCallback(
+    (phoneme: string) => {
+      const audioSrc = phonemeAudios[phoneme];
+      if (audioSrc) {
+        player.seekTo(0);
+        player.replace(audioSrc);
+        player.play();
+      }
+    },
+    [player],
   );
 
   return (
@@ -58,12 +69,8 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
               minWidth: 75,
             }}
             onPress={() => {
-              console.log(`Example button clicked for error: given="${error.given}", intended="${error.intended}"`);
-              const player = players[error.intended];
-              if (player) {
-                player.seekTo(0);
-                player.play();
-              }
+              console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
+              playPhonemeSound(error.intended);
             }}
           >
             <ButtonText className="text-[13px] font-semibold text-white">{`"${error.intended}"`}</ButtonText>
