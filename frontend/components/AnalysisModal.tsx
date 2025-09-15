@@ -10,6 +10,7 @@ import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import CustomAccordion from './CustomAccordion';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import * as Speech from 'expo-speech';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -37,6 +38,21 @@ const mockAnalysisResult: AnalysisResultData = {
 export default function AnalysisModal({ visible, loading, showNext, onClose, onPressCoach, onPressYou, coachDisabled, youDisabled }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [analysisResultData, setAnalysisResultData] = useState<AnalysisResultData | null>(mockAnalysisResult);
+
+  const speakText = (text: string) => {
+    if (!text) return;
+    try {
+      Speech.stop();
+      Speech.speak(text, {
+        language: 'en-US',
+        pitch: 1.0,
+        rate: 1.0,
+      });
+    } catch (e) {}
+  };
+
+  const handleCoachPress = onPressCoach ?? (() => speakText(analysisResultData?.referenceText ?? ''));
+  const handleYouPress   = onPressYou   ?? (() => speakText(analysisResultData?.referenceText ?? ''));
 
   return (
     <Modal
@@ -112,33 +128,29 @@ export default function AnalysisModal({ visible, loading, showNext, onClose, onP
             testID="analysis-bottom-bar"
           >
             <View style={styles.bottomButtons}>
-              <Button
-                action="primary"
-                size="lg"
-                onPress={onPressCoach}
-                disabled={!!coachDisabled || !!loading}
-                className="flex-1 bg-[#512888]"
-                testID="btn-coach"
-              >
-                <ButtonText size="lg" className="mr-2 text-white">
-                  Coach
-                </ButtonText>
-                <FontAwesome name="volume-up" size={20} color="white" />
-              </Button>
+            <Button
+              action="primary"
+              size="lg"
+              onPress={handleCoachPress}
+              disabled={!!coachDisabled || !!loading}
+              className="flex-1 bg-[#512888]"
+              testID="btn-coach"
+            >
+              <ButtonText size="lg" className="mr-2 text-white">Coach</ButtonText>
+              <FontAwesome name="volume-up" size={20} color="white" />
+            </Button>
 
-              <Button
-                action="primary"
-                size="lg"
-                onPress={onPressYou}
-                disabled={!!youDisabled || !!loading}
-                className="flex-1 bg-[#512888]"
-                testID="btn-you"
-              >
-                <ButtonText size="lg" className="mr-2 text-white">
-                  You
-                </ButtonText>
-                <FontAwesome name="volume-up" size={20} color="white" />
-              </Button>
+            <Button
+              action="primary"
+              size="lg"
+              onPress={handleYouPress}
+              disabled={!!youDisabled || !!loading}
+              className="flex-1 bg-[#512888]"
+              testID="btn-you"
+            >
+              <ButtonText size="lg" className="mr-2 text-white">You</ButtonText>
+              <FontAwesome name="volume-up" size={20} color="white" />
+            </Button>
             </View>
           </View>
         )}
