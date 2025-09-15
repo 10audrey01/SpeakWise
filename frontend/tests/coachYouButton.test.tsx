@@ -3,26 +3,34 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react-native';
+import { render, screen, fireEvent } from '@testing-library/react-native';
 import '@testing-library/jest-native/extend-expect';
 import AnalysisModal from '../components/AnalysisModal';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 
 // ---- Mocks ----
 
-// Silence Animated act warnings (Gluestack uses Animated(View))
-jest.mock('react-native', () => {
-  const RN = jest.requireActual('react-native');
-  RN.Animated.timing = jest.fn(() => ({
-    start: jest.fn((cb) => cb?.({ finished: true })),
-  }));
-  RN.Animated.spring = jest.fn(() => ({
-    start: jest.fn((cb) => cb?.({ finished: true })),
-  }));
-  return RN;
+const mockSpeak = jest.fn();
+const mockStop = jest.fn();
+jest.mock('expo-speech', () => ({
+  __esModule: true,
+  speak: (...args: any[]) => mockSpeak(...args),
+  stop: (...args: any[]) => mockStop(...args),
+}));
+
+jest.mock('react-native/Libraries/Animated/Animated', () => {
+  const ActualAnimated = jest.requireActual('react-native/Libraries/Animated/Animated');
+  return {
+    ...ActualAnimated,
+    timing: jest.fn(() => ({
+      start: jest.fn(cb => cb?.({ finished: true })),
+    })),
+    spring: jest.fn(() => ({
+      start: jest.fn(cb => cb?.({ finished: true })),
+    })),
+  };
 });
 
-// Safe area
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -32,16 +40,8 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-// FontAwesome icon (we just need it to render)
+// ✅ FontAwesome icon (just render placeholder)
 jest.mock('@expo/vector-icons/FontAwesome', () => 'FontAwesome');
-
-// expo-speech
-const speakMock = jest.fn();
-const stopMock = jest.fn();
-jest.mock('expo-speech', () => ({
-  speak: (...args: any[]) => speakMock(...args),
-  stop: (...args: any[]) => stopMock(...args),
-}));
 
 // ---- Wrapper ----
 const wrap = (ui: React.ReactElement) => (
@@ -56,7 +56,7 @@ const baseProps = {
   onClose: jest.fn(),
 };
 
-describe('AnalysisModal', () => {
+describe('AnalysisModal (Coach/You buttons)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -76,7 +76,9 @@ describe('AnalysisModal', () => {
   });
 
   it('does NOT render bottom bar if showNext is false', () => {
-    const { queryByTestId } = render(wrap(<AnalysisModal {...baseProps} showNext={false} />));
+    const { queryByTestId } = render(
+      wrap(<AnalysisModal {...baseProps} showNext={false} />)
+    );
     expect(queryByTestId('analysis-bottom-bar')).toBeNull();
   });
 
@@ -84,13 +86,13 @@ describe('AnalysisModal', () => {
     render(wrap(<AnalysisModal {...baseProps} />));
 
     fireEvent.press(screen.getByTestId('btn-coach'));
-    expect(stopMock).toHaveBeenCalledTimes(1);
-    expect(speakMock).toHaveBeenCalledTimes(1);
-    expect(typeof speakMock.mock.calls[0][0]).toBe('string'); // speaks reference text
+    expect(mockStop).toHaveBeenCalledTimes(1);
+    expect(mockSpeak).toHaveBeenCalledTimes(1);
+    expect(typeof mockSpeak.mock.calls[0][0]).toBe('string'); // speaks reference text
 
     fireEvent.press(screen.getByTestId('btn-you'));
-    expect(stopMock).toHaveBeenCalledTimes(2);
-    expect(speakMock).toHaveBeenCalledTimes(2);
+    expect(mockStop).toHaveBeenCalledTimes(2);
+    expect(mockSpeak).toHaveBeenCalledTimes(2);
   });
 
   it('uses provided handlers instead of TTS', () => {
@@ -112,12 +114,14 @@ describe('AnalysisModal', () => {
 
     expect(onPressCoach).toHaveBeenCalledTimes(1);
     expect(onPressYou).toHaveBeenCalledTimes(1);
-    expect(speakMock).not.toHaveBeenCalled();
-    expect(stopMock).not.toHaveBeenCalled();
+    expect(mockSpeak).not.toHaveBeenCalled();
+    expect(mockStop).not.toHaveBeenCalled();
   });
 
   it('disables buttons when loading or disabled props are true', () => {
-    const { rerender } = render(wrap(<AnalysisModal {...baseProps} loading={true} />));
+    const { rerender } = render(
+      wrap(<AnalysisModal {...baseProps} loading={true} />)
+    );
 
     expect(screen.getByTestId('btn-coach')).toBeDisabled();
     expect(screen.getByTestId('btn-you')).toBeDisabled();
