@@ -18,11 +18,13 @@
     "@expo/vector-icons": "^14.1.0",
     "@gluestack-ui/accordion": "^1.0.14",
     "@gluestack-ui/button": "^1.0.14",
+    "@gluestack-ui/core": "^3.0.2",
     "@gluestack-ui/icon": "^0.1.27",
     "@gluestack-ui/input": "^0.1.38",
-    "@gluestack-ui/nativewind-utils": "^1.0.26",
+    "@gluestack-ui/nativewind-utils": "^1.0.28",
     "@gluestack-ui/overlay": "^0.1.22",
     "@gluestack-ui/toast": "^1.0.9",
+    "@gluestack-ui/utils": "^3.0.3",
     "@react-navigation/bottom-tabs": "^7.3.10",
     "@react-navigation/elements": "^2.3.8",
     "@react-navigation/native": "^7.1.6",
@@ -59,6 +61,7 @@
     "react-native-webview": "13.13.5",
     "tailwindcss": "^3.4.17",
     "expo-speech": "~13.1.7"
+    "react-native-webview": "13.13.5"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -66,12 +69,15 @@
     "@testing-library/react-native": "^13.3.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.0.10",
+    "autoprefixer": "^10.4.21",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~9.2.0",
     "jscodeshift": "^0.15.2",
+    "postcss": "^8.5.6",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "react-test-renderer": "^19.0.0",
+    "tailwindcss": "^3.4.17",
     "typescript": "~5.8.3"
   },
   "private": true

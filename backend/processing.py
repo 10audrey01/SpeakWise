@@ -1,5 +1,5 @@
-import time
 import random
+import time
 
 # A comprehensive list of the 44 English phonemes
 PHONEMES = [
@@ -44,59 +44,63 @@ SENTENCE_TRANSCRIPTIONS = {
 
 def analyze_speech(reference_text: str, audio_data: bytes):
     """
-    Simulates a comprehensive and realistic speech analysis process
+    Simulates a comprehensive speech analysis, including a "perfect pronunciation" scenario.
     """
-    print(f"--- Starting comprehensive analysis for: '{reference_text}' ---")
-    print(f"--- 'Received' audio data of size: {len(audio_data)} bytes for the simulation ---")
-
-    # Simulate audio processing
-    # user_pronounced_phonemes = some_audio_library.process_audio(audio_data)
-
-    # Decide whether to use a predefined sentence or generate a random one 
-    if random.random() > 0.5:
-        # Path 1: Use a predefined sentence
-        sentence, transcription = random.choice(list(SENTENCE_TRANSCRIPTIONS.items()))
-        print(f"--- Using mock data for predefined sentence: '{sentence}' ---")
-    else:
-        # Path 2: Generate a completely random sequence of phonemes
-        sentence = reference_text
-        transcription_length = random.randint(15, 30)
-        transcription = random.choices(PHONEMES, k=transcription_length)
-        print(f"--- Generating a random phonetic sequence of length {transcription_length} ---")
+    print(f"--- Starting analysis for: '{reference_text}' ---")
+    print(f"--- 'Received' audio data of size: {len(audio_data)} bytes ---")
 
     # Simulate a long processing time
-    processing_time = random.randint(3, 7)
-    time.sleep(processing_time)
+    time.sleep(random.randint(3, 7))
 
-    # Generate a random number of phoneme errors (between 1 and 5)
-    num_errors = random.randint(1, 5)
-    phoneme_errors = []
+    # --- NEW LOGIC: Add a third path for a "perfect" score ---
     
-    # Get unique, random positions in the transcription to introduce errors
-    error_indices = random.sample(range(len(transcription)), k=min(num_errors, len(transcription)))
-
-    # Create the detailed error objects
-    for index in error_indices:
-        intended_phoneme = transcription[index]
-        # Randomly pick a *different* phoneme for what the user *actually* said
-        possible_given = [p for p in PHONEMES if p != intended_phoneme]
-        given_phoneme = random.choice(possible_given)
+    # 25% chance of a perfect score
+    if random.random() < 0.25: 
+        print("--- Generating a 'perfect pronunciation' response. ---")
+        is_correct = True
+        transcription = [] # Empty list for phoneme transcription (unnecessary)
+        phoneme_errors = [] # Empty list for no errors
+        potential_issues = [] # Empty list for no issues
+        overall_score = round(random.uniform(98, 100), 1)
+        sentence = reference_text
+    else:
+        # 75% chance of generating a response with errors
+        print("--- Generating a response with pronunciation errors. ---")
+        is_correct = False
         
-        phoneme_errors.append({
-            "intended": intended_phoneme,
-            "given": given_phoneme,
-            "position": index + 1
-        })
-    
-    phoneme_errors.sort(key=lambda x: x["position"])
+        # Now, decide between a predefined or random sentence for the error report
+        if random.random() > 0.5:
+            sentence, transcription = random.choice(list(SENTENCE_TRANSCRIPTIONS.items()))
+            print(f"--- Using mock data for predefined sentence: '{sentence}' ---")
+        else:
+            sentence = "A randomly generated phonetic sequence."
+            transcription_length = random.randint(15, 30)
+            transcription = random.choices(PHONEMES, k=transcription_length)
+            print(f"--- Generating a random phonetic sequence of length {transcription_length} ---")
+
+        # Generate errors based on the chosen transcription
+        num_errors = random.randint(1, 5)
+        phoneme_errors = []
+        error_indices = random.sample(range(len(transcription)), k=min(num_errors, len(transcription)))
+        for index in error_indices:
+            intended_phoneme = transcription[index]
+            possible_given = [p for p in PHONEMES if p != intended_phoneme]
+            given_phoneme = random.choice(possible_given)
+            phoneme_errors.append({"intended": intended_phoneme, "given": given_phoneme, "position": index + 1})
+        
+        phoneme_errors.sort(key=lambda x: x["position"])
+        potential_issues = random.sample(POTENTIAL_ISSUES, k=random.randint(1, 3))
+        overall_score = round(random.uniform(50, 95), 1)
 
     # Assemble the final mock result
     mock_result = {
+        "isCorrect": is_correct,
         "referenceText": sentence,
-        "overallScore": round(random.uniform(50, 98), 1),
-        "potentialIssues": random.sample(POTENTIAL_ISSUES, k=random.randint(1, 3)), # Sample from the new list
+        "phonemeTranscription": transcription,
+        "overallScore": overall_score,
+        "potentialIssues": potential_issues,
         "phonemeErrors": phoneme_errors
     }
 
-    print(f"--- Analysis complete. Generated {len(phoneme_errors)} errors. ---")
+    print(f"--- Analysis complete. isCorrect: {is_correct} ---")
     return mock_result
