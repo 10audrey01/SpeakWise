@@ -118,7 +118,6 @@ const mockAnalysisNoErrorsResult: AnalysisResultData = {
 
 describe('Analysis modal', () => {
   const mockOnClose = jest.fn();
-  const mockHandlePlay = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
