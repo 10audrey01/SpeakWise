@@ -1,151 +1,117 @@
 /**
- * @file coachYouButton.test.tsx
+ * @file tests/CoachYouButton.test.tsx
  */
 
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
-import '@testing-library/jest-native/extend-expect';
-import AnalysisModal from '../components/AnalysisModal';
-import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper', () => ({}), { virtual: true });
+jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper.js', () => ({}), { virtual: true });
 
-// ---- Mocks ----
-
-const mockSpeak = jest.fn();
-const mockStop = jest.fn();
-jest.mock('expo-speech', () => ({
-  __esModule: true,
-  speak: (...args: any[]) => mockSpeak(...args),
-  stop: (...args: any[]) => mockStop(...args),
-}));
-
-jest.mock('react-native/Libraries/Animated/Animated', () => {
-  const ActualAnimated = jest.requireActual('react-native/Libraries/Animated/Animated');
-  return {
-    ...ActualAnimated,
-    timing: jest.fn(() => ({
-      start: jest.fn(cb => cb?.({ finished: true })),
-    })),
-    spring: jest.fn(() => ({
-      start: jest.fn(cb => cb?.({ finished: true })),
-    })),
-  };
-});
-
-jest.mock('react-native-safe-area-context', () => {
+// Mock your local alert wrapper to render plain RN components
+jest.mock('@/components/ui/alert', () => {
   const React = require('react');
-  const { View } = require('react-native');
+  const { View, Text } = require('react-native');
+  const Alert = React.forwardRef((props: any, ref: any) => <View ref={ref} {...props} />);
+  const AlertText = (props: any) => <Text {...props} />;
+  const AlertIcon = (props: any) => <View {...props} />;
+  const AlertIndicator = (props: any) => <View {...props} />;
+  return { __esModule: true, Alert, AlertText, AlertIcon, AlertIndicator, default: Alert };
+}, { virtual: true });
+
+// nativewind-utils
+jest.mock('@gluestack-ui/utils/nativewind-utils', () => {
+  const tva = () => ((/* map */) => '');
   return {
-    SafeAreaView: View,
-    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+    tva,
+    withStyleContext: (Comp: any) => Comp,
+    useStyleContext: () => ({ variant: 'solid', action: 'secondary' }),
   };
+}, { virtual: true });
+
+// Expo bits
+jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ uri: 'file:///mock.wav' }) } }));
+jest.mock('@expo/vector-icons/FontAwesome', () => {
+  const React = require('react'); const { View } = require('react-native');
+  return (props: any) => <View {...props} />;
+}, { virtual: true });
+jest.mock('expo-font', () => ({ loadAsync: jest.fn() }), { virtual: true });
+
+// TTS no-op
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
+
+// Safe area
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  const { View } = jest.requireActual('react-native');
+  return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
 });
 
-// ✅ FontAwesome icon (just render placeholder)
-jest.mock('@expo/vector-icons/FontAwesome', () => 'FontAwesome');
+// Speech hook
+jest.mock('@/hooks/useSpeechAnalysis');
 
-// ---- Wrapper ----
-const wrap = (ui: React.ReactElement) => (
-  <GluestackUIProvider>{ui}</GluestackUIProvider>
-);
+import React from 'react';
+import { render, fireEvent, within, act } from '@testing-library/react-native';
+import AnalysisModal from '@/components/AnalysisModal';
+import { AnalysisResultData } from '@/types/AnalysisResultData';
 
-// ---- Base props ----
-const baseProps = {
-  visible: true,
-  loading: false,
-  showNext: true,
-  onClose: jest.fn(),
+const mockAnalyseSpeech = jest.fn();
+const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
+
+const mockAnalysisResult: AnalysisResultData = {
+  isCorrect: false,
+  referenceText: 'She sells seashells by the seashore.',
+  phonemeTranscription: ['sh','e','s','e','l','z','s','i','sh','e','l','z','b','aɪ','ð','ə','s','i','ʃ','ɔr'],
+  overallScore: 75,
+  potentialIssues: ['Slow rate', 'Imprecise consonants'],
+  phonemeErrors: [{ intended: 'sh', given: 's', position: 5 }],
+};
+const mockAnalysisNoErrorsResult: AnalysisResultData = {
+  isCorrect: true,
+  referenceText: 'She sells seashells by the seashore.',
+  overallScore: 100,
+  potentialIssues: [],
+  phonemeErrors: [],
 };
 
-describe('AnalysisModal (Coach/You buttons)', () => {
+describe('Analysis modal (via CoachYouButton test file)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseSpeechAnalysis.mockReturnValue({
+      analyseSpeech: mockAnalyseSpeech,
+      isLoading: false,
+      error: null,
+    });
   });
 
-  it('renders modal and bottom bar with Coach/You buttons', () => {
-    render(wrap(<AnalysisModal {...baseProps} />));
+  it('shows feedback with issues and phoneme errors', async () => {
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
+    const { getByText, findByTestId, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
-    expect(screen.getByTestId('analysis-modal')).toBeTruthy();
-    expect(screen.getByTestId('analysis-bottom-bar')).toBeTruthy();
-    expect(screen.getByTestId('btn-coach')).toBeTruthy();
-    expect(screen.getByTestId('btn-you')).toBeTruthy();
+    await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
+    await findByTestId('analysis-complete');
+
+    const issuesAccordion = await findByTestId('potential-issues-accordion');
+    const { getByText: getWithinIssues } = within(issuesAccordion);
+
+    expect(queryByTestId('analysis-complete')).toBeTruthy();
+    expect(queryByTestId('potential-issues-accordion')).toBeTruthy();
+    expect(queryByTestId('phoneme-errors-accordion')).toBeTruthy();
+    expect(getWithinIssues('• Slow rate')).toBeTruthy();
+    expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
   });
 
-  it('shows loading state when loading is true', () => {
-    render(wrap(<AnalysisModal {...baseProps} loading={true} />));
-    expect(screen.getByTestId('loading-indicator')).toBeTruthy();
-  });
+  it('retries when Try again is pressed after a failure', async () => {
+    mockAnalyseSpeech.mockResolvedValueOnce(null).mockResolvedValueOnce(mockAnalysisNoErrorsResult);
 
-  it('does NOT render bottom bar if showNext is false', () => {
-    const { queryByTestId } = render(
-      wrap(<AnalysisModal {...baseProps} showNext={false} />)
-    );
-    expect(queryByTestId('analysis-bottom-bar')).toBeNull();
-  });
+    const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
-  it('default TTS is used when no handlers are provided', () => {
-    render(wrap(<AnalysisModal {...baseProps} />));
+    await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
+    // Error branch: wait for error copy, not analysis-complete
+    await act(async () => { getByText('Unable to analyse audio'); });
 
-    fireEvent.press(screen.getByTestId('btn-coach'));
-    expect(mockStop).toHaveBeenCalledTimes(1);
-    expect(mockSpeak).toHaveBeenCalledTimes(1);
-    expect(typeof mockSpeak.mock.calls[0][0]).toBe('string'); // speaks reference text
+    await act(async () => { fireEvent.press(getByText('Try again')); });
+    // Success branch: now analysis-complete should appear
+    await findByTestId('analysis-complete');
 
-    fireEvent.press(screen.getByTestId('btn-you'));
-    expect(mockStop).toHaveBeenCalledTimes(2);
-    expect(mockSpeak).toHaveBeenCalledTimes(2);
-  });
-
-  it('uses provided handlers instead of TTS', () => {
-    const onPressCoach = jest.fn();
-    const onPressYou = jest.fn();
-
-    render(
-      wrap(
-        <AnalysisModal
-          {...baseProps}
-          onPressCoach={onPressCoach}
-          onPressYou={onPressYou}
-        />
-      )
-    );
-
-    fireEvent.press(screen.getByTestId('btn-coach'));
-    fireEvent.press(screen.getByTestId('btn-you'));
-
-    expect(onPressCoach).toHaveBeenCalledTimes(1);
-    expect(onPressYou).toHaveBeenCalledTimes(1);
-    expect(mockSpeak).not.toHaveBeenCalled();
-    expect(mockStop).not.toHaveBeenCalled();
-  });
-
-  it('disables buttons when loading or disabled props are true', () => {
-    const { rerender } = render(
-      wrap(<AnalysisModal {...baseProps} loading={true} />)
-    );
-
-    expect(screen.getByTestId('btn-coach')).toBeDisabled();
-    expect(screen.getByTestId('btn-you')).toBeDisabled();
-
-    rerender(
-      wrap(
-        <AnalysisModal
-          {...baseProps}
-          loading={false}
-          coachDisabled={true}
-          youDisabled={true}
-        />
-      )
-    );
-
-    expect(screen.getByTestId('btn-coach')).toBeDisabled();
-    expect(screen.getByTestId('btn-you')).toBeDisabled();
-  });
-
-  it('calls onClose when the close button is pressed', () => {
-    const onClose = jest.fn();
-    render(wrap(<AnalysisModal {...baseProps} onClose={onClose} />));
-
-    fireEvent.press(screen.getByTestId('close-modal'));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(getByText(/Well Done!/i)).toBeTruthy();
+    expect(mockAnalyseSpeech).toHaveBeenCalledTimes(2);
   });
 });
