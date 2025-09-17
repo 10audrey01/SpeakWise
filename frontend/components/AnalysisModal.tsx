@@ -15,6 +15,7 @@ import { HighlightedText } from './HighlightedText';
 import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
+import SemiCircleProgressBar from './SemiCircleProgressBar';
 
 // MOCK REFERENCE TEXT AND AUDIO FILE
 const REFERENCE_TEXT = 'She sells seashells by the seashore.';
@@ -75,7 +76,7 @@ export default function AnalysisModal({
       Speech.stop();
       Speech.speak(toSpeak, { language: 'en-US', pitch: 1.0, rate: 1.0 });
     } catch {
-      // noop (could surface a toast later)
+      // noop
     }
   };
 
@@ -142,13 +143,19 @@ export default function AnalysisModal({
           <>
             {speechResult ? (
               speechResult.isCorrect ? (
-                // Success
+                // Success (perfect pronunciation)
                 <CenteredCard centerStyle="mt-[200px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Well Done!
                   </Text>
                   <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+
+                  <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
+                    <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
+                  </View>
+
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
+
                   <Button size="md" variant="solid" className="bg-tertiary-500 mt-4" style={{ borderRadius: 10 }}>
                     <ButtonText className="text-black">
                       Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
@@ -157,11 +164,16 @@ export default function AnalysisModal({
                 </CenteredCard>
               ) : (
                 // Feedback with accordions
-                <>
-                  <CenteredCard centerStyle="mt-[200px]">
+                <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 100 }}>
+                  <CenteredCard>
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                       Your feedback:
                     </Text>
+
+                    <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: 8, marginBottom: 4 }}>
+                      <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
+                    </View>
+
                     <HighlightedText
                       className="text-center font-heading text-3xl"
                       text={speechResult.referenceText}
@@ -171,26 +183,24 @@ export default function AnalysisModal({
                     />
                   </CenteredCard>
 
-                  <ScrollView className="grow-0">
-                    <CenteredCard>
-                      <CustomAccordion title="Potential Issues" style="mb-3">
-                        {speechResult.potentialIssues.map((issue, index) => (
-                          <AccordionContentText key={index} className="text-[17px]">
-                            {`\u2022 ${issue}`}
-                          </AccordionContentText>
-                        ))}
-                      </CustomAccordion>
+                  <CenteredCard>
+                    <CustomAccordion title="Potential Issues" style="mb-3">
+                      {speechResult.potentialIssues.map((issue, index) => (
+                        <AccordionContentText key={index} className="text-[17px]">
+                          {`\u2022 ${issue}`}
+                        </AccordionContentText>
+                      ))}
+                    </CustomAccordion>
 
-                      <PhonemeErrorsAccordion analysisResultData={speechResult} />
-                    </CenteredCard>
-                  </ScrollView>
-                </>
+                    <PhonemeErrorsAccordion analysisResultData={speechResult} />
+                  </CenteredCard>
+                </ScrollView>
               )
             ) : (
               // Error case
               <CenteredCard centerStyle="mt-[200px]">
                 <Text className="text-center font-heading text-3xl">Your feedback:</Text>
-                <Alert action="error" variant="outline" className="mt-[30px] flex-col">
+                <Alert action="error" variant="outline" className="mt-[30px] flex-col" testID="analysis-complete">
                   <View className="flex-row pr-4">
                     <View className="h-full">
                       <AlertIcon size="xl" as={CloseCircleIcon} />
