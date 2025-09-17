@@ -2,7 +2,8 @@ import React from 'react';
 import { render, fireEvent, within, act } from '@testing-library/react-native';
 import AnalysisModal from '@/components/AnalysisModal';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
-import * as expoAudio from 'expo-audio';
+import { Audio } from 'expo-av';
+import * as Speech from 'expo-speech';
 
 // Safe area
 jest.mock('react-native-safe-area-context', () => {
@@ -69,6 +70,11 @@ jest.mock('expo-audio', () => {
   };
 });
 
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(),
+}));
+
 const mockAnalyseSpeech = jest.fn();
 const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 
@@ -111,6 +117,9 @@ const mockAnalysisNoErrorsResult: AnalysisResultData = {
 };
 
 describe('Analysis modal', () => {
+  const mockOnClose = jest.fn();
+  const mockHandlePlay = jest.fn();
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseSpeechAnalysis.mockReturnValue({
@@ -144,6 +153,33 @@ describe('Analysis modal', () => {
     });
     const { queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
     expect(queryByTestId('loading-indicator')).toBeTruthy();
+  });
+
+  it('records, stops, and confirms audio for analysis', async () => {
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
+    const { getByText, findByText, rerender } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
+    const mockedAudio = require('expo-audio');
+
+    await act(async () => {
+      fireEvent.press(getByText(/Record/i));
+    });
+    mockedAudio.__setIsRecording(true);
+    // Rerender to reflect the updated isRecording state
+    rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
+    await findByText(/Stop/i);
+
+    await act(async () => {
+      fireEvent.press(getByText(/Stop/i));
+    });
+    await act(async () => {
+      fireEvent.press(getByText(/Confirm & get feedback/i));
+    });
+
+    expect(mockAnalyseSpeech).toHaveBeenCalledWith('She sells seashells by the seashore.', {
+      uri: 'file:///mock.wav',
+      name: 'user-recording.wav',
+      type: 'audio/wav',
+    });
   });
 
   it('shows feedback with issues and phoneme errors', async () => {
@@ -192,7 +228,7 @@ describe('Analysis modal', () => {
     );
 
     // Mock the recording state changes
-    const mockedAudio = expoAudio as any;
+    const mockedAudio = require('expo-audio');
 
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
@@ -229,7 +265,7 @@ describe('Analysis modal', () => {
     );
 
     // Mock the recording state changes
-    const mockedAudio = expoAudio as any;
+    const mockedAudio = require('expo-audio');
 
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
@@ -267,7 +303,7 @@ describe('Analysis modal', () => {
     );
 
     // Mock the recording state changes
-    const mockedAudio = expoAudio as any;
+    const mockedAudio = require('expo-audio');
 
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
@@ -316,5 +352,80 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText('Confirm'));
     });
     expect(handleClose).toHaveBeenCalled();
+  });
+
+  it('calls TTS when Coach button is pressed', async () => {
+    const { getByText, getByTestId, findByText, findByTestId, rerender } = render(
+      <AnalysisModal
+        visible={true}
+        onClose={mockOnClose}
+        // No onPressCoach provided, so defaultCoachPress (TTS) is used
+      />,
+    );
+
+    // Mock the recording state changes
+    const mockedAudio = require('expo-audio');
+
+    await act(async () => {
+      fireEvent.press(getByText(/Record/i));
+    });
+
+    mockedAudio.__setIsRecording(true);
+    // Rerender to reflect the updated isRecording state
+    rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
+    await act(async () => {
+      await findByText(/Stop/i);
+      fireEvent.press(getByText(/Stop/i));
+    });
+
+    await act(async () => {
+      fireEvent.press(getByText(/Confirm & get feedback/i));
+    });
+
+    await findByTestId('analysis-complete');
+
+    // Find and press the Coach button
+    const coachBtn = getByTestId('btn-coach');
+    fireEvent.press(coachBtn);
+
+    expect(Speech.speak).toHaveBeenCalled();
+  });
+
+  it('plays user recording when You button is pressed and recording exists', async () => {
+    const playSpy = jest.spyOn(Audio.Sound, 'createAsync');
+    const { getByText, getByTestId, findByText, findByTestId, rerender } = render(
+      <AnalysisModal
+        visible={true}
+        onClose={mockOnClose}
+        // No onPressYou provided, so defaultYouPress is used
+      />,
+    );
+
+    // Mock the recording state changes
+    const mockedAudio = require('expo-audio');
+
+    await act(async () => {
+      fireEvent.press(getByText(/Record/i));
+    });
+
+    mockedAudio.__setIsRecording(true);
+    // Rerender to reflect the updated isRecording state
+    rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
+    await act(async () => {
+      await findByText(/Stop/i);
+      fireEvent.press(getByText(/Stop/i));
+    });
+
+    await act(async () => {
+      fireEvent.press(getByText(/Confirm & get feedback/i));
+    });
+    // Find and press the You button
+    const youBtn = getByTestId('btn-you');
+    fireEvent.press(youBtn);
+
+    // The defaultYouPress calls handlePlay, which plays the recording.
+    expect(playSpy).toHaveBeenCalled();
   });
 });

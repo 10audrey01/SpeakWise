@@ -179,7 +179,13 @@ export default function AnalysisModal({
 
   const defaultCoachPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
   // For now we don’t have user-recording playback wired; fallback to reading the sentence as “You”
-  const defaultYouPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
+  const defaultYouPress = () => {
+    if (recordingUri) {
+      handlePlay();
+    } else {
+      console.log('No recording available');
+    }
+  };
 
   const handleCoachPress = onPressCoach ?? defaultCoachPress;
   const handleYouPress = onPressYou ?? defaultYouPress;
