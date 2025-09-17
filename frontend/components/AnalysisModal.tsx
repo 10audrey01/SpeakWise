@@ -241,6 +241,7 @@ export default function AnalysisModal({
                   className="flex-1 bg-tertiary-500"
                   style={{ borderRadius: 10 }}
                   onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                  testID="record-button"
                 >
                   <ButtonText className="mr-1 font-medium text-black">
                     {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
@@ -265,7 +266,7 @@ export default function AnalysisModal({
                 className="mt-8 w-full self-center bg-tertiary-500"
                 style={{ borderRadius: 10 }}
                 onPress={handleAnalyseSpeech}
-                disabled={!recordingCompleted}
+                disabled={!recordingUri}
               >
                 <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
                 <FontAwesome5 name="check-double" size={20} color="black" />
@@ -288,15 +289,13 @@ export default function AnalysisModal({
             {speechResult ? (
               speechResult.isCorrect ? (
                 // Success (perfect pronunciation)
-                <CenteredCard centerStyle="mt-[200px]">
+                <CenteredCard centerStyle="mt-[150px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Well Done!
                   </Text>
                   <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
 
-                  <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
-                    <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
-                  </View>
+                  <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
 
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
 
@@ -308,15 +307,13 @@ export default function AnalysisModal({
                 </CenteredCard>
               ) : (
                 // Feedback with accordions
-                <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 100 }}>
+                <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 100, paddingBottom: 120 }}>
                   <CenteredCard>
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                       Your feedback:
                     </Text>
 
-                    <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: 8, marginBottom: 4 }}>
-                      <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
-                    </View>
+                    <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
 
                     <HighlightedText
                       className="text-center font-heading text-3xl"

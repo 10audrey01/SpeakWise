@@ -14,20 +14,20 @@ export default function SemiCircleProgressBar({ score, size = 200, strokeWidth =
   // Get color based on score to match your design
   const getProgressColor = (score: number) => {
     if (score >= 90) return '#00FF00'; // Green
-    if (score >= 80) return '#7FFF00'; // Light green  
+    if (score >= 80) return '#7FFF00'; // Light green
     if (score >= 70) return '#FF8000'; // Yellow
     if (score >= 60) return '#FF8000'; // Orange (like your 77.8%)
     return '#FF0000'; // Red
   };
 
   return (
-    <View style={[styles.container, { height: size / 2 + 60, justifyContent: 'flex-start', alignItems: 'center'}]}>
+    <View style={[styles.container, { height: size / 2 + 15, justifyContent: 'flex-start', alignItems: 'center' }]}>
       <AnimatedCircularProgress
         size={size}
         width={strokeWidth}
         fill={clampedScore}
-        arcSweepAngle={180}        // Half circle
-        rotation={270}             // 270 = starts from left, fills horizontally to right
+        arcSweepAngle={180} // Half circle
+        rotation={270} // 270 = starts from left, fills horizontally to right
         lineCap="round"
         tintColor={getProgressColor(clampedScore)}
         backgroundColor="#E0E0E0"
