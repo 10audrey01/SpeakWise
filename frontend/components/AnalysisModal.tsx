@@ -15,6 +15,7 @@ import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
+import * as Speech from 'expo-speech';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -25,9 +26,24 @@ const REFERENCE_TEXT = 'She sells seashells by the seashore.';
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
+
+  // Optional overrides – if not provided we use TTS fallback
+  onPressCoach?: () => void;
+  onPressYou?: () => void;
+
+  // Optional disables (in addition to internal loading state)
+  coachDisabled?: boolean;
+  youDisabled?: boolean;
 };
 
-export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) {
+export default function AnalysisModal({
+  visible,
+  onClose,
+  onPressCoach,
+  onPressYou,
+  coachDisabled,
+  youDisabled,
+}: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
@@ -149,20 +165,43 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
     onClose();
   };
 
+  // ---- TTS helpers / fallbacks ----
+  const speakText = (text?: string) => {
+    const toSpeak = (text ?? '').trim();
+    if (!toSpeak) return;
+    try {
+      Speech.stop();
+      Speech.speak(toSpeak, { language: 'en-US', pitch: 1.0, rate: 1.0 });
+    } catch {
+      // noop
+    }
+  };
+
+  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
+  // For now we don’t have user-recording playback wired; fallback to reading the sentence as “You”
+  const defaultYouPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
+
+  const handleCoachPress = onPressCoach ?? defaultCoachPress;
+  const handleYouPress = onPressYou ?? defaultYouPress;
+
+  const coachIsDisabled = !!coachDisabled || isLoading;
+  const youIsDisabled = !!youDisabled || isLoading;
+
   return (
     <Modal
       animationType="slide"
       presentationStyle="fullScreen"
-      statusBarTranslucent={true}
+      statusBarTranslucent
       visible={visible}
       testID="analysis-modal"
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        {/* Overlapping purple circles */}
+        {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
           <View style={styles.circleTwo} />
         </View>
+
         {/* Close button */}
         <Button
           onPress={handleClosePress}
@@ -178,7 +217,9 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
         >
           <ButtonText style={{ fontSize: 70, lineHeight: 70, color: 'black' }}>×</ButtonText>
         </Button>
-        {!isLoading && !showNext && (
+
+        {/* Idle state: start analysis */}
+        {!isLoading && !showNext && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
             <View className="mt-4 flex w-[90%] self-center">
               <Text className="mb-2 text-center font-body text-sm">
@@ -232,51 +273,60 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
             </View>
           </CenteredCard>
         )}
-        {/* Modal content */}
+
+        {/* Loading state */}
         {isLoading && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
           </CenteredCard>
         )}
+
+        {/* Results */}
         {showNext && !showExitDialog && (
           <>
             {speechResult ? (
               speechResult.isCorrect ? (
-                <>
-                  <CenteredCard centerStyle="mt-[200px]">
-                    <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                      Well Done!
-                    </Text>
-                    <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
-                    <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
-                      <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
-                    </View>
-                    <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-                    <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
-                      <ButtonText className="text-black">
-                        Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
-                      </ButtonText>
-                    </Button>
-                  </CenteredCard>
-                </>
+                // Success (perfect pronunciation)
+                <CenteredCard centerStyle="mt-[200px]">
+                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                    Well Done!
+                  </Text>
+                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+
+                  <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
+                    <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
+                  </View>
+
+                  <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
+
+                  <Button size="md" variant="solid" className="mt-4 bg-tertiary-500" style={{ borderRadius: 10 }}>
+                    <ButtonText className="text-black">
+                      Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
+                    </ButtonText>
+                  </Button>
+                </CenteredCard>
               ) : (
+                // Feedback with accordions
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 100 }}>
                   <CenteredCard>
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                       Your feedback:
                     </Text>
+
                     <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: 8, marginBottom: 4 }}>
                       <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
                     </View>
+
                     <HighlightedText
                       className="text-center font-heading text-3xl"
-                      text={speechResult?.referenceText}
-                      phonemeTranscription={speechResult?.phonemeTranscription}
-                      errors={speechResult?.phonemeErrors}
+                      text={speechResult.referenceText}
+                      phonemeTranscription={speechResult.phonemeTranscription}
+                      errors={speechResult.phonemeErrors}
                       mode="target"
                     />
                   </CenteredCard>
+
                   <CenteredCard>
                     <CustomAccordion title="Potential Issues" style="mb-3">
                       {speechResult.potentialIssues.map((issue, index) => (
@@ -285,7 +335,8 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                         </AccordionContentText>
                       ))}
                     </CustomAccordion>
-                    <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
+
+                    <PhonemeErrorsAccordion analysisResultData={speechResult} />
                   </CenteredCard>
                 </ScrollView>
               )
@@ -306,11 +357,49 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                       </Button>
                     </View>
                   </View>
-                  <View className="w-full items-center"></View>
+                  <View className="w-full items-center" />
                 </Alert>
               </CenteredCard>
             )}
           </>
+        )}
+
+        {/* Coach / You bottom bar */}
+        {showNext && !showExitDialog && (
+          <View
+            style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
+            testID="analysis-bottom-bar"
+          >
+            <View style={styles.bottomButtons}>
+              <Button
+                action="primary"
+                size="lg"
+                onPress={handleCoachPress}
+                disabled={coachIsDisabled}
+                className="flex-1 bg-[#512888]"
+                testID="btn-coach"
+              >
+                <ButtonText size="lg" className="mr-2 text-white">
+                  Coach
+                </ButtonText>
+                <FontAwesome name="volume-up" size={20} color="white" />
+              </Button>
+
+              <Button
+                action="primary"
+                size="lg"
+                onPress={handleYouPress}
+                disabled={youIsDisabled}
+                className="flex-1 bg-[#512888]"
+                testID="btn-you"
+              >
+                <ButtonText size="lg" className="mr-2 text-white">
+                  You
+                </ButtonText>
+                <FontAwesome name="volume-up" size={20} color="white" />
+              </Button>
+            </View>
+          </View>
         )}
 
         {/* Exit Confirmation Dialog */}
@@ -348,5 +437,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -210,
     right: -35,
+  },
+  bottomBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 12,
+    backgroundColor: 'white',
+    paddingTop: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 6,
+  },
+  bottomButtons: {
+    flexDirection: 'row',
+    gap: 12,
   },
 });

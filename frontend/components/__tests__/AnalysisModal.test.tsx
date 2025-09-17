@@ -1,18 +1,50 @@
-import { render, fireEvent, within } from '@testing-library/react-native';
-import React from 'react';
-import AnalysisModal from '@/components/AnalysisModal';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
+/**
+ * @file components/__tests__/AnalysisModal.test.tsx
+ */
 
-// Mock useSafeAreaInsets
+jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper', () => ({}), { virtual: true });
+jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper.js', () => ({}), { virtual: true });
+
+// Mock your local alert wrapper to render plain RN components
+jest.mock('@/components/ui/alert', () => {
+  const React = require('react');
+  const { View, Text } = require('react-native');
+  const Alert = React.forwardRef((props: any, ref: any) => <View ref={ref} {...props} />);
+  const AlertText = (props: any) => <Text {...props} />;
+  const AlertIcon = (props: any) => <View {...props} />;
+  const AlertIndicator = (props: any) => <View {...props} />;
+  return { __esModule: true, Alert, AlertText, AlertIcon, AlertIndicator, default: Alert };
+}, { virtual: true });
+
+// nativewind-utils: keep tva callable
+jest.mock('@gluestack-ui/utils/nativewind-utils', () => {
+  const tva = () => ((/* map */) => '');
+  return {
+    tva,
+    withStyleContext: (Comp: any) => Comp,
+    useStyleContext: () => ({ variant: 'solid', action: 'secondary' }),
+  };
+}, { virtual: true });
+
+// Expo / fonts / icons
+jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ uri: 'file:///mock.wav' }) } }));
+jest.mock('@expo/vector-icons/FontAwesome', () => {
+  const React = require('react'); const { View } = require('react-native');
+  return (props: any) => <View {...props} />;
+}, { virtual: true });
+jest.mock('expo-font', () => ({ loadAsync: jest.fn() }), { virtual: true });
+
+// TTS no-op
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
+
+// Safe area
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
-  return {
-    ...actual,
-    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
-  };
+  const { View } = jest.requireActual('react-native');
+  return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
 });
 
-// Suppress act warnings for this test file only (for SemiCircleProgressBar animations)
+// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
 const originalError = console.error;
 beforeAll(() => {
   console.error = (...args) => {
@@ -33,34 +65,19 @@ afterAll(() => {
 
 // Mock useSpeechAnalysis
 jest.mock('@/hooks/useSpeechAnalysis');
+
+import React from 'react';
+import { render, fireEvent, within, act } from '@testing-library/react-native';
+import AnalysisModal from '@/components/AnalysisModal';
+import { AnalysisResultData } from '@/types/AnalysisResultData';
+
 const mockAnalyseSpeech = jest.fn();
 const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 
 const mockAnalysisResult: AnalysisResultData = {
   isCorrect: false,
   referenceText: 'She sells seashells by the seashore.',
-  phonemeTranscription: [
-    'sh',
-    'e',
-    's',
-    'e',
-    'l',
-    'z',
-    's',
-    'i',
-    'sh',
-    'e',
-    'l',
-    'z',
-    'b',
-    'aɪ',
-    'ð',
-    'ə',
-    's',
-    'i',
-    'ʃ',
-    'ɔr',
-  ],
+  phonemeTranscription: ['sh','e','s','e','l','z','s','i','sh','e','l','z','b','aɪ','ð','ə','s','i','ʃ','ɔr'],
   overallScore: 75,
   potentialIssues: ['Slow rate', 'Imprecise consonants'],
   phonemeErrors: [{ intended: 'sh', given: 's', position: 5 }],
@@ -102,7 +119,6 @@ describe('Analysis modal', () => {
       isLoading: true,
       error: null,
     });
-
     const { queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
     expect(queryByTestId('loading-indicator')).toBeTruthy();
   });
@@ -112,17 +128,17 @@ describe('Analysis modal', () => {
 
     const { getByText, findByTestId, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
-    fireEvent.press(getByText(/Analyse Speech/i));
+    await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
     await findByTestId('analysis-complete');
 
     const issuesAccordion = await findByTestId('potential-issues-accordion');
-    const { getByText: getByTextWithinIssues } = within(issuesAccordion);
+    const { getByText: getWithinIssues } = within(issuesAccordion);
 
     expect(queryByTestId('analysis-complete')).toBeTruthy();
     expect(queryByTestId('potential-issues-accordion')).toBeTruthy();
     expect(queryByTestId('phoneme-errors-accordion')).toBeTruthy();
-    expect(getByTextWithinIssues('• Slow rate')).toBeTruthy();
-    expect(getByTextWithinIssues('• Imprecise consonants')).toBeTruthy();
+    expect(getWithinIssues('• Slow rate')).toBeTruthy();
+    expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
   });
 
   it('shows success when analysis has no errors', async () => {
@@ -130,15 +146,14 @@ describe('Analysis modal', () => {
 
     const { getByText, findByTestId, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
-    fireEvent.press(getByText(/Analyse Speech/i));
+    await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
     await findByTestId('analysis-complete');
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(getByText(/You pronounced that perfectly/i)).toBeTruthy();
-    expect(getByText(/\"She sells seashells by the seashore.\"/)).toBeTruthy();
+    expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
     expect(getByText(/Next Prompt/)).toBeTruthy();
 
-    // Should NOT show the issues or phoneme accordions
     expect(queryByTestId('potential-issues-accordion')).toBeNull();
     expect(queryByTestId('phoneme-errors-accordion')).toBeNull();
   });
@@ -148,46 +163,47 @@ describe('Analysis modal', () => {
 
     const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
-    fireEvent.press(getByText(/Analyse Speech/i));
+    await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
+
+    // Error path now also provides analysis-complete testID on Alert
     await findByTestId('analysis-complete');
-    // Error message and Try Again button should be visible
+
     expect(getByText('Unable to analyse audio')).toBeTruthy();
     expect(
-      getByText('Sorry, there was an error analysing your audio. We have no feedback to give you right now.'),
+      getByText('Sorry, there was an error analysing your audio. We have no feedback to give you right now.')
     ).toBeTruthy();
     expect(getByText('Try again')).toBeTruthy();
   });
 
   it('calls analyseSpeech again when Try Again is pressed after error', async () => {
-    mockAnalyseSpeech.mockResolvedValueOnce(null); // First call fails
-    mockAnalyseSpeech.mockResolvedValueOnce(mockAnalysisNoErrorsResult); // Second call succeeds
+    mockAnalyseSpeech
+      .mockResolvedValueOnce(null) // first call -> error
+      .mockResolvedValueOnce(mockAnalysisNoErrorsResult); // second call -> success
 
     const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
-    fireEvent.press(getByText(/Analyse Speech/i));
-    await findByTestId('analysis-complete');
+    await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
+    await findByTestId('analysis-complete'); // error alert present
 
-    // Press Try Again
-    fireEvent.press(getByText('Try again'));
-    await findByTestId('analysis-complete');
+    await act(async () => { fireEvent.press(getByText('Try again')); });
+    await findByTestId('analysis-complete'); // success headline present
+
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(mockAnalyseSpeech).toHaveBeenCalledTimes(2);
   });
 
-  it('opens exit dialog when close button is pressed', () => {
+  it('opens exit dialog when close button is pressed', async () => {
     const { getByTestId, getByText, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
-
-    fireEvent.press(getByTestId('close-modal'));
+    await act(async () => { fireEvent.press(getByTestId('close-modal')); });
     expect(getByText('Are you sure you want to exit?')).toBeTruthy();
-    expect(queryByTestId('analysis-modal')).toBeTruthy(); // Modal should still be open
+    expect(queryByTestId('analysis-modal')).toBeTruthy();
   });
 
-  it('calls onClose when exit is confirmed', () => {
+  it('calls onClose when exit is confirmed', async () => {
     const handleClose = jest.fn();
-    const { getByTestId, getByText, queryByTestId } = render(<AnalysisModal visible={true} onClose={handleClose} />);
-    fireEvent.press(getByTestId('close-modal'));
-    fireEvent.press(getByText('Confirm'));
-
+    const { getByTestId, getByText } = render(<AnalysisModal visible={true} onClose={handleClose} />);
+    await act(async () => { fireEvent.press(getByTestId('close-modal')); });
+    await act(async () => { fireEvent.press(getByText('Confirm')); });
     expect(handleClose).toHaveBeenCalled();
   });
 });
