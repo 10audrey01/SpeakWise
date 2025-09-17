@@ -113,6 +113,9 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                       Well Done!
                     </Text>
                     <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+                    <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
+                      <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
+                    </View>
                     <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
                     <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
                       <ButtonText className="text-black">
@@ -120,9 +123,6 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                       </ButtonText>
                     </Button>
                   </CenteredCard>
-                  <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
-                    <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
-                  </View>
                 </>
               ) : (
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 100 }}>
