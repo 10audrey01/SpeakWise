@@ -195,7 +195,6 @@ describe('Analysis modal', () => {
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
     });
-
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
     rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
@@ -204,7 +203,6 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-
     await act(async () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
@@ -233,7 +231,6 @@ describe('Analysis modal', () => {
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
     });
-
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
     rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
@@ -242,7 +239,6 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-
     await act(async () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
@@ -270,7 +266,6 @@ describe('Analysis modal', () => {
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
     });
-
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
     rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
@@ -279,7 +274,6 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-
     await act(async () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
@@ -308,7 +302,6 @@ describe('Analysis modal', () => {
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
     });
-
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
     rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
@@ -317,7 +310,6 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-
     await act(async () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
@@ -355,6 +347,7 @@ describe('Analysis modal', () => {
   });
 
   it('calls TTS when Coach button is pressed', async () => {
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
     const { getByText, getByTestId, findByText, findByTestId, rerender } = render(
       <AnalysisModal
         visible={true}
@@ -365,11 +358,9 @@ describe('Analysis modal', () => {
 
     // Mock the recording state changes
     const mockedAudio = require('expo-audio');
-
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
     });
-
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
     rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
@@ -378,23 +369,23 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-
     await act(async () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
-
     await findByTestId('analysis-complete');
 
     // Find and press the Coach button
-    const coachBtn = getByTestId('btn-coach');
+    const coachBtn = await getByTestId('btn-coach');
     fireEvent.press(coachBtn);
 
     expect(Speech.speak).toHaveBeenCalled();
   });
 
   it('plays user recording when You button is pressed and recording exists', async () => {
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
+
     const playSpy = jest.spyOn(Audio.Sound, 'createAsync');
-    const { getByText, getByTestId, findByText, findByTestId, rerender } = render(
+    const { getByText, findByTestId, findByText, rerender } = render(
       <AnalysisModal
         visible={true}
         onClose={mockOnClose}
@@ -408,7 +399,6 @@ describe('Analysis modal', () => {
     await act(async () => {
       fireEvent.press(getByText(/Record/i));
     });
-
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
     rerender(<AnalysisModal visible={true} onClose={jest.fn()} />);
@@ -417,12 +407,12 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-
     await act(async () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
+
     // Find and press the You button
-    const youBtn = getByTestId('btn-you');
+    const youBtn = await findByTestId('btn-you');
     fireEvent.press(youBtn);
 
     // The defaultYouPress calls handlePlay, which plays the recording.

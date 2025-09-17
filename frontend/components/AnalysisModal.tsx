@@ -147,7 +147,7 @@ export default function AnalysisModal({
     if (!visible) return; // abort if modal closed during analysis
 
     console.log(result);
-    // setSpeechResult(result);
+    setSpeechResult(result);
     setShowNext(true);
   };
 
