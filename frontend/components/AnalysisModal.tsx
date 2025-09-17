@@ -4,7 +4,7 @@ import { AnalysisResultData } from '@/types/AnalysisResultData';
 import { Audio } from 'expo-av';
 import { useAudioRecorder, useAudioRecorderState, AudioModule, setAudioModeAsync, RecordingPresets } from 'expo-audio';
 import { Button, ButtonText } from '@/components/ui/button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import CenteredCard from '@/components/CenteredCard';
@@ -42,6 +42,16 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
 
   // Separate state to track if recording has been completed to display appropriate UI
   const [recordingCompleted, setRecordingCompleted] = useState(false);
+
+  useEffect(() => {
+    if (visible) {
+      // Reset session state whenever modal opens
+      setShowNext(false);
+      setSpeechResult(null);
+      setRecordingUri(null);
+      setRecordingCompleted(false);
+    }
+  }, [visible]);
 
   // Setup audio
   const setupAudio = async () => {
@@ -113,8 +123,12 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
     }
     console.log(recorder);
     setShowNext(false);
+    if (!visible) return;
+
     const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
     const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+    if (!visible) return; // abort if modal closed during analysis
+
     console.log(result);
     setSpeechResult(result);
     setShowNext(true);
@@ -131,10 +145,6 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
 
   const handleConfirmExit = () => {
     setShowExitDialog(false);
-    setShowNext(false);
-    setSpeechResult(null);
-    setRecordingUri(null);
-    setRecordingCompleted(false);
     onClose();
   };
 
@@ -213,6 +223,7 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                 className="mt-8 w-full self-center bg-tertiary-500"
                 style={{ borderRadius: 10 }}
                 onPress={handleAnalyseSpeech}
+                disabled={!recordingCompleted}
               >
                 <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
                 <FontAwesome5 name="check-double" size={20} color="black" />
