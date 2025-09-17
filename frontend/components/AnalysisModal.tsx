@@ -147,7 +147,7 @@ export default function AnalysisModal({
     if (!visible) return; // abort if modal closed during analysis
 
     console.log(result);
-    setSpeechResult(result);
+    // setSpeechResult(result);
     setShowNext(true);
   };
 
@@ -368,7 +368,7 @@ export default function AnalysisModal({
         )}
 
         {/* Coach / You bottom bar */}
-        {showNext && !showExitDialog && (
+        {showNext && !showExitDialog && speechResult && (
           <View
             style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
             testID="analysis-bottom-bar"
