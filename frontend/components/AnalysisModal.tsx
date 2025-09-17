@@ -14,6 +14,7 @@ import { HighlightedText } from '@/components/HighlightedText';
 import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
+import SemiCircleProgressBar from './SemiCircleProgressBar';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -241,27 +242,33 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
         {showNext && !showExitDialog && (
           <>
             {speechResult ? (
-              // If pronunciation is correct, display success message
               speechResult.isCorrect ? (
-                <CenteredCard centerStyle="mt-[200px]">
-                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Well Done!
-                  </Text>
-                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
-                  <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-                  <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
-                    <ButtonText className="text-black">
-                      Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
-                    </ButtonText>
-                  </Button>
-                </CenteredCard>
-              ) : (
-                // If pronunciation is incorrect, display feedback via accordions
                 <>
                   <CenteredCard centerStyle="mt-[200px]">
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                      Well Done!
+                    </Text>
+                    <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+                    <View style={{ alignItems: 'center', justifyContent: 'center', marginVertical: 24 }}>
+                      <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={16} />
+                    </View>
+                    <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
+                    <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
+                      <ButtonText className="text-black">
+                        Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
+                      </ButtonText>
+                    </Button>
+                  </CenteredCard>
+                </>
+              ) : (
+                <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 100 }}>
+                  <CenteredCard>
+                    <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                       Your feedback:
                     </Text>
+                    <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: 8, marginBottom: 4 }}>
+                      <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
+                    </View>
                     <HighlightedText
                       className="text-center font-heading text-3xl"
                       text={speechResult?.referenceText}
@@ -270,27 +277,21 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                       mode="target"
                     />
                   </CenteredCard>
-                  <ScrollView className="grow-0">
-                    <CenteredCard>
-                      <CustomAccordion title="Potential Issues" style="mb-3">
-                        {speechResult.potentialIssues.map((issue, index) => (
-                          <AccordionContentText key={index} className="text-[17px]">
-                            {`\u2022 ${issue}`}
-                          </AccordionContentText>
-                        ))}
-                      </CustomAccordion>
-                      <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
-                    </CenteredCard>
-                  </ScrollView>
-                </>
+                  <CenteredCard>
+                    <CustomAccordion title="Potential Issues" style="mb-3">
+                      {speechResult.potentialIssues.map((issue, index) => (
+                        <AccordionContentText key={index} className="text-[17px]">
+                          {`\u2022 ${issue}`}
+                        </AccordionContentText>
+                      ))}
+                    </CustomAccordion>
+                    <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
+                  </CenteredCard>
+                </ScrollView>
               )
             ) : (
-              // Handle error case
               <CenteredCard centerStyle="mt-[200px]">
-                <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                  Your feedback:
-                </Text>
-                <Alert action="error" variant="outline" className="mt-[30px] flex-col">
+                <Alert action="error" variant="outline" className="mt-[30px] flex-col" testID="analysis-complete">
                   <View className="flex-row pr-4">
                     <View className="h-full">
                       <AlertIcon size="xl" as={CloseCircleIcon} />
