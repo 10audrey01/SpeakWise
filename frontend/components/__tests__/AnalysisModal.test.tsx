@@ -44,7 +44,26 @@ jest.mock('react-native-safe-area-context', () => {
   return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
 });
 
-// Speech hook
+// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
+const originalError = console.error;
+beforeAll(() => {
+  console.error = (...args) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes('An update to') &&
+      args[0].includes('inside a test was not wrapped in act')
+    ) {
+      return;
+    }
+    originalError.call(console, ...args);
+  };
+});
+
+afterAll(() => {
+  console.error = originalError;
+});
+
+// Mock useSpeechAnalysis
 jest.mock('@/hooks/useSpeechAnalysis');
 
 import React from 'react';
@@ -63,6 +82,7 @@ const mockAnalysisResult: AnalysisResultData = {
   potentialIssues: ['Slow rate', 'Imprecise consonants'],
   phonemeErrors: [{ intended: 'sh', given: 's', position: 5 }],
 };
+
 const mockAnalysisNoErrorsResult: AnalysisResultData = {
   isCorrect: true,
   referenceText: 'She sells seashells by the seashore.',
@@ -105,7 +125,9 @@ describe('Analysis modal', () => {
 
   it('shows feedback with issues and phoneme errors', async () => {
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
+
     const { getByText, findByTestId, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
     await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
     await findByTestId('analysis-complete');
 
@@ -121,7 +143,9 @@ describe('Analysis modal', () => {
 
   it('shows success when analysis has no errors', async () => {
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
+
     const { getByText, findByTestId, queryByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
     await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
     await findByTestId('analysis-complete');
 
@@ -129,36 +153,40 @@ describe('Analysis modal', () => {
     expect(getByText(/You pronounced that perfectly/i)).toBeTruthy();
     expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
     expect(getByText(/Next Prompt/)).toBeTruthy();
+
     expect(queryByTestId('potential-issues-accordion')).toBeNull();
     expect(queryByTestId('phoneme-errors-accordion')).toBeNull();
   });
 
   it('shows error message when analysis fails', async () => {
     mockAnalyseSpeech.mockResolvedValue(null);
-    const { getByText } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
+
+    const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
     await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
 
-    // 🔁 In error path, component does NOT set testID "analysis-complete".
-    // Wait for error copy instead:
-    await (() => getByText('Unable to analyse audio'))();
+    // Error path now also provides analysis-complete testID on Alert
+    await findByTestId('analysis-complete');
 
     expect(getByText('Unable to analyse audio')).toBeTruthy();
-    expect(getByText('Sorry, there was an error analysing your audio. We have no feedback to give you right now.')).toBeTruthy();
+    expect(
+      getByText('Sorry, there was an error analysing your audio. We have no feedback to give you right now.')
+    ).toBeTruthy();
     expect(getByText('Try again')).toBeTruthy();
   });
 
   it('calls analyseSpeech again when Try Again is pressed after error', async () => {
-    mockAnalyseSpeech.mockResolvedValueOnce(null).mockResolvedValueOnce(mockAnalysisNoErrorsResult);
+    mockAnalyseSpeech
+      .mockResolvedValueOnce(null) // first call -> error
+      .mockResolvedValueOnce(mockAnalysisNoErrorsResult); // second call -> success
+
     const { getByText, findByTestId } = render(<AnalysisModal visible={true} onClose={jest.fn()} />);
 
     await act(async () => { fireEvent.press(getByText(/Analyse Speech/i)); });
-    // Wait for error UI (no analysis-complete in this branch)
-    await act(async () => { getByText('Unable to analyse audio'); });
+    await findByTestId('analysis-complete'); // error alert present
 
     await act(async () => { fireEvent.press(getByText('Try again')); });
-    // Now success path should render analysis-complete
-    await findByTestId('analysis-complete');
+    await findByTestId('analysis-complete'); // success headline present
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(mockAnalyseSpeech).toHaveBeenCalledTimes(2);
