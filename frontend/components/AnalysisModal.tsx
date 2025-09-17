@@ -30,14 +30,15 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
   const insets = useSafeAreaInsets();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
-  const [loading, setIsLoading] = useState(isLoading);
   const [showNext, setShowNext] = useState(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
 
   // expo-audio hooks
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
+
   const [recordingUri, setRecordingUri] = useState<string | null>(null);
+  const [soundObj, setSoundObj] = useState<any>(null);
 
   // Separate state to track if recording has been completed to display appropriate UI
   const [recordingCompleted, setRecordingCompleted] = useState(false);
@@ -57,6 +58,7 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
 
   // Start recording
   const handleRecord = async () => {
+    await stopPlayback();
     const ok = await setupAudio();
     if (!ok) {
       console.log('Permission to access microphone denied');
@@ -81,15 +83,30 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
 
   const handlePlay = async () => {
     if (recordingUri) {
+      if (soundObj) {
+        await soundObj.unloadAsync();
+        setSoundObj(null);
+      }
       const { sound } = await Audio.Sound.createAsync({ uri: recordingUri });
+      setSoundObj(sound);
       await sound.playAsync();
     } else {
       console.log('No recording available to play');
     }
   };
 
+  // Utility to stop playback if user does other actions
+  const stopPlayback = async () => {
+    if (soundObj) {
+      await soundObj.stopAsync();
+      await soundObj.unloadAsync();
+      setSoundObj(null);
+    }
+  };
+
   // Analyse speech using recorded audio if available
   const handleAnalyseSpeech = async () => {
+    await stopPlayback();
     if (!recorder.uri) {
       setSpeechResult(null); // return error state
       return;
@@ -103,7 +120,8 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
     setShowNext(true);
   };
 
-  const handleClosePress = () => {
+  const handleClosePress = async () => {
+    await stopPlayback();
     setShowExitDialog(true);
   };
 
@@ -117,7 +135,6 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
     setSpeechResult(null);
     setRecordingUri(null);
     setRecordingCompleted(false);
-    setIsLoading(false);
     onClose();
   };
 
