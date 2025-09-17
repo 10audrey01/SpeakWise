@@ -1,17 +1,17 @@
-import { AccordionContentText } from './ui/accordion';
-import { Alert, AlertIcon } from './ui/alert';
+import { AccordionContentText } from '@/components/ui/accordion';
+import { Alert, AlertIcon } from '@/components/ui/alert';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import { Asset } from 'expo-asset';
 import { Button, ButtonText } from '@/components/ui/button';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import CenteredCard from './CenteredCard';
-import CustomAccordion from './CustomAccordion';
-import ExitConfirmationDialog from './ExitConfirmationDialog';
-import { HighlightedText } from './HighlightedText';
-import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
-import { CloseCircleIcon } from './ui/icon/index';
+import CenteredCard from '@/components/CenteredCard';
+import CustomAccordion from '@/components/CustomAccordion';
+import ExitConfirmationDialog from '@/components/ExitConfirmationDialog';
+import { HighlightedText } from '@/components/HighlightedText';
+import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
+import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 
 // MOCK REFERENCE TEXT AND AUDIO FILE
