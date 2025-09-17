@@ -226,14 +226,14 @@ export const HighlightedText: React.FC<Props> = ({
         if (mode === 'spoken') {
           // render the "given" once for the whole span
           elems.push(
-            <Text key={`${i}-err-given`} style={[{ fontWeight: '700', color: '#3b82f6' }, givenStyle]}>
+            <Text key={`${i}-err-given`} style={[{ color: '#3b82f6' }, givenStyle]}>
               {err.given}
             </Text>,
           );
         } else {
           // highlight intended characters in the span
           elems.push(
-            <Text key={`${i}-err-tgt`} style={[{ fontWeight: '700', color: '#ef4444' }, errorStyle]}>
+            <Text key={`${i}-err-tgt`} style={[{ color: '#ef4444' }, errorStyle]}>
               {text.slice(span.start, span.end + 1)}
             </Text>,
           );
