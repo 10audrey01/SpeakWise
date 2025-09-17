@@ -1,7 +1,8 @@
 import { AccordionContentText } from '@/components/ui/accordion';
 import { Alert, AlertIcon } from '@/components/ui/alert';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
-import { Asset } from 'expo-asset';
+import { Audio } from 'expo-av';
+import { useAudioRecorder, useAudioRecorderState, AudioModule, setAudioModeAsync, RecordingPresets } from 'expo-audio';
 import { Button, ButtonText } from '@/components/ui/button';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,14 +14,12 @@ import { HighlightedText } from '@/components/HighlightedText';
 import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
-// MOCK REFERENCE TEXT AND AUDIO FILE
+// MOCK REFERENCE TEXT
 const REFERENCE_TEXT = 'She sells seashells by the seashore.';
-const AUDIO_FILE = {
-  uri: Asset.fromModule(require('@/assets/audio/mock-audio.wav')).uri,
-  name: 'mock-audio.wav',
-  type: 'audio/wav',
-};
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -31,14 +30,74 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
   const insets = useSafeAreaInsets();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
+  const [loading, setIsLoading] = useState(isLoading);
   const [showNext, setShowNext] = useState(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
 
-  const handleAnalyseSpeech = async () => {
-    console.log(AUDIO_FILE);
-    setShowNext(false);
+  // expo-audio hooks
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(recorder);
+  const [recordingUri, setRecordingUri] = useState<string | null>(null);
 
-    const result = await analyseSpeech(REFERENCE_TEXT, AUDIO_FILE);
+  // Separate state to track if recording has been completed to display appropriate UI
+  const [recordingCompleted, setRecordingCompleted] = useState(false);
+
+  // Setup audio
+  const setupAudio = async () => {
+    const { granted } = await AudioModule.requestRecordingPermissionsAsync();
+    if (!granted) {
+      return false;
+    }
+    await setAudioModeAsync({
+      allowsRecording: true,
+      playsInSilentMode: true,
+    });
+    return true;
+  };
+
+  // Start recording
+  const handleRecord = async () => {
+    const ok = await setupAudio();
+    if (!ok) {
+      console.log('Permission to access microphone denied');
+      return;
+    }
+    await recorder.prepareToRecordAsync();
+    recorder.record();
+    setRecordingCompleted(false);
+  };
+
+  // Stop recording
+  const handleStopRecording = async () => {
+    try {
+      setRecordingUri(recorder.uri);
+      recorder.stop();
+
+      setRecordingCompleted(true);
+    } catch (err) {
+      console.log('Failed to stop recording', err);
+    }
+  };
+
+  const handlePlay = async () => {
+    if (recordingUri) {
+      const { sound } = await Audio.Sound.createAsync({ uri: recordingUri });
+      await sound.playAsync();
+    } else {
+      console.log('No recording available to play');
+    }
+  };
+
+  // Analyse speech using recorded audio if available
+  const handleAnalyseSpeech = async () => {
+    if (!recorder.uri) {
+      setSpeechResult(null); // return error state
+      return;
+    }
+    console.log(recorder);
+    setShowNext(false);
+    const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
+    const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
     console.log(result);
     setSpeechResult(result);
     setShowNext(true);
@@ -56,6 +115,9 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
     setShowExitDialog(false);
     setShowNext(false);
     setSpeechResult(null);
+    setRecordingUri(null);
+    setRecordingCompleted(false);
+    setIsLoading(false);
     onClose();
   };
 
@@ -90,9 +152,55 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
         </Button>
         {!isLoading && !showNext && (
           <CenteredCard centerStyle="flex-1">
-            <Button size="md" variant="solid" action="secondary" onPress={handleAnalyseSpeech}>
-              <ButtonText className="text-white">Analyse Speech</ButtonText>
-            </Button>
+            <View className="mt-4 flex w-[90%] self-center">
+              <Text className="mb-2 text-center font-body text-sm">
+                {recorderState.isRecording ? (
+                  'Listening...'
+                ) : recordingCompleted ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                    <MaterialIcons name="check-circle" size={24} color="#F880A1" className="p-1" />
+                    <Text className="font-body text-sm">Listening Completed</Text>
+                  </View>
+                ) : (
+                  ''
+                )}
+              </Text>
+              <View className="w-full flex-row justify-center gap-6 self-center">
+                <Button
+                  size="md"
+                  variant="solid"
+                  className="flex-1 bg-tertiary-500"
+                  style={{ borderRadius: 10 }}
+                  onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                >
+                  <ButtonText className="mr-1 font-medium text-black">
+                    {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
+                  </ButtonText>
+                  <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
+                </Button>
+                <Button
+                  size="md"
+                  variant="solid"
+                  className="flex-1 bg-tertiary-500"
+                  style={{ borderRadius: 10 }}
+                  onPress={handlePlay}
+                  disabled={!recordingUri}
+                >
+                  <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
+                  <FontAwesome name="play" size={20} color="black" />
+                </Button>
+              </View>
+              <Button
+                size="md"
+                variant="solid"
+                className="mt-8 w-full self-center bg-tertiary-500"
+                style={{ borderRadius: 10 }}
+                onPress={handleAnalyseSpeech}
+              >
+                <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
+                <FontAwesome5 name="check-double" size={20} color="black" />
+              </Button>
+            </View>
           </CenteredCard>
         )}
         {/* Modal content */}
