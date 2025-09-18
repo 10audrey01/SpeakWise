@@ -1,5 +1,22 @@
 import { render, fireEvent } from '@testing-library/react-native';
 import React from 'react';
+
+// Mock the usePrompts hook
+jest.mock('@/hooks/usePrompts', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    promptData: [
+      {
+        name: 'Test Category',
+        prompts: ['Test prompt 1', 'Test prompt 2']
+      }
+    ],
+    loading: false,
+    error: null,
+    refetch: jest.fn()
+  }))
+}));
+
 import HomeScreen from '../index';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
