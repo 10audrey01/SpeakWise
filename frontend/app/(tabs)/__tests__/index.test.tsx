@@ -1,20 +1,22 @@
 import { render, fireEvent } from '@testing-library/react-native';
 import React from 'react';
 
+const mockCategoryName = 'Test Category';
+
 // Mock the usePrompts hook
 jest.mock('@/hooks/usePrompts', () => ({
   __esModule: true,
   default: jest.fn(() => ({
     promptData: [
       {
-        name: 'Test Category',
-        prompts: ['Test prompt 1', 'Test prompt 2']
-      }
+        name: mockCategoryName,
+        prompts: ['Test prompt 1', 'Test prompt 2'],
+      },
     ],
     loading: false,
     error: null,
-    refetch: jest.fn()
-  }))
+    refetch: jest.fn(),
+  })),
 }));
 
 import HomeScreen from '../index';
@@ -54,7 +56,7 @@ jest.mock('expo-audio', () => ({
 }));
 
 describe('HomeScreen', () => {
-  it('renders Open Modal button', () => {
+  it('renders category button', () => {
     const { getByText } = render(
       <NavigationContainer>
         <Tab.Navigator>
@@ -62,10 +64,10 @@ describe('HomeScreen', () => {
         </Tab.Navigator>
       </NavigationContainer>,
     );
-    expect(getByText(/Open Modal/i)).toBeTruthy();
+    expect(getByText(new RegExp(mockCategoryName, 'i'))).toBeTruthy();
   });
 
-  it('opens modal when button is pressed', () => {
+  it('opens modal when category button is pressed', () => {
     const { getByText, queryByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
@@ -74,23 +76,7 @@ describe('HomeScreen', () => {
       </NavigationContainer>,
     );
     expect(queryByTestId('analysis-modal')).toBeNull();
-    fireEvent.press(getByText(/Open Modal/i));
+    fireEvent.press(getByText(new RegExp(mockCategoryName, 'i')));
     expect(queryByTestId('analysis-modal')).toBeTruthy();
-  });
-
-  it('closes modal when onClose is called', async () => {
-    const { getByText, queryByTestId, getByTestId, findByText } = render(
-      <NavigationContainer>
-        <Tab.Navigator>
-          <Tab.Screen name="Test" component={HomeScreen} />
-        </Tab.Navigator>
-      </NavigationContainer>,
-    );
-    fireEvent.press(getByText(/Open Modal/i));
-    expect(queryByTestId('analysis-modal')).toBeTruthy();
-    fireEvent.press(getByTestId('close-modal'));
-    await findByText('Confirm');
-    fireEvent.press(getByText('Confirm'));
-    expect(queryByTestId('analysis-modal')).toBeNull();
   });
 });

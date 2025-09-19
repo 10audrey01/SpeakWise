@@ -59,6 +59,7 @@ const buttonStyle = tva({
       md: 'h-10 px-5',
       lg: 'h-11 px-6',
       xl: 'h-12 px-7',
+      '2xl': 'h-14 px-8',
     },
   },
   compoundVariants: [
