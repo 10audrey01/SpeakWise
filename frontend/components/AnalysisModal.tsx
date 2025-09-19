@@ -45,11 +45,12 @@ export default function AnalysisModal({
   youDisabled,
 }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [showExitDialog, setShowExitDialog] = useState(false);
+  const [showExitDialog, setShowExitDialog] = useState<boolean>(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
-  const [showNext, setShowNext] = useState(false);
+  const [showNext, setShowNext] = useState<boolean>(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
-  const [promptCounter, setPromptCounter] = useState(0);
+  const [promptCounter, setPromptCounter] = useState<number>(0);
+  const [currentPrompt, setCurrentPrompt] = useState<string>('');
 
   // expo-audio hooks
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -70,6 +71,13 @@ export default function AnalysisModal({
       setRecordingCompleted(false);
     }
   }, [visible]);
+
+  // Update currentPrompt when promptCounter or prompts change
+  useEffect(() => {
+    if (prompts[promptCounter]) {
+      setCurrentPrompt(prompts[promptCounter]);
+    }
+  }, [promptCounter, prompts]);
 
   // Setup audio
   const setupAudio = async () => {
@@ -144,7 +152,7 @@ export default function AnalysisModal({
     if (!visible) return;
 
     const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-    const result = await analyseSpeech(prompts[promptCounter], audioFile);
+    const result = await analyseSpeech(currentPrompt, audioFile);
     if (!visible) return; // abort if modal closed during analysis
 
     console.log(result);
@@ -180,7 +188,7 @@ export default function AnalysisModal({
   };
 
   const defaultCoachPress = () => speakText(speechResult?.referenceText ?? '');
-  // For now we don’t have user-recording playback wired; fallback to reading the sentence as “You”
+
   const defaultYouPress = () => {
     if (recordingUri) {
       handlePlay();
@@ -238,7 +246,7 @@ export default function AnalysisModal({
               </CenteredCard>
               {/* Prompt */}
               <CenteredCard>
-                <Text className="text-center font-heading text-3xl">{`"${prompts[promptCounter]}"`}</Text>
+                <Text className="text-center font-heading text-3xl">{`"${currentPrompt}"`}</Text>
               </CenteredCard>
               {/* Buttons */}
               <CenteredCard>

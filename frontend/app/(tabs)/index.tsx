@@ -23,12 +23,10 @@ export default function HomeScreen() {
     }
   }, [promptData, error]);
 
-   // Open modal and pass in prompts from selected category
-  const handleOpenModal = (categoryGroup: string[]) => {
-    setSelectedCategoryPrompts(categoryGroup);
+  const handleOpenModal = (prompts: string[]) => {
+    setSelectedCategoryPrompts(prompts);
     setModalVisible(true);
   };
-
 
   const handleCloseModal = () => {
     setSelectedCategoryPrompts([]);
