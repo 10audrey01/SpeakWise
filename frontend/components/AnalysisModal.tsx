@@ -162,6 +162,9 @@ export default function AnalysisModal({
 
   const handleClosePress = async () => {
     await stopPlayback();
+    if (recorderState.isRecording) {
+      recorder.stop();
+    }
     setShowExitDialog(true);
   };
 
@@ -281,7 +284,7 @@ export default function AnalysisModal({
                       className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
                       style={{ borderRadius: 10 }}
                       onPress={handlePlay}
-                      disabled={!recordingUri}
+                      disabled={!(recordingUri && recordingCompleted)}
                     >
                       <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
                       <FontAwesome name="play" size={20} color="black" />
@@ -296,7 +299,7 @@ export default function AnalysisModal({
                     }
                     style={{ borderRadius: 10 }}
                     onPress={handleAnalyseSpeech}
-                    disabled={!recordingUri}
+                    disabled={!(recordingUri && recordingCompleted)}
                   >
                     <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
                     <FontAwesome5 name="check-double" size={20} color="black" />
