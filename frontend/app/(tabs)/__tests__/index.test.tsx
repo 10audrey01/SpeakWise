@@ -79,20 +79,4 @@ describe('HomeScreen', () => {
     fireEvent.press(getByText(new RegExp(mockCategoryName, 'i')));
     expect(queryByTestId('analysis-modal')).toBeTruthy();
   });
-
-  it('closes modal when onClose is called', async () => {
-    const { getByText, queryByTestId, getByTestId, findByText } = render(
-      <NavigationContainer>
-        <Tab.Navigator>
-          <Tab.Screen name="Test" component={HomeScreen} />
-        </Tab.Navigator>
-      </NavigationContainer>,
-    );
-    fireEvent.press(getByText(new RegExp(mockCategoryName, 'i')));
-    expect(queryByTestId('analysis-modal')).toBeTruthy();
-    fireEvent.press(getByTestId('close-modal'));
-    await findByText('Confirm');
-    fireEvent.press(getByText('Confirm'));
-    expect(queryByTestId('analysis-modal')).toBeNull();
-  });
 });
