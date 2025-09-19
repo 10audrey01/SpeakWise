@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
+  const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
   const { promptData, error } = usePrompts();
 
   useEffect(() => {
@@ -22,18 +23,18 @@ export default function HomeScreen() {
     }
   }, [promptData, error]);
 
-  const handleOpenModal = () => {
+   // Open modal and pass in prompts from selected category
+  const handleOpenModal = (categoryGroup: string[]) => {
+    setSelectedCategoryPrompts(categoryGroup);
     setModalVisible(true);
   };
 
+
   const handleCloseModal = () => {
+    setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
 
-  // const handleCategoryPress = (categoryName: string) => {
-  //   console.log('Category pressed:', categoryName);
-  //   setModalVisible(true);
-  // };
 
   return (
     <GluestackUIProvider>
@@ -83,7 +84,7 @@ export default function HomeScreen() {
                     shadowRadius: 8,
                     elevation: 8, // for Android
                   }}
-                  onPress={handleOpenModal} //handleCategoryPress(group.name)}
+                  onPress={() => handleOpenModal(group.prompts)}
                 >
                   <View className="mr-3 h-10 w-10 items-center justify-center rounded-full border-2 border-pink-400">
                     <Text className="text-lg font-bold text-pink-500">{group.name.charAt(0)}</Text>
@@ -95,8 +96,7 @@ export default function HomeScreen() {
           </VStack>
         </Center>
       </ScrollView>
-
-      <AnalysisModal visible={modalVisible} onClose={handleCloseModal} />
+      <AnalysisModal visible={modalVisible} onClose={handleCloseModal} prompts={selectedCategoryPrompts} />
     </GluestackUIProvider>
   );
 }

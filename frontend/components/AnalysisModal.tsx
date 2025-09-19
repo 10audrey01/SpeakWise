@@ -26,6 +26,7 @@ const REFERENCE_TEXT = 'She sells seashells by the seashore.';
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
+  prompts: string[];
 
   // Optional overrides – if not provided we use TTS fallback
   onPressCoach?: () => void;
@@ -39,6 +40,7 @@ type AnalysisModalProps = {
 export default function AnalysisModal({
   visible,
   onClose,
+  prompts,
   onPressCoach,
   onPressYou,
   coachDisabled,
@@ -49,6 +51,7 @@ export default function AnalysisModal({
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
+  const [promptCounter, setPromptCounter] = useState(0);
 
   // expo-audio hooks
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -162,6 +165,7 @@ export default function AnalysisModal({
 
   const handleConfirmExit = () => {
     setShowExitDialog(false);
+    setPromptCounter(0);
     onClose();
   };
 
@@ -227,7 +231,10 @@ export default function AnalysisModal({
         {/* Idle state: start analysis */}
         {!isLoading && !showNext && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
-            <View className="mt-4 flex w-[90%] self-center">
+            <Text className='text-center font-heading text-3xl'>
+              {`"${prompts[promptCounter]}"`}
+            </Text>
+            <View className="mt-4 flex w-[100%] self-center">
               <Text className="mb-2 text-center font-body text-sm">
                 {recorderState.isRecording ? (
                   'Listening...'
