@@ -57,29 +57,27 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
   return (
     <CustomAccordion title="Phoneme Errors">
       {uniqueErrors.map((error, index) => (
-        <View key={index} className="mb-6 flex flex-row items-center justify-between gap-2">
-          <AccordionContentText className="text-[17px]">
-            {`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
-          </AccordionContentText>
-          <Button
-            size="sm"
-            variant="solid"
-            action="primary"
-            className="flex-row items-center self-start px-3 py-1"
-            style={{
-              backgroundColor: '#512888',
-              marginLeft: 0,
-              minWidth: 75,
-            }}
-            onPress={() => {
-              console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
-              playPhonemeSound(error.intended);
-            }}
-          >
-            <ButtonText className="text-[13px] font-semibold text-white">{`"${error.intended}"`}</ButtonText>
-            <FontAwesome name="volume-up" size={15} color="white" />
-          </Button>
-        </View>
+       <View key={index} className="mb-6 flex flex-col gap-2">
+  <AccordionContentText className="text-[17px]" numberOfLines={1} adjustsFontSizeToFit> 
+    
+    {`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
+  </AccordionContentText>
+
+  <Button
+    size="sm"
+    variant="solid"
+    action="primary"
+    className="flex-row items-center self-start px-3 py-1"
+    style={{ backgroundColor: '#512888', minWidth: 75 }}
+    onPress={() => {
+      console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
+      playPhonemeSound(error.intended);
+    }}
+  >
+    <ButtonText className="text-[13px] font-semibold text-white">{`"${error.intended}"`}</ButtonText>
+    <FontAwesome name="volume-up" size={15} color="white" />
+  </Button>
+</View>
       ))}
 
       <AccordionContentText className="mb-2 text-[17px]">Target:</AccordionContentText>

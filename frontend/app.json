@@ -35,7 +35,7 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-audio"
+      "expo-audio",
       "expo-font",
       "expo-web-browser"
     ],
