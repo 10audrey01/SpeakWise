@@ -19,6 +19,7 @@ import * as Speech from 'expo-speech';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import ChatBubble from './ChatBubble';
 
 // MOCK REFERENCE TEXT
 const REFERENCE_TEXT = 'She sells seashells by the seashore.';
@@ -146,7 +147,7 @@ export default function AnalysisModal({
     if (!visible) return;
 
     const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-    const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+    const result = await analyseSpeech(prompts[promptCounter], audioFile);
     if (!visible) return; // abort if modal closed during analysis
 
     console.log(result);
@@ -231,6 +232,9 @@ export default function AnalysisModal({
         {/* Idle state: start analysis */}
         {!isLoading && !showNext && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
+            <ChatBubble bubbleColour='#FFCC0166'>
+              <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
+            </ChatBubble>
             <Text className='text-center font-heading text-3xl'>
               {`"${prompts[promptCounter]}"`}
             </Text>
