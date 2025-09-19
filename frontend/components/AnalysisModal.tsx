@@ -21,7 +21,6 @@ import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import ChatBubble from './ChatBubble';
 
-
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -244,18 +243,16 @@ export default function AnalysisModal({
               {/* Buttons */}
               <CenteredCard>
                 <View className="mt-4 flex w-[100%] self-center">
-                  <Text className="mb-2 text-center font-body text-sm">
-                    {recorderState.isRecording ? (
-                      'Listening...'
-                    ) : recordingCompleted ? (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-                        <MaterialIcons name="check-circle" size={24} color="#F880A1" className="p-1" />
-                        <Text className="font-body text-sm">Listening Completed</Text>
-                      </View>
-                    ) : (
-                      ''
-                    )}
-                  </Text>
+                  {recorderState.isRecording ? (
+                    <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
+                  ) : recordingCompleted ? (
+                    <View className="mb-2 flex-row items-center justify-center">
+                      <MaterialIcons name="check-circle" size={24} color="#F880A1" style={{ marginRight: 4 }} />
+                      <Text className="font-body text-sm">Listening Completed</Text>
+                    </View>
+                  ) : (
+                    <Text className="mb-2 text-center font-body text-sm"></Text>
+                  )}
                   <View className="w-full flex-row justify-center gap-6 self-center">
                     <Button
                       size="md"
@@ -273,7 +270,7 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className={"flex-1 bg-tertiary-500" + (recordingUri && recordingCompleted ? "" : " opacity-50")}
+                      className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
                       style={{ borderRadius: 10 }}
                       onPress={handlePlay}
                       disabled={!recordingUri}
@@ -285,7 +282,10 @@ export default function AnalysisModal({
                   <Button
                     size="md"
                     variant="solid"
-                    className={'mt-8 w-full self-center bg-tertiary-500' + (recordingUri && recordingCompleted ? "" : " opacity-50")}
+                    className={
+                      'mt-8 w-full self-center bg-tertiary-500' +
+                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                    }
                     style={{ borderRadius: 10 }}
                     onPress={handleAnalyseSpeech}
                     disabled={!recordingUri}
