@@ -1,50 +1,158 @@
-import { AccordionContentText } from './ui/accordion';
-import { Alert, AlertIcon } from './ui/alert';
+import { AccordionContentText } from '@/components/ui/accordion';
+import { Alert, AlertIcon } from '@/components/ui/alert';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
-import { Asset } from 'expo-asset';
+import { Audio } from 'expo-av';
+import { useAudioRecorder, useAudioRecorderState, AudioModule, setAudioModeAsync, RecordingPresets } from 'expo-audio';
 import { Button, ButtonText } from '@/components/ui/button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import CenteredCard from './CenteredCard';
-import CustomAccordion from './CustomAccordion';
-import ExitConfirmationDialog from './ExitConfirmationDialog';
-import { HighlightedText } from './HighlightedText';
-import PhonemeErrorsAccordion from './PhonemeErrorAccordion';
-import { CloseCircleIcon } from './ui/icon/index';
+import CenteredCard from '@/components/CenteredCard';
+import CustomAccordion from '@/components/CustomAccordion';
+import ExitConfirmationDialog from '@/components/ExitConfirmationDialog';
+import { HighlightedText } from '@/components/HighlightedText';
+import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
+import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
+import SemiCircleProgressBar from './SemiCircleProgressBar';
+import * as Speech from 'expo-speech';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
-// MOCK REFERENCE TEXT AND AUDIO FILE
+// MOCK REFERENCE TEXT
 const REFERENCE_TEXT = 'She sells seashells by the seashore.';
-const AUDIO_FILE = {
-  uri: Asset.fromModule(require('@/assets/audio/mock-audio.wav')).uri,
-  name: 'mock-audio.wav',
-  type: 'audio/wav',
-};
 
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
+
+  // Optional overrides – if not provided we use TTS fallback
+  onPressCoach?: () => void;
+  onPressYou?: () => void;
+
+  // Optional disables (in addition to internal loading state)
+  coachDisabled?: boolean;
+  youDisabled?: boolean;
 };
 
-export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) {
+export default function AnalysisModal({
+  visible,
+  onClose,
+  onPressCoach,
+  onPressYou,
+  coachDisabled,
+  youDisabled,
+}: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const [showExitDialog, setShowExitDialog] = useState(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
 
-  const handleAnalyseSpeech = async () => {
-    console.log(AUDIO_FILE);
-    setShowNext(false);
+  // expo-audio hooks
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(recorder);
 
-    const result = await analyseSpeech(REFERENCE_TEXT, AUDIO_FILE);
+  const [recordingUri, setRecordingUri] = useState<string | null>(null);
+  const [soundObj, setSoundObj] = useState<any>(null);
+
+  // Separate state to track if recording has been completed to display appropriate UI
+  const [recordingCompleted, setRecordingCompleted] = useState(false);
+
+  useEffect(() => {
+    if (visible) {
+      // Reset session state whenever modal opens
+      setShowNext(false);
+      setSpeechResult(null);
+      setRecordingUri(null);
+      setRecordingCompleted(false);
+    }
+  }, [visible]);
+
+  // Setup audio
+  const setupAudio = async () => {
+    const { granted } = await AudioModule.requestRecordingPermissionsAsync();
+    if (!granted) {
+      return false;
+    }
+    await setAudioModeAsync({
+      allowsRecording: true,
+      playsInSilentMode: true,
+    });
+    return true;
+  };
+
+  // Start recording
+  const handleRecord = async () => {
+    await stopPlayback();
+    const ok = await setupAudio();
+    if (!ok) {
+      console.log('Permission to access microphone denied');
+      return;
+    }
+    await recorder.prepareToRecordAsync();
+    recorder.record();
+    setRecordingCompleted(false);
+  };
+
+  // Stop recording
+  const handleStopRecording = async () => {
+    try {
+      setRecordingUri(recorder.uri);
+      recorder.stop();
+
+      setRecordingCompleted(true);
+    } catch (err) {
+      console.log('Failed to stop recording', err);
+    }
+  };
+
+  const handlePlay = async () => {
+    if (recordingUri) {
+      if (soundObj) {
+        await soundObj.unloadAsync();
+        setSoundObj(null);
+      }
+      const { sound } = await Audio.Sound.createAsync({ uri: recordingUri });
+      setSoundObj(sound);
+      await sound.playAsync();
+    } else {
+      console.log('No recording available to play');
+    }
+  };
+
+  // Utility to stop playback if user does other actions
+  const stopPlayback = async () => {
+    if (soundObj) {
+      await soundObj.stopAsync();
+      await soundObj.unloadAsync();
+      setSoundObj(null);
+    }
+  };
+
+  // Analyse speech using recorded audio if available
+  const handleAnalyseSpeech = async () => {
+    await stopPlayback();
+    if (!recorder.uri) {
+      setSpeechResult(null); // return error state
+      return;
+    }
+    console.log(recorder);
+    setShowNext(false);
+    if (!visible) return;
+
+    const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
+    const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+    if (!visible) return; // abort if modal closed during analysis
+
     console.log(result);
     setSpeechResult(result);
     setShowNext(true);
   };
 
-  const handleClosePress = () => {
+  const handleClosePress = async () => {
+    await stopPlayback();
     setShowExitDialog(true);
   };
 
@@ -54,25 +162,52 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
 
   const handleConfirmExit = () => {
     setShowExitDialog(false);
-    setShowNext(false);
-    setSpeechResult(null);
     onClose();
   };
+
+  // ---- TTS helpers / fallbacks ----
+  const speakText = (text?: string) => {
+    const toSpeak = (text ?? '').trim();
+    if (!toSpeak) return;
+    try {
+      Speech.stop();
+      Speech.speak(toSpeak, { language: 'en-US', pitch: 1.0, rate: 1.0 });
+    } catch {
+      // noop
+    }
+  };
+
+  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
+  // For now we don’t have user-recording playback wired; fallback to reading the sentence as “You”
+  const defaultYouPress = () => {
+    if (recordingUri) {
+      handlePlay();
+    } else {
+      console.log('No recording available');
+    }
+  };
+
+  const handleCoachPress = onPressCoach ?? defaultCoachPress;
+  const handleYouPress = onPressYou ?? defaultYouPress;
+
+  const coachIsDisabled = !!coachDisabled || isLoading;
+  const youIsDisabled = !!youDisabled || isLoading;
 
   return (
     <Modal
       animationType="slide"
       presentationStyle="fullScreen"
-      statusBarTranslucent={true}
+      statusBarTranslucent
       visible={visible}
       testID="analysis-modal"
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        {/* Overlapping purple circles */}
+        {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
           <View style={styles.circleTwo} />
         </View>
+
         {/* Close button */}
         <Button
           onPress={handleClosePress}
@@ -88,73 +223,129 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
         >
           <ButtonText style={{ fontSize: 70, lineHeight: 70, color: 'black' }}>×</ButtonText>
         </Button>
-        {!isLoading && !showNext && (
+
+        {/* Idle state: start analysis */}
+        {!isLoading && !showNext && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
-            <Button size="md" variant="solid" action="secondary" onPress={handleAnalyseSpeech}>
-              <ButtonText className="text-white">Analyse Speech</ButtonText>
-            </Button>
+            <View className="mt-4 flex w-[90%] self-center">
+              <Text className="mb-2 text-center font-body text-sm">
+                {recorderState.isRecording ? (
+                  'Listening...'
+                ) : recordingCompleted ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                    <MaterialIcons name="check-circle" size={24} color="#F880A1" className="p-1" />
+                    <Text className="font-body text-sm">Listening Completed</Text>
+                  </View>
+                ) : (
+                  ''
+                )}
+              </Text>
+              <View className="w-full flex-row justify-center gap-6 self-center">
+                <Button
+                  size="md"
+                  variant="solid"
+                  className="flex-1 bg-tertiary-500"
+                  style={{ borderRadius: 10 }}
+                  onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                  testID="record-button"
+                >
+                  <ButtonText className="mr-1 font-medium text-black">
+                    {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
+                  </ButtonText>
+                  <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
+                </Button>
+                <Button
+                  size="md"
+                  variant="solid"
+                  className="flex-1 bg-tertiary-500"
+                  style={{ borderRadius: 10 }}
+                  onPress={handlePlay}
+                  disabled={!recordingUri}
+                >
+                  <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
+                  <FontAwesome name="play" size={20} color="black" />
+                </Button>
+              </View>
+              <Button
+                size="md"
+                variant="solid"
+                className="mt-8 w-full self-center bg-tertiary-500"
+                style={{ borderRadius: 10 }}
+                onPress={handleAnalyseSpeech}
+                disabled={!recordingUri}
+              >
+                <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
+                <FontAwesome5 name="check-double" size={20} color="black" />
+              </Button>
+            </View>
           </CenteredCard>
         )}
-        {/* Modal content */}
+
+        {/* Loading state */}
         {isLoading && !showExitDialog && (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
           </CenteredCard>
         )}
+
+        {/* Results */}
         {showNext && !showExitDialog && (
           <>
             {speechResult ? (
-              // If pronunciation is correct, display success message
               speechResult.isCorrect ? (
-                <CenteredCard centerStyle="mt-[200px]">
+                // Success (perfect pronunciation)
+                <CenteredCard centerStyle="mt-[150px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Well Done!
                   </Text>
                   <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+
+                  <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
+
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-                  <Button size="md" variant="solid" className="bg-tertiary-500" style={{ borderRadius: 10 }}>
+
+                  <Button size="md" variant="solid" className="mt-4 bg-tertiary-500" style={{ borderRadius: 10 }}>
                     <ButtonText className="text-black">
                       Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
                 </CenteredCard>
               ) : (
-                // If pronunciation is incorrect, display feedback via accordions
-                <>
-                  <CenteredCard centerStyle="mt-[200px]">
+                // Feedback with accordions
+                <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 100, paddingBottom: 120 }}>
+                  <CenteredCard>
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                       Your feedback:
                     </Text>
+
+                    <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
+
                     <HighlightedText
                       className="text-center font-heading text-3xl"
-                      text={speechResult?.referenceText}
-                      phonemeTranscription={speechResult?.phonemeTranscription}
-                      errors={speechResult?.phonemeErrors}
+                      text={speechResult.referenceText}
+                      phonemeTranscription={speechResult.phonemeTranscription}
+                      errors={speechResult.phonemeErrors}
                       mode="target"
                     />
                   </CenteredCard>
-                  <ScrollView className="grow-0">
-                    <CenteredCard>
-                      <CustomAccordion title="Potential Issues" style="mb-3">
-                        {speechResult.potentialIssues.map((issue, index) => (
-                          <AccordionContentText key={index} className="text-[17px]">
-                            {`\u2022 ${issue}`}
-                          </AccordionContentText>
-                        ))}
-                      </CustomAccordion>
-                      <PhonemeErrorsAccordion analysisResultData={speechResult}></PhonemeErrorsAccordion>
-                    </CenteredCard>
-                  </ScrollView>
-                </>
+
+                  <CenteredCard>
+                    <CustomAccordion title="Potential Issues" style="mb-3">
+                      {speechResult.potentialIssues.map((issue, index) => (
+                        <AccordionContentText key={index} className="text-[17px]">
+                          {`\u2022 ${issue}`}
+                        </AccordionContentText>
+                      ))}
+                    </CustomAccordion>
+
+                    <PhonemeErrorsAccordion analysisResultData={speechResult} />
+                  </CenteredCard>
+                </ScrollView>
               )
             ) : (
-              // Handle error case
               <CenteredCard centerStyle="mt-[200px]">
-                <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                  Your feedback:
-                </Text>
-                <Alert action="error" variant="outline" className="mt-[30px] flex-col">
+                <Alert action="error" variant="outline" className="mt-[30px] flex-col" testID="analysis-complete">
                   <View className="flex-row pr-4">
                     <View className="h-full">
                       <AlertIcon size="xl" as={CloseCircleIcon} />
@@ -169,11 +360,49 @@ export default function AnalysisModal({ visible, onClose }: AnalysisModalProps) 
                       </Button>
                     </View>
                   </View>
-                  <View className="w-full items-center"></View>
+                  <View className="w-full items-center" />
                 </Alert>
               </CenteredCard>
             )}
           </>
+        )}
+
+        {/* Coach / You bottom bar */}
+        {showNext && !showExitDialog && speechResult && (
+          <View
+            style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
+            testID="analysis-bottom-bar"
+          >
+            <View style={styles.bottomButtons}>
+              <Button
+                action="primary"
+                size="lg"
+                onPress={handleCoachPress}
+                disabled={coachIsDisabled}
+                className="flex-1 bg-[#512888]"
+                testID="btn-coach"
+              >
+                <ButtonText size="lg" className="mr-2 text-white">
+                  Coach
+                </ButtonText>
+                <FontAwesome name="volume-up" size={20} color="white" />
+              </Button>
+
+              <Button
+                action="primary"
+                size="lg"
+                onPress={handleYouPress}
+                disabled={youIsDisabled}
+                className="flex-1 bg-[#512888]"
+                testID="btn-you"
+              >
+                <ButtonText size="lg" className="mr-2 text-white">
+                  You
+                </ButtonText>
+                <FontAwesome name="volume-up" size={20} color="white" />
+              </Button>
+            </View>
+          </View>
         )}
 
         {/* Exit Confirmation Dialog */}
@@ -211,5 +440,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -210,
     right: -35,
+  },
+  bottomBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 12,
+    backgroundColor: 'white',
+    paddingTop: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 6,
+  },
+  bottomButtons: {
+    flexDirection: 'row',
+    gap: 12,
   },
 });
