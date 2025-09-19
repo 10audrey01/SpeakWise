@@ -231,65 +231,74 @@ export default function AnalysisModal({
 
         {/* Idle state: start analysis */}
         {!isLoading && !showNext && !showExitDialog && (
-          <CenteredCard centerStyle="flex-1">
-            <ChatBubble bubbleColour='#FFCC0166'>
-              <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
-            </ChatBubble>
-            <Text className='text-center font-heading text-3xl'>
-              {`"${prompts[promptCounter]}"`}
-            </Text>
-            <View className="mt-4 flex w-[100%] self-center">
-              <Text className="mb-2 text-center font-body text-sm">
-                {recorderState.isRecording ? (
-                  'Listening...'
-                ) : recordingCompleted ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-                    <MaterialIcons name="check-circle" size={24} color="#F880A1" className="p-1" />
-                    <Text className="font-body text-sm">Listening Completed</Text>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}>
+            <View className="h-full w-full flex-1 justify-between">
+              {/* Instruction */}
+              <CenteredCard>
+                <ChatBubble bubbleColour="#FFCC0166" style={{ width: '100%' }}>
+                  <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
+                </ChatBubble>
+              </CenteredCard>
+              {/* Prompt */}
+              <CenteredCard>
+                <Text className="text-center font-heading text-3xl">{`"${prompts[promptCounter]}"`}</Text>
+              </CenteredCard>
+              {/* Buttons */}
+              <CenteredCard>
+                <View className="mt-4 flex w-[100%] self-center">
+                  <Text className="mb-2 text-center font-body text-sm">
+                    {recorderState.isRecording ? (
+                      'Listening...'
+                    ) : recordingCompleted ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+                        <MaterialIcons name="check-circle" size={24} color="#F880A1" className="p-1" />
+                        <Text className="font-body text-sm">Listening Completed</Text>
+                      </View>
+                    ) : (
+                      ''
+                    )}
+                  </Text>
+                  <View className="w-full flex-row justify-center gap-6 self-center">
+                    <Button
+                      size="md"
+                      variant="solid"
+                      className="flex-1 bg-tertiary-500"
+                      style={{ borderRadius: 10 }}
+                      onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                      testID="record-button"
+                    >
+                      <ButtonText className="mr-1 font-medium text-black">
+                        {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
+                      </ButtonText>
+                      <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
+                    </Button>
+                    <Button
+                      size="md"
+                      variant="solid"
+                      className={"flex-1 bg-tertiary-500" + (recordingUri && recordingCompleted ? "" : " opacity-50")}
+                      style={{ borderRadius: 10 }}
+                      onPress={handlePlay}
+                      disabled={!recordingUri}
+                    >
+                      <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
+                      <FontAwesome name="play" size={20} color="black" />
+                    </Button>
                   </View>
-                ) : (
-                  ''
-                )}
-              </Text>
-              <View className="w-full flex-row justify-center gap-6 self-center">
-                <Button
-                  size="md"
-                  variant="solid"
-                  className="flex-1 bg-tertiary-500"
-                  style={{ borderRadius: 10 }}
-                  onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
-                  testID="record-button"
-                >
-                  <ButtonText className="mr-1 font-medium text-black">
-                    {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
-                  </ButtonText>
-                  <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
-                </Button>
-                <Button
-                  size="md"
-                  variant="solid"
-                  className="flex-1 bg-tertiary-500"
-                  style={{ borderRadius: 10 }}
-                  onPress={handlePlay}
-                  disabled={!recordingUri}
-                >
-                  <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
-                  <FontAwesome name="play" size={20} color="black" />
-                </Button>
-              </View>
-              <Button
-                size="md"
-                variant="solid"
-                className="mt-8 w-full self-center bg-tertiary-500"
-                style={{ borderRadius: 10 }}
-                onPress={handleAnalyseSpeech}
-                disabled={!recordingUri}
-              >
-                <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
-                <FontAwesome5 name="check-double" size={20} color="black" />
-              </Button>
+                  <Button
+                    size="md"
+                    variant="solid"
+                    className={'mt-8 w-full self-center bg-tertiary-500' + (recordingUri && recordingCompleted ? "" : " opacity-50")}
+                    style={{ borderRadius: 10 }}
+                    onPress={handleAnalyseSpeech}
+                    disabled={!recordingUri}
+                  >
+                    <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
+                    <FontAwesome5 name="check-double" size={20} color="black" />
+                  </Button>
+                </View>
+              </CenteredCard>
             </View>
-          </CenteredCard>
+          </ScrollView>
         )}
 
         {/* Loading state */}

@@ -17,14 +17,14 @@ interface ChatBubbleProps {
 
  * @returns a JSX element representing the chat bubble.
  */
-export default function ChatBubble({ children, bubbleColour, style, maxWidth = 250 }: ChatBubbleProps) {
+export default function ChatBubble({ children, bubbleColour, style, maxWidth }: ChatBubbleProps) {
   // Combine default and custom styles
   const bubbleStyle = [
     styles.bubble,
     {
       backgroundColor: bubbleColour ? bubbleColour : '#1084ff',
       // Moderate scale helps make the UI responsive across different screen sizes
-      maxWidth: moderateScale(maxWidth || 250, 2),
+      maxWidth: moderateScale(maxWidth || 300, 2),
     },
     style,
   ];
