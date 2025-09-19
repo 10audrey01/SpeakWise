@@ -34,11 +34,11 @@ export default function HomeScreen() {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
-
+  
 
   return (
     <GluestackUIProvider>
-      <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
+      <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
