@@ -21,8 +21,6 @@ import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import ChatBubble from './ChatBubble';
 
-// MOCK REFERENCE TEXT
-const REFERENCE_TEXT = 'She sells seashells by the seashore.';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -182,7 +180,7 @@ export default function AnalysisModal({
     }
   };
 
-  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
+  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? '');
   // For now we don’t have user-recording playback wired; fallback to reading the sentence as “You”
   const defaultYouPress = () => {
     if (recordingUri) {
