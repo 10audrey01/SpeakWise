@@ -12,6 +12,7 @@ jest.mock('react-native-safe-area-context', () => {
   return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
 });
 
+
 // Suppress act warnings for this test file only (SemiCircleProgressBar animations)
 const originalError = console.error;
 beforeAll(() => {
@@ -49,6 +50,14 @@ jest.mock('expo-audio', () => {
   let mockIsRecording = false;
   return {
     __esModule: true,
+    useAudioPlayer: jest.fn(() => ({
+      play: jest.fn(),
+      pause: jest.fn(),
+      stop: jest.fn(),
+      seekTo: jest.fn(),
+      replace: jest.fn(),
+      status: { isLoaded: false },
+    })),
     useAudioRecorder: jest.fn(() => ({
       prepareToRecordAsync: jest.fn(),
       record: jest.fn(),
