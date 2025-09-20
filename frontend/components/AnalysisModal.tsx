@@ -19,13 +19,12 @@ import * as Speech from 'expo-speech';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-
-// MOCK REFERENCE TEXT
-const REFERENCE_TEXT = 'She sells seashells by the seashore.';
+import ChatBubble from './ChatBubble';
 
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
+  prompts: string[];
 
   // Optional overrides – if not provided we use TTS fallback
   onPressCoach?: () => void;
@@ -39,16 +38,19 @@ type AnalysisModalProps = {
 export default function AnalysisModal({
   visible,
   onClose,
+  prompts,
   onPressCoach,
   onPressYou,
   coachDisabled,
   youDisabled,
 }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [showExitDialog, setShowExitDialog] = useState(false);
+  const [showExitDialog, setShowExitDialog] = useState<boolean>(false);
   const { analyseSpeech, isLoading } = useSpeechAnalysis();
-  const [showNext, setShowNext] = useState(false);
+  const [showNext, setShowNext] = useState<boolean>(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
+  const [promptCounter, setPromptCounter] = useState<number>(0);
+  const [currentPrompt, setCurrentPrompt] = useState<string>('');
 
   // expo-audio hooks
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -69,6 +71,13 @@ export default function AnalysisModal({
       setRecordingCompleted(false);
     }
   }, [visible]);
+
+  // Update currentPrompt when promptCounter or prompts change
+  useEffect(() => {
+    if (prompts[promptCounter]) {
+      setCurrentPrompt(prompts[promptCounter]);
+    }
+  }, [promptCounter, prompts]);
 
   // Setup audio
   const setupAudio = async () => {
@@ -143,7 +152,7 @@ export default function AnalysisModal({
     if (!visible) return;
 
     const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-    const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+    const result = await analyseSpeech(currentPrompt, audioFile);
     if (!visible) return; // abort if modal closed during analysis
 
     console.log(result);
@@ -153,6 +162,9 @@ export default function AnalysisModal({
 
   const handleClosePress = async () => {
     await stopPlayback();
+    if (recorderState.isRecording) {
+      recorder.stop();
+    }
     setShowExitDialog(true);
   };
 
@@ -162,6 +174,7 @@ export default function AnalysisModal({
 
   const handleConfirmExit = () => {
     setShowExitDialog(false);
+    setPromptCounter(0);
     onClose();
   };
 
@@ -177,8 +190,8 @@ export default function AnalysisModal({
     }
   };
 
-  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? REFERENCE_TEXT);
-  // For now we don’t have user-recording playback wired; fallback to reading the sentence as “You”
+  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? '');
+
   const defaultYouPress = () => {
     if (recordingUri) {
       handlePlay();
@@ -226,59 +239,75 @@ export default function AnalysisModal({
 
         {/* Idle state: start analysis */}
         {!isLoading && !showNext && !showExitDialog && (
-          <CenteredCard centerStyle="flex-1">
-            <View className="mt-4 flex w-[90%] self-center">
-              <Text className="mb-2 text-center font-body text-sm">
-                {recorderState.isRecording ? (
-                  'Listening...'
-                ) : recordingCompleted ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-                    <MaterialIcons name="check-circle" size={24} color="#F880A1" className="p-1" />
-                    <Text className="font-body text-sm">Listening Completed</Text>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}>
+            <View className="h-full w-full flex-1 justify-between">
+              {/* Instruction */}
+              <CenteredCard>
+                <ChatBubble bubbleColour="#FFCC0166" style={{ width: '100%' }}>
+                  <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
+                </ChatBubble>
+              </CenteredCard>
+              {/* Prompt */}
+              <CenteredCard>
+                <Text className="text-center font-heading text-3xl">{`"${currentPrompt}"`}</Text>
+              </CenteredCard>
+              {/* Buttons */}
+              <CenteredCard>
+                <View className="mt-4 flex w-[100%] self-center">
+                  {recorderState.isRecording ? (
+                    <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
+                  ) : recordingCompleted ? (
+                    <View className="mb-2 flex-row items-center justify-center">
+                      <MaterialIcons name="check-circle" size={24} color="#F880A1" style={{ marginRight: 4 }} />
+                      <Text className="font-body text-sm">Listening Completed</Text>
+                    </View>
+                  ) : (
+                    <Text className="mb-2 text-center font-body text-sm"></Text>
+                  )}
+                  <View className="w-full flex-row justify-center gap-6 self-center">
+                    <Button
+                      size="md"
+                      variant="solid"
+                      className="flex-1 bg-tertiary-500"
+                      style={{ borderRadius: 10 }}
+                      onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                      testID="record-button"
+                    >
+                      <ButtonText className="mr-1 font-medium text-black">
+                        {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
+                      </ButtonText>
+                      <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
+                    </Button>
+                    <Button
+                      size="md"
+                      variant="solid"
+                      className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
+                      style={{ borderRadius: 10 }}
+                      onPress={handlePlay}
+                      disabled={!(recordingUri && recordingCompleted)}
+                    >
+                      <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
+                      <FontAwesome name="play" size={20} color="black" />
+                    </Button>
                   </View>
-                ) : (
-                  ''
-                )}
-              </Text>
-              <View className="w-full flex-row justify-center gap-6 self-center">
-                <Button
-                  size="md"
-                  variant="solid"
-                  className="flex-1 bg-tertiary-500"
-                  style={{ borderRadius: 10 }}
-                  onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
-                  testID="record-button"
-                >
-                  <ButtonText className="mr-1 font-medium text-black">
-                    {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
-                  </ButtonText>
-                  <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
-                </Button>
-                <Button
-                  size="md"
-                  variant="solid"
-                  className="flex-1 bg-tertiary-500"
-                  style={{ borderRadius: 10 }}
-                  onPress={handlePlay}
-                  disabled={!recordingUri}
-                >
-                  <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
-                  <FontAwesome name="play" size={20} color="black" />
-                </Button>
-              </View>
-              <Button
-                size="md"
-                variant="solid"
-                className="mt-8 w-full self-center bg-tertiary-500"
-                style={{ borderRadius: 10 }}
-                onPress={handleAnalyseSpeech}
-                disabled={!recordingUri}
-              >
-                <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
-                <FontAwesome5 name="check-double" size={20} color="black" />
-              </Button>
+                  <Button
+                    size="md"
+                    variant="solid"
+                    className={
+                      'mt-8 w-full self-center bg-tertiary-500' +
+                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                    }
+                    style={{ borderRadius: 10 }}
+                    onPress={handleAnalyseSpeech}
+                    disabled={!(recordingUri && recordingCompleted)}
+                  >
+                    <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
+                    <FontAwesome5 name="check-double" size={20} color="black" />
+                  </Button>
+                </View>
+              </CenteredCard>
             </View>
-          </CenteredCard>
+          </ScrollView>
         )}
 
         {/* Loading state */}
