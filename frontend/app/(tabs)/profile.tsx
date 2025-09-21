@@ -61,45 +61,43 @@ export default function ProfileScreen() {
 
   if (!user) {
     return (
-      <Modal visible={true} animationType="slide">
-        <GluestackUIProvider>
-          <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
-            {/* Circles */}
-            <View style={[styles.circlesContainer, { top: insets.top + 75 }]}>
-              <View style={styles.circleOne} />
-              <View style={styles.circleTwo} />
-            </View>
+      <GluestackUIProvider>
+        <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
+          {/* Circles */}
+          <View style={[styles.circlesContainer, { top: insets.top + 75 }]}>
+            <View style={styles.circleOne} />
+            <View style={styles.circleTwo} />
+          </View>
 
-            <View style={{ height: 80 }} />
+          <View style={{ height: 80 }} />
 
-            <Center>
-              <VStack space="sm" className="items-center">
-                <Text className="text-center font-heading text-3xl font-bold">Welcome!</Text>
-                <Text className="text-medium text-center font-heading text-gray-900">
-                  Improve your speech with <Text className="font-bold">SpeakWise.</Text>
-                </Text>
-              </VStack>
-            </Center>
-
-            <Center className="p-6">
-              <Image
-                source={require('@/assets/images/undraw-respond.png')}
-                style={{ width: 180, height: 180, resizeMode: 'contain' }}
-              />
-            </Center>
-
-            <Center>
-              <Text className="px-10 text-center text-gray-700">
-                Sorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et
+          <Center>
+            <VStack space="sm" className="items-center">
+              <Text className="text-center font-heading text-3xl font-bold">Welcome!</Text>
+              <Text className="text-medium text-center font-heading text-gray-900">
+                Improve your speech with <Text className="font-bold">SpeakWise.</Text>
               </Text>
-            </Center>
+            </VStack>
+          </Center>
 
-            <Center className="mt-8 px-6">
-              <GoogleSigninButton onPress={onGoogleButtonPress} />
-            </Center>
-          </ScrollView>
-        </GluestackUIProvider>
-      </Modal>
+          <Center className="p-6">
+            <Image
+              source={require('@/assets/images/undraw-respond.png')}
+              style={{ width: 180, height: 180, resizeMode: 'contain' }}
+            />
+          </Center>
+
+          <Center>
+            <Text className="px-10 text-center text-gray-700">
+              Sorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et
+            </Text>
+          </Center>
+
+          <Center className="mt-8 px-6">
+            <GoogleSigninButton onPress={onGoogleButtonPress} />
+          </Center>
+        </ScrollView>
+      </GluestackUIProvider>
     );
   }
 
