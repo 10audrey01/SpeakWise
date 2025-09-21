@@ -1,4 +1,6 @@
 // components/CustomButton.tsx
+import { IconSymbol } from '@/components/ui/IconSymbol';
+import { SFSymbol } from 'expo-symbols';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -8,7 +10,14 @@ type CustomButtonProps = {
   pressedBg: string;
   defaultBg: string;
   textClassName?: string;
+  iconName?: SFSymbol; // just pass the name of the icon
 };
+
+function getTextColorFromClass(className: string) {
+  if (className.includes('text-white')) return 'white';
+  if (className.includes('text-gray-700')) return '#374151';
+  return 'black'; // default fallback
+}
 
 export default function CustomButton({
   text,
@@ -16,7 +25,10 @@ export default function CustomButton({
   pressedBg,
   defaultBg,
   textClassName = 'font-medium text-lg text-gray-700',
+  iconName,
 }: CustomButtonProps) {
+  const color = getTextColorFromClass(textClassName);
+
   return (
     <Pressable
       android_ripple={{ color: '#e5e5e5' }}
@@ -27,12 +39,19 @@ export default function CustomButton({
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.25,
         shadowRadius: 3.84,
-        elevation: 5, // Android
-      }} // optional shadow
+        elevation: 5,
+      }}
     >
       {({ pressed }) => (
-        <View className={`flex-row items-center justify-center rounded-xl py-3 ${pressed ? pressedBg : defaultBg}`}>
+        <View
+          className={`flex-row items-center rounded-xl py-3 ${pressed ? pressedBg : defaultBg}`}
+          style={{
+            justifyContent: iconName ? 'space-between' : 'center',
+            paddingHorizontal: 16,
+          }}
+        >
           <Text className={textClassName}>{text}</Text>
+          {iconName && <IconSymbol name={iconName} size={28} color={color} />}
         </View>
       )}
     </Pressable>

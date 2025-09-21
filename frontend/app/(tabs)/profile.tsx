@@ -163,15 +163,29 @@ export default function ProfileScreen() {
                 onPress={() => {}}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
+                iconName="gear"
               />
-              <CustomButton text="View Tutorial" onPress={() => {}} pressedBg="bg-gray-100" defaultBg="bg-white" />
-              <CustomButton text="Feedback History" onPress={() => {}} pressedBg="bg-gray-100" defaultBg="bg-white" />
+              <CustomButton
+                text="View Tutorial"
+                onPress={() => {}}
+                pressedBg="bg-gray-100"
+                defaultBg="bg-white"
+                iconName="lightbulb.fill"
+              />
+              <CustomButton
+                text="Feedback History"
+                onPress={() => {}}
+                pressedBg="bg-gray-100"
+                defaultBg="bg-white"
+                iconName="arrow.counterclockwise"
+              />
               <CustomButton
                 text="Log Out"
                 onPress={confirmLogOut}
                 pressedBg="bg-red-600"
                 defaultBg="bg-red-500"
                 textClassName="font-medium text-lg text-white"
+                iconName="rectangle.portrait.and.arrow.right"
               />
             </VStack>
           </Center>
