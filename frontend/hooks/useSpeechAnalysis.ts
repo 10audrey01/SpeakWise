@@ -29,6 +29,14 @@ export default function useSpeechAnalysis() {
   async function analyseSpeech(referenceText: string, audioFile: AudioFileObject): Promise<AnalysisResultData | null> {
     setIsLoading(true);
     setError(null);
+
+    // Check user is logged in
+    if (!user?.uid) {
+      console.error('User not logged in.');
+      setError('You must be logged in to analyse speech.');
+      return null;
+    }
+
     try {
       const submission = await submitAnalysis(referenceText, audioFile);
       const analysisId = submission.analysisId;
@@ -36,7 +44,7 @@ export default function useSpeechAnalysis() {
       const feedback = response.result;
 
       // Save feedback in Firestore if user is logged in
-      await saveFeedbackResult(user!.uid, {
+      await saveFeedbackResult(user.uid, {
         feedback,
         referenceText,
         analysisId,
@@ -44,7 +52,7 @@ export default function useSpeechAnalysis() {
 
       return feedback;
     } catch (error) {
-      console.log(error);
+      console.error(error);
       setError('Failed to analyse speech.');
       return null;
     } finally {
