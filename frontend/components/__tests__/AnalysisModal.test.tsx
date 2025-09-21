@@ -1,18 +1,35 @@
-import React from 'react';
-import { render, fireEvent, within, act } from '@testing-library/react-native';
 import AnalysisModal from '@/components/AnalysisModal';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
+import React from 'react';
 
-// Safe area
+// --- Mock Firebase (avoid parsing firestore/auth ESM) ---
+jest.mock('firebase/auth', () => ({
+  onAuthStateChanged: jest.fn(),
+  signInWithCredential: jest.fn(),
+  signOut: jest.fn(),
+}));
+jest.mock('@/config/firebaseConfig', () => ({
+  auth: { currentUser: null },
+  db: {},
+}));
+jest.mock('firebase/firestore', () => ({
+  addDoc: jest.fn(),
+  collection: jest.fn(),
+  doc: jest.fn(),
+  serverTimestamp: jest.fn(),
+}));
+
+// --- Safe area ---
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
   const { View } = jest.requireActual('react-native');
   return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
 });
 
-// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
+// --- Suppress act warnings for SemiCircleProgressBar animations ---
 const originalError = console.error;
 beforeAll(() => {
   console.error = (...args) => {
@@ -26,14 +43,14 @@ beforeAll(() => {
     originalError.call(console, ...args);
   };
 });
-
 afterAll(() => {
   console.error = originalError;
 });
 
-// Mock useSpeechAnalysis
+// --- Mock useSpeechAnalysis ---
 jest.mock('@/hooks/useSpeechAnalysis');
 
+// --- Expo AV mock ---
 jest.mock('expo-av', () => ({
   Audio: {
     Sound: {
@@ -45,6 +62,7 @@ jest.mock('expo-av', () => ({
   },
 }));
 
+// --- Expo Audio mock ---
 jest.mock('expo-audio', () => {
   let mockIsRecording = false;
   return {
@@ -70,6 +88,7 @@ jest.mock('expo-audio', () => {
   };
 });
 
+// --- Expo Speech mock ---
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: jest.fn(),
