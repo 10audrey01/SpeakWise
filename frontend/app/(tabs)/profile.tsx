@@ -1,3 +1,4 @@
+import CustomButton from '@/components/CustomButton';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
@@ -157,44 +158,21 @@ export default function ProfileScreen() {
                 <Text className="text-base text-gray-600">{user.email}</Text>
               </VStack>
 
-              <Pressable android_ripple={{ color: '#e5e5e5' }} style={styles.shadow} className="w-full rounded-xl">
-                {({ pressed }) => (
-                  <View
-                    className={`flex-row items-center justify-center rounded-xl py-3 ${
-                      pressed ? 'bg-gray-100' : 'bg-white'
-                    }`}
-                  >
-                    <Text className="font-medium text-lg text-gray-700">Settings and Preferences</Text>
-                  </View>
-                )}
-              </Pressable>
-              <Pressable android_ripple={{ color: '#e5e5e5' }} style={styles.shadow} className="w-full rounded-xl">
-                {({ pressed }) => (
-                  <View
-                    className={`flex-row items-center justify-center rounded-xl py-3 ${
-                      pressed ? 'bg-gray-100' : 'bg-white'
-                    }`}
-                  >
-                    <Text className="font-medium text-lg text-gray-700">View Tutorial</Text>
-                  </View>
-                )}
-              </Pressable>
-              <Pressable
-                android_ripple={{ color: '#e5e5e5' }}
+              <CustomButton
+                text="Settings and Preferences"
+                onPress={() => {}}
+                pressedBg="bg-gray-100"
+                defaultBg="bg-white"
+              />
+              <CustomButton text="View Tutorial" onPress={() => {}} pressedBg="bg-gray-100" defaultBg="bg-white" />
+              <CustomButton text="Feedback History" onPress={() => {}} pressedBg="bg-gray-100" defaultBg="bg-white" />
+              <CustomButton
+                text="Log Out"
                 onPress={confirmLogOut}
-                style={styles.shadow}
-                className="w-full rounded-xl"
-              >
-                {({ pressed }) => (
-                  <View
-                    className={`flex-row items-center justify-center rounded-xl py-3 ${
-                      pressed ? 'bg-red-600' : 'bg-red-500'
-                    }`}
-                  >
-                    <Text className="font-medium text-lg text-gray-700 text-white">Log Out</Text>
-                  </View>
-                )}
-              </Pressable>
+                pressedBg="bg-red-600"
+                defaultBg="bg-red-500"
+                textClassName="font-medium text-lg text-white"
+              />
             </VStack>
           </Center>
         </View>
