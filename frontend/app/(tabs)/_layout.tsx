@@ -42,9 +42,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="gluestack"
+        name="profile"
         options={{
-          title: 'Example',
+          title: 'Profile',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="square.stack.fill" color={color} />,
         }}
       />

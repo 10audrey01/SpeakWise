@@ -10,14 +10,18 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.frontend"
+      "bundleIdentifier": "com.anonymous.frontend",
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
+      "package": "com.anonymous.frontend",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "permissions": ["android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"]
     },
     "web": {
       "bundler": "metro",
@@ -36,10 +40,29 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-audio",
+      "@react-native-google-signin/google-signin",
+      [
+        "./plugins/withSigned",
+        {
+          "store_file": { "key": "MY_STORE_FILE", "value": "shared-debug.keystore" },
+          "key_alias": { "key": "MY_KEY_ALIAS", "value": "shared-debug" },
+          "store_password": { "key": "MY_STORE_PASSWORD", "value": "android" },
+          "key_password": { "key": "MY_KEY_PASSWORD", "value": "android" },
+          "keystorePath": "./"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "37c791bb-c588-484e-be00-08a2134abf2a"
+      }
+    },
+    "owner": "uoa-softeng-761-project-team-3"
   }
 }

@@ -719,6 +719,9 @@ fabric.properties
 # Expo
 web-build/
 expo-env.d.ts
+ios/
+android/
+GoogleService-Info.plist
 
 # Native
 .kotlin/
