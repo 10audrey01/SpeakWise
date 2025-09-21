@@ -30,30 +30,6 @@ const modifyBuildGradle = (config, props) => {
         const content = fs.readFileSync(filePath, 'utf8');
 
         let updatedContent = content;
-
-        // 🔑 Patch debug signingConfig
-        //     updatedContent = updatedContent.replace(
-        //         /(signingConfigs\s*{[^}]*debug\s*{)([^}]*)(})/,
-        //         `$1
-        //     if (project.hasProperty('${props.store_file.key}')) {
-        //         storeFile file(${props.store_file.key})
-        //         storePassword ${props.store_password.key}
-        //         keyAlias ${props.key_alias.key}
-        //         keyPassword ${props.key_password.key}
-        //     }
-        // }`
-        //     );
-        //     updatedContent = updatedContent.replace(
-        //         /(signingConfigs\s*{[^}]*debug\s*{)([^]*?)(\}\s*\})/,
-        //         `$1
-        //     if (project.hasProperty('${props.store_file.key}')) {
-        //         storeFile file(${props.store_file.key})
-        //         storePassword ${props.store_password.key}
-        //         keyAlias ${props.key_alias.key}
-        //         keyPassword ${props.key_password.key}
-        //     }
-        // $3`
-        //     );
         updatedContent = updatedContent.replace(
             /(signingConfigs\s*{[^}]*debug\s*{)([^]*?)(\}\s*\})/,
             `$1

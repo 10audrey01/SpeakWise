@@ -2,10 +2,10 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { GoogleSignin, GoogleSigninButton } from '@react-native-google-signin/google-signin';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
-import { Alert, Image, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
 
@@ -62,39 +62,60 @@ export default function ProfileScreen() {
   if (!user) {
     return (
       <GluestackUIProvider>
-        <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
-          {/* Circles */}
-          <View style={[styles.circlesContainer, { top: insets.top + 75 }]}>
+        <ScrollView className="flex-1 bg-white">
+          {/* Decorative circles */}
+          <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
             <View style={styles.circleOne} />
             <View style={styles.circleTwo} />
           </View>
 
-          <View style={{ height: 80 }} />
+          <View className="h-64" />
 
+          {/* Headings */}
           <Center>
-            <VStack space="sm" className="items-center">
-              <Text className="text-center font-heading text-3xl font-bold">Welcome!</Text>
-              <Text className="text-medium text-center font-heading text-gray-900">
+            <VStack space="lg" className="items-center">
+              <Text className="text-4xl font-bold text-gray-800">Welcome!</Text>
+              <Text className="px-8 text-center text-xl text-gray-700">
                 Improve your speech with <Text className="font-bold">SpeakWise.</Text>
               </Text>
             </VStack>
           </Center>
 
-          <Center className="p-6">
-            <Image
-              source={require('@/assets/images/undraw-respond.png')}
-              style={{ width: 180, height: 180, resizeMode: 'contain' }}
-            />
+          {/* Illustration */}
+          <Center className="p-8">
+            <Image source={require('@/assets/images/undraw-respond.png')} className="h-48 w-72" resizeMode="contain" />
           </Center>
 
+          {/* Subtext */}
           <Center>
-            <Text className="px-10 text-center text-gray-700">
-              Sorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et
+            <Text className="px-10 text-center text-xl text-gray-600">
+              Practice speaking with confidence and get feedback designed just for you 🤩
             </Text>
           </Center>
 
-          <Center className="mt-8 px-6">
-            <GoogleSigninButton onPress={onGoogleButtonPress} />
+          {/* Google Button */}
+          <Center className="mt-12 px-12">
+            <Pressable
+              onPress={onGoogleButtonPress}
+              android_ripple={{ color: '#e5e5e5' }}
+              style={styles.shadow}
+              className="w-full rounded-xl"
+            >
+              {({ pressed }) => (
+                <View
+                  className={`flex-row items-center justify-center rounded-xl py-3 ${
+                    pressed ? 'bg-gray-100' : 'bg-white'
+                  }`}
+                >
+                  <Image
+                    source={require('@/assets/images/google-logo.png')}
+                    className="mr-3 h-6 w-6"
+                    resizeMode="contain"
+                  />
+                  <Text className="font-medium text-lg text-gray-700">Continue with Google</Text>
+                </View>
+              )}
+            </Pressable>
           </Center>
         </ScrollView>
       </GluestackUIProvider>
@@ -135,20 +156,27 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 100,
-    backgroundColor: '#F87171',
+    backgroundColor: '#F74C7AB2',
     position: 'absolute',
-    top: -120,
-    left: -50,
+    top: -205,
+    left: -410,
     opacity: 0.9,
   },
   circleTwo: {
     width: 160,
     height: 160,
     borderRadius: 100,
-    backgroundColor: '#F43F5E',
+    backgroundColor: '#F74C7AB2',
     position: 'absolute',
-    top: -70,
-    left: -100,
+    top: -125,
+    left: -460,
     opacity: 0.8,
+  },
+  shadow: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5, // Android
   },
 });
