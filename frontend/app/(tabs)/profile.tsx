@@ -1,4 +1,3 @@
-import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
@@ -48,7 +47,7 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleLogout = async () => {
+  const handleLogOut = async () => {
     try {
       await GoogleSignin.signOut();
       await signOut(auth);
@@ -57,6 +56,20 @@ export default function ProfileScreen() {
       console.error('Logout error:', error);
       Alert.alert('Error', 'Failed to log out. Please try again.');
     }
+  };
+
+  const confirmLogOut = () => {
+    Alert.alert('Confirm Logout', 'Are you sure you want to log out? You must be signed in to use the app.', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Log Out',
+        style: 'destructive',
+        onPress: handleLogOut,
+      },
+    ]);
   };
 
   if (!user) {
@@ -126,19 +139,62 @@ export default function ProfileScreen() {
   return (
     <GluestackUIProvider>
       <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
-        <View style={{ padding: 20, paddingTop: insets.top + 20 }}>
+        {/* Decorative circles */}
+        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
+          <View style={styles.circleOneLoggedIn} />
+          <View style={styles.circleTwoLoggedIn} />
+        </View>
+
+        <View style={{ padding: 40, paddingTop: insets.top + 20 }}>
           <Center>
-            <VStack space="xl" className="w-full items-center">
+            <VStack space="2xl" className="w-full items-center">
               <Image
                 source={{ uri: user.photoURL || 'https://via.placeholder.com/100' }}
                 style={{ width: 100, height: 100, borderRadius: 50 }}
               />
-              <Text className="text-xl font-bold">{user.displayName}</Text>
-              <Text className="text-gray-600">{user.email}</Text>
+              <VStack space="sm" className="items-center">
+                <Text className="mt-2 text-3xl font-bold">{user.displayName}</Text>
+                <Text className="text-base text-gray-600">{user.email}</Text>
+              </VStack>
 
-              <Button size="lg" variant="solid" action="negative" onPress={handleLogout} className="mt-8 w-full">
-                <ButtonText>Logout</ButtonText>
-              </Button>
+              <Pressable android_ripple={{ color: '#e5e5e5' }} style={styles.shadow} className="w-full rounded-xl">
+                {({ pressed }) => (
+                  <View
+                    className={`flex-row items-center justify-center rounded-xl py-3 ${
+                      pressed ? 'bg-gray-100' : 'bg-white'
+                    }`}
+                  >
+                    <Text className="font-medium text-lg text-gray-700">Settings and Preferences</Text>
+                  </View>
+                )}
+              </Pressable>
+              <Pressable android_ripple={{ color: '#e5e5e5' }} style={styles.shadow} className="w-full rounded-xl">
+                {({ pressed }) => (
+                  <View
+                    className={`flex-row items-center justify-center rounded-xl py-3 ${
+                      pressed ? 'bg-gray-100' : 'bg-white'
+                    }`}
+                  >
+                    <Text className="font-medium text-lg text-gray-700">View Tutorial</Text>
+                  </View>
+                )}
+              </Pressable>
+              <Pressable
+                android_ripple={{ color: '#e5e5e5' }}
+                onPress={confirmLogOut}
+                style={styles.shadow}
+                className="w-full rounded-xl"
+              >
+                {({ pressed }) => (
+                  <View
+                    className={`flex-row items-center justify-center rounded-xl py-3 ${
+                      pressed ? 'bg-red-600' : 'bg-red-500'
+                    }`}
+                  >
+                    <Text className="font-medium text-lg text-gray-700 text-white">Log Out</Text>
+                  </View>
+                )}
+              </Pressable>
             </VStack>
           </Center>
         </View>
@@ -171,6 +227,24 @@ const styles = StyleSheet.create({
     top: -125,
     left: -460,
     opacity: 0.8,
+  },
+  circleOneLoggedIn: {
+    width: 204,
+    height: 192,
+    borderRadius: 100,
+    backgroundColor: '#F74C7AB2',
+    position: 'absolute',
+    top: -220,
+    right: -140,
+  },
+  circleTwoLoggedIn: {
+    width: 204,
+    height: 192,
+    borderRadius: 100,
+    backgroundColor: '#F74C7AB2',
+    position: 'absolute',
+    top: -280,
+    right: -45,
   },
   shadow: {
     shadowColor: '#000',
