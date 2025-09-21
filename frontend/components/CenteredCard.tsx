@@ -10,7 +10,7 @@ import { VStack } from '@/components/ui/vstack';
 export default function CenteredCard({ children, centerStyle }: { children: ReactNode, centerStyle?: string }) {
   return (
     <Center className={`justify-content align-items bg-white p-6 ${centerStyle}`}>
-      <VStack space="md" className="w-full max-w-[300px] bg-white">
+      <VStack space="md" className="w-full max-w-[350px] bg-white">
         {children}
       </VStack>
     </Center>
