@@ -69,6 +69,9 @@ export default function AnalysisModal({
       setSpeechResult(null);
       setRecordingUri(null);
       setRecordingCompleted(false);
+
+      // Reset to first prompt when newly opened
+      setPromptCounter(0);
     }
   }, [visible]);
 
@@ -76,6 +79,8 @@ export default function AnalysisModal({
   useEffect(() => {
     if (prompts[promptCounter]) {
       setCurrentPrompt(prompts[promptCounter]);
+    } else {
+      setCurrentPrompt('');
     }
   }, [promptCounter, prompts]);
 
@@ -176,6 +181,34 @@ export default function AnalysisModal({
     setShowExitDialog(false);
     setPromptCounter(0);
     onClose();
+  };
+
+  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0); // ADDED
+  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt'; // ADDED
+
+  const handleNextOrFinish = async () => {
+    await stopPlayback();
+    if (recorderState.isRecording) {
+      recorder.stop();
+    }
+
+    if (isLastPrompt) {
+      // End session
+      setShowNext(false);
+      setSpeechResult(null);
+      setRecordingUri(null);
+      setRecordingCompleted(false);
+      setPromptCounter(0);
+      onClose();
+      return;
+    }
+
+    // Move to next prompt smoothly (no modal flicker)
+    setShowNext(false);
+    setSpeechResult(null);
+    setRecordingUri(null);
+    setRecordingCompleted(false);
+    setPromptCounter((c) => Math.min(c + 1, prompts.length - 1));
   };
 
   // ---- TTS helpers / fallbacks ----
@@ -334,9 +367,16 @@ export default function AnalysisModal({
 
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
 
-                  <Button size="md" variant="solid" className="mt-4 bg-tertiary-500" style={{ borderRadius: 10 }}>
+                  <Button
+                    size="md"
+                    variant="solid"
+                    className="mt-4 bg-tertiary-500"
+                    style={{ borderRadius: 10 }}
+                    onPress={handleNextOrFinish}
+                    testID="next-cta"
+                  >
                     <ButtonText className="text-black">
-                      Next Prompt <Text style={{ fontSize: 17 }}>➔</Text>
+                      {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
                 </CenteredCard>
@@ -369,6 +409,19 @@ export default function AnalysisModal({
                     </CustomAccordion>
 
                     <PhonemeErrorsAccordion analysisResultData={speechResult} />
+
+                    <Button
+                      size="md"
+                      variant="solid"
+                      className="mt-4 bg-tertiary-500"
+                      style={{ borderRadius: 10 }}
+                      onPress={handleNextOrFinish}
+                      testID="next-cta"
+                    >
+                      <ButtonText className="text-black">
+                        {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
+                      </ButtonText>
+                    </Button>
                   </CenteredCard>
                 </ScrollView>
               )
