@@ -2,10 +2,10 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential } from 'firebase/auth';
-import { useEffect } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { GoogleSignin, GoogleSigninButton } from '@react-native-google-signin/google-signin';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import { Alert, Image, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
 
@@ -13,16 +13,16 @@ GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
 });
 
-export default function RegisterLoginScreen() {
+export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const [user, setUser] = useState(auth.currentUser);
 
   // Observe login state
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
       if (user) {
         console.log('✅ User logged in:', user.email);
-        Alert.alert('Welcome!', `Signed in as ${user.email}`);
-        // TODO: navigate to HomeScreen
       }
     });
     return unsubscribe;
@@ -30,85 +30,99 @@ export default function RegisterLoginScreen() {
 
   const onGoogleButtonPress = async () => {
     try {
-      // Check if device supports Google Play Services
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      // Trigger sign-in
       const response = await GoogleSignin.signIn();
       const idToken = response.data?.idToken;
       if (!idToken) {
         throw new Error('No idToken returned from Google Sign-In');
       }
-
-      // Create Firebase credential
       const googleCredential = GoogleAuthProvider.credential(idToken);
-
-      // Sign in to Firebase
       await signInWithCredential(auth, googleCredential);
     } catch (error) {
       console.error('Google Sign-In error:', {
         code: error.code,
         message: error.message,
-        nativeError: JSON.stringify(error), // full dump
+        nativeError: JSON.stringify(error),
       });
       Alert.alert('Error', 'Failed to sign in with Google. Please try again.');
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await GoogleSignin.signOut();
+      await signOut(auth);
+      Alert.alert('Success', 'You have been logged out');
+    } catch (error) {
+      console.error('Logout error:', error);
+      Alert.alert('Error', 'Failed to log out. Please try again.');
+    }
+  };
+
+  if (!user) {
+    return (
+      <Modal visible={true} animationType="slide">
+        <GluestackUIProvider>
+          <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
+            {/* Circles */}
+            <View style={[styles.circlesContainer, { top: insets.top + 75 }]}>
+              <View style={styles.circleOne} />
+              <View style={styles.circleTwo} />
+            </View>
+
+            <View style={{ height: 80 }} />
+
+            <Center>
+              <VStack space="sm" className="items-center">
+                <Text className="text-center font-heading text-3xl font-bold">Welcome!</Text>
+                <Text className="text-medium text-center font-heading text-gray-900">
+                  Improve your speech with <Text className="font-bold">SpeakWise.</Text>
+                </Text>
+              </VStack>
+            </Center>
+
+            <Center className="p-6">
+              <Image
+                source={require('@/assets/images/undraw-respond.png')}
+                style={{ width: 180, height: 180, resizeMode: 'contain' }}
+              />
+            </Center>
+
+            <Center>
+              <Text className="px-10 text-center text-gray-700">
+                Sorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et
+              </Text>
+            </Center>
+
+            <Center className="mt-8 px-6">
+              <GoogleSigninButton onPress={onGoogleButtonPress} />
+            </Center>
+          </ScrollView>
+        </GluestackUIProvider>
+      </Modal>
+    );
+  }
+
+  // Logged in view
   return (
     <GluestackUIProvider>
       <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
-        {/* Circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75 }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
+        <View style={{ padding: 20, paddingTop: insets.top + 20 }}>
+          <Center>
+            <VStack space="xl" className="w-full items-center">
+              <Image
+                source={{ uri: user.photoURL || 'https://via.placeholder.com/100' }}
+                style={{ width: 100, height: 100, borderRadius: 50 }}
+              />
+              <Text className="text-xl font-bold">{user.displayName}</Text>
+              <Text className="text-gray-600">{user.email}</Text>
+
+              <Button size="lg" variant="solid" action="negative" onPress={handleLogout} className="mt-8 w-full">
+                <ButtonText>Logout</ButtonText>
+              </Button>
+            </VStack>
+          </Center>
         </View>
-
-        {/* Spacer */}
-        <View style={{ height: 80 }} />
-
-        {/* Header */}
-        <Center>
-          <VStack space="sm" className="items-center">
-            <Text className="text-center font-heading text-3xl font-bold">Welcome!</Text>
-            <Text className="text-medium text-center font-heading text-gray-900">
-              Improve your speech with <Text className="font-bold">SpeakWise.</Text>
-            </Text>
-          </VStack>
-        </Center>
-
-        {/* Illustration */}
-        <Center className="p-6">
-          <Image
-            source={require('@/assets/images/undraw-respond.png')}
-            style={{ width: 180, height: 180, resizeMode: 'contain' }}
-          />
-        </Center>
-
-        {/* Info text */}
-        <Center>
-          <Text className="px-10 text-center text-gray-700">
-            Sorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et
-          </Text>
-        </Center>
-
-        {/* Google Button */}
-        <Center className="mt-8 px-6">
-          <Button
-            size="xl"
-            variant="solid"
-            action="secondary"
-            className="flex-row items-center justify-center rounded-xl bg-white p-4"
-            onPress={onGoogleButtonPress}
-          >
-            <Image
-              source={{
-                uri: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg',
-              }}
-              style={{ width: 20, height: 20, marginRight: 10 }}
-            />
-            <ButtonText className="font-semibold text-gray-900">Continue with Google</ButtonText>
-          </Button>
-        </Center>
       </ScrollView>
     </GluestackUIProvider>
   );
