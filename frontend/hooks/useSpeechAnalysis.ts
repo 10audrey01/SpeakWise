@@ -1,15 +1,24 @@
-import { getAnalysisResult, submitAnalysis, AudioFileObject } from "@/services/analysisService";
-import { AnalysisCompletedResponse, AnalysisResultData } from "@/types/AnalysisResultData";
-import { useState } from "react";
-
+import { auth } from '@/config/firebaseConfig';
+import { AudioFileObject, getAnalysisResult, saveFeedbackResult, submitAnalysis } from '@/services/analysisService';
+import { AnalysisCompletedResponse, AnalysisResultData } from '@/types/AnalysisResultData';
+import { onAuthStateChanged } from 'firebase/auth';
+import { useEffect, useState } from 'react';
 
 // Custom hook to handle speech analysis API interactions
 export default function useSpeechAnalysis() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [user, setUser] = useState(auth.currentUser);
 
-  const POLL_INTERVAL = 1000; // 1 seconds
+  const POLL_INTERVAL = 1000; // 1 second
   const MAX_POLL_ATTEMPTS = 30; // Number of attempts before timeout
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+    });
+    return unsubscribe;
+  }, []);
 
   /**
    * Submit speech for analysis and poll for results
@@ -17,25 +26,31 @@ export default function useSpeechAnalysis() {
    * @param {AudioFileObject} audioFile - The audio file containing speech to be analyzed
    * @returns {Promise<AnalysisResultData | null>} Promise resolving to analysis results or null if failed
    */
-  async function analyseSpeech(referenceText: string, audioFile: AudioFileObject): Promise<AnalysisResultData | null>{
+  async function analyseSpeech(referenceText: string, audioFile: AudioFileObject): Promise<AnalysisResultData | null> {
     setIsLoading(true);
     setError(null);
     try {
       const submission = await submitAnalysis(referenceText, audioFile);
-  
       const analysisId = submission.analysisId;
       const response = await pollForResult(analysisId);
       const feedback = response.result;
 
+      // Save feedback in Firestore if user is logged in
+      await saveFeedbackResult(user!.uid, {
+        feedback,
+        referenceText,
+        analysisId,
+      });
+
       return feedback;
     } catch (error) {
       console.log(error);
-      setError("Failed to analyse speech.");
+      setError('Failed to analyse speech.');
       return null;
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   /**
    * Poll the analysis result endpoint until the analysis is complete or max attempts reached
@@ -45,15 +60,16 @@ export default function useSpeechAnalysis() {
   async function pollForResult(analysisId: string): Promise<AnalysisCompletedResponse> {
     for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt++) {
       const result = await getAnalysisResult(analysisId);
-      
+
       if (result.status === 'completed') {
         return result as AnalysisCompletedResponse;
       }
-      
+
       // Wait before next poll
-      await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL));
+      await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
     }
-    throw new Error("Analysis did not complete within the allowed polling attempts.");
+    throw new Error('Analysis did not complete within the allowed polling attempts.');
   }
+
   return { analyseSpeech, isLoading, error };
-};
+}
