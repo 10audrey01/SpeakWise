@@ -171,18 +171,6 @@ export default function AnalysisModal({
       console.error(error);
       AlertRN.alert('Error', 'There was an error analysing your speech. Please try again.');
     }
-
-    console.log(recorder);
-    setShowNext(false);
-    if (!visible) return;
-
-    const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-    const result = await analyseSpeech(currentPrompt, audioFile);
-    if (!visible) return; // abort if modal closed during analysis
-
-    console.log(result);
-    setSpeechResult(result);
-    setShowNext(true);
   };
 
   const handleClosePress = async () => {
