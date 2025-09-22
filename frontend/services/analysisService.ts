@@ -1,5 +1,8 @@
 import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from '@/types/AnalysisResultData';
 
+import { addDoc, collection, doc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../config/firebaseConfig';
+
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
 export type AudioFileObject = {
@@ -64,4 +67,23 @@ export async function getAnalysisResult(
     console.log(error);
     throw error;
   }
-}
+} // make sure you have db exported
+
+/**
+ * Save feedback result to Firestore under the user's document
+ * @param uid The user's UID
+ * @param result The feedback result data to save
+ */
+export const saveFeedbackResult = async (uid: string, result: any) => {
+  try {
+    const userRef = doc(db, 'users', uid);
+    const feedbackRef = collection(userRef, 'feedbackResults');
+    await addDoc(feedbackRef, {
+      result,
+      createdAt: serverTimestamp(),
+    });
+    console.log('Feedback saved to Firebase!');
+  } catch (error) {
+    console.error('Error saving feedback to Firebase:', error);
+  }
+};

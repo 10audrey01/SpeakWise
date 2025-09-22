@@ -48,6 +48,7 @@ const mockAnalysisResultData = {
   overallScore: 85,
   potentialIssues: ['Imprecise consonants', 'Slow rate'],
   phonemeErrors: [{ intended: 'sh', given: 's', position: 4 }],
+  isCorrect: false,
 };
 
 describe('PhonemeErrorsAccordion', () => {

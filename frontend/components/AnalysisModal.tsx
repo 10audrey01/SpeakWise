@@ -1,25 +1,28 @@
-import { AccordionContentText } from '@/components/ui/accordion';
-import { Alert, AlertIcon } from '@/components/ui/alert';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
-import { Audio } from 'expo-av';
-import { useAudioRecorder, useAudioRecorderState, AudioModule, setAudioModeAsync, RecordingPresets } from 'expo-audio';
-import { Button, ButtonText } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import CenteredCard from '@/components/CenteredCard';
 import CustomAccordion from '@/components/CustomAccordion';
 import ExitConfirmationDialog from '@/components/ExitConfirmationDialog';
 import { HighlightedText } from '@/components/HighlightedText';
-import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
+import { AccordionContentText } from '@/components/ui/accordion';
+import { Alert, AlertIcon } from '@/components/ui/alert';
+import { Button, ButtonText } from '@/components/ui/button';
 import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
-import SemiCircleProgressBar from './SemiCircleProgressBar';
-import * as Speech from 'expo-speech';
+import { AnalysisResultData } from '@/types/AnalysisResultData';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
+import { Audio } from 'expo-av';
+import * as Speech from 'expo-speech';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert as AlertRN, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
+import SemiCircleProgressBar from './SemiCircleProgressBar';
+
+// MOCK REFERENCE TEXT
+const REFERENCE_TEXT = 'She sells seashells by the seashore.';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -147,22 +150,27 @@ export default function AnalysisModal({
 
   // Analyse speech using recorded audio if available
   const handleAnalyseSpeech = async () => {
-    await stopPlayback();
-    if (!recorder.uri) {
-      setSpeechResult(null); // return error state
-      return;
+    try {
+      await stopPlayback();
+      if (!recorder.uri) {
+        setSpeechResult(null); // return error state
+        return;
+      }
+      console.log(recorder);
+      setShowNext(false);
+      if (!visible) return;
+
+      const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
+      const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+      if (!visible) return; // abort if modal closed during analysis
+
+      console.log(result);
+      setSpeechResult(result);
+      setShowNext(true);
+    } catch (error) {
+      console.error(error);
+      AlertRN.alert('Error', 'There was an error analysing your speech. Please try again.');
     }
-    console.log(recorder);
-    setShowNext(false);
-    if (!visible) return;
-
-    const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-    const result = await analyseSpeech(currentPrompt, audioFile);
-    if (!visible) return; // abort if modal closed during analysis
-
-    console.log(result);
-    setSpeechResult(result);
-    setShowNext(true);
   };
 
   const handleClosePress = async () => {

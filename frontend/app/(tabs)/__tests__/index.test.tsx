@@ -1,7 +1,36 @@
-import { render, fireEvent } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { NavigationContainer } from '@react-navigation/native';
+import HomeScreen from '../index';
+
 const mockCategoryName = 'Test Category';
+
+// Mock Firebase modules to avoid ESM parsing errors
+jest.mock('firebase/app', () => ({
+  initializeApp: jest.fn(),
+}));
+// Place this at the top of your test file, before importing any code that uses Firebase
+jest.mock('firebase/auth', () => ({
+  getAuth: jest.fn(() => ({
+    currentUser: { uid: 'mock-uid', email: 'test@example.com' },
+  })),
+  onAuthStateChanged: jest.fn((auth, callback) => {
+    callback({ uid: 'mock-uid', email: 'test@example.com' }); // immediately call callback with a mock user
+    return jest.fn(); // unsubscribe function
+  }),
+}));
+jest.mock('firebase/firestore', () => ({
+  getFirestore: jest.fn(),
+  collection: jest.fn(),
+  doc: jest.fn(),
+  addDoc: jest.fn(),
+  serverTimestamp: jest.fn(),
+}));
+jest.mock('firebase/storage', () => ({
+  getStorage: jest.fn(),
+}));
 
 // Mock the usePrompts hook
 jest.mock('@/hooks/usePrompts', () => ({
@@ -19,23 +48,23 @@ jest.mock('@/hooks/usePrompts', () => ({
   })),
 }));
 
-import HomeScreen from '../index';
-import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-
 const Tab = createBottomTabNavigator();
 
+// Mock expo-av
 jest.mock('expo-av', () => ({
   Audio: {
     Sound: {
       createAsync: jest.fn(() =>
-        Promise.resolve({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() } }),
+        Promise.resolve({
+          sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() },
+        }),
       ),
     },
     setAudioModeAsync: jest.fn(),
   },
 }));
 
+// Mock expo-audio
 jest.mock('expo-audio', () => ({
   __esModule: true,
   useAudioRecorder: jest.fn(() => ({

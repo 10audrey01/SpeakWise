@@ -1,11 +1,28 @@
-import React from 'react';
-import { render, fireEvent, within, act } from '@testing-library/react-native';
 import AnalysisModal from '@/components/AnalysisModal';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
+import React from 'react';
 
-// Safe area
+// --- Mock Firebase (avoid parsing firestore/auth ESM) ---
+jest.mock('firebase/auth', () => ({
+  onAuthStateChanged: jest.fn(),
+  signInWithCredential: jest.fn(),
+  signOut: jest.fn(),
+}));
+jest.mock('@/config/firebaseConfig', () => ({
+  auth: { currentUser: null },
+  db: {},
+}));
+jest.mock('firebase/firestore', () => ({
+  addDoc: jest.fn(),
+  collection: jest.fn(),
+  doc: jest.fn(),
+  serverTimestamp: jest.fn(),
+}));
+
+// --- Safe area ---
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
   const { View } = jest.requireActual('react-native');
@@ -43,14 +60,14 @@ beforeAll(() => {
     originalError.call(console, ...args);
   };
 });
-
 afterAll(() => {
   console.error = originalError;
 });
 
-// Mock useSpeechAnalysis
+// --- Mock useSpeechAnalysis ---
 jest.mock('@/hooks/useSpeechAnalysis');
 
+// --- Expo AV mock ---
 jest.mock('expo-av', () => ({
   Audio: {
     Sound: {
@@ -62,6 +79,7 @@ jest.mock('expo-av', () => ({
   },
 }));
 
+// --- Expo Audio mock ---
 jest.mock('expo-audio', () => {
   let mockIsRecording = false;
   return {
@@ -95,6 +113,7 @@ jest.mock('expo-audio', () => {
   };
 });
 
+// --- Expo Speech mock ---
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: jest.fn(),
@@ -165,7 +184,11 @@ describe('Analysis modal', () => {
 
   it('renders the correct prompt when provided', () => {
     const { getByText } = render(
-      <AnalysisModal prompts={['She sells seashells by the seashore.', 'Another prompt']} visible={true} onClose={jest.fn()} />,
+      <AnalysisModal
+        prompts={['She sells seashells by the seashore.', 'Another prompt']}
+        visible={true}
+        onClose={jest.fn()}
+      />,
     );
     expect(getByText('"She sells seashells by the seashore."')).toBeTruthy();
   });
@@ -380,11 +403,7 @@ describe('Analysis modal', () => {
   it('calls TTS when Coach button is pressed', async () => {
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
     const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-      <AnalysisModal
-        prompts={[]}
-        visible={true}
-        onClose={mockOnClose}
-      />,
+      <AnalysisModal prompts={[]} visible={true} onClose={mockOnClose} />,
     );
 
     const mockedAudio = require('expo-audio');
@@ -414,11 +433,7 @@ describe('Analysis modal', () => {
 
     const playSpy = jest.spyOn(Audio.Sound, 'createAsync');
     const { getByTestId, getByText, findByTestId, findByText, rerender } = render(
-      <AnalysisModal
-        prompts={[]}
-        visible={true}
-        onClose={mockOnClose}
-      />,
+      <AnalysisModal prompts={[]} visible={true} onClose={mockOnClose} />,
     );
 
     const mockedAudio = require('expo-audio');

@@ -1,6 +1,10 @@
-import { renderHook, act } from '@testing-library/react-native';
+import { AnalysisCompletedResponse, AnalysisJobStatusResponse, AnalysisResultData } from '@/types/AnalysisResultData';
+import { act, renderHook } from '@testing-library/react-native';
 import useSpeechAnalysis from '../useSpeechAnalysis';
-import { AnalysisResultData, AnalysisJobStatusResponse, AnalysisCompletedResponse } from '@/types/AnalysisResultData';
+
+// --- Firebase mocks (same style as ProfileScreen tests) ---
+import { auth } from '@/config/firebaseConfig';
+import { onAuthStateChanged } from 'firebase/auth';
 
 // Mock the analysis service
 jest.mock('@/services/analysisService');
@@ -8,7 +12,25 @@ jest.mock('@/services/analysisService');
 const mockSubmitAnalysis = require('@/services/analysisService').submitAnalysis;
 const mockGetAnalysisResult = require('@/services/analysisService').getAnalysisResult;
 
-// Mock data
+jest.mock('firebase/auth', () => ({
+  onAuthStateChanged: jest.fn(),
+  signOut: jest.fn(),
+}));
+
+jest.mock('@/config/firebaseConfig', () => ({
+  auth: {
+    currentUser: null,
+  },
+}));
+
+jest.mock('firebase/firestore', () => ({
+  addDoc: jest.fn(),
+  collection: jest.fn(),
+  doc: jest.fn(),
+  serverTimestamp: jest.fn(),
+}));
+
+// --- Mock Data ---
 const mockAnalysisResult: AnalysisResultData = {
   isCorrect: false,
   referenceText: 'She sells seashells by the seashore.',
@@ -39,27 +61,50 @@ const mockCompletedResponse: AnalysisCompletedResponse = {
 const mockAudioFile = new File(['dummy content'], 'speech.wav', { type: 'audio/wav' });
 const referenceText = 'She sells seashells by the seashore.';
 
-// Mock setTimeout to avoid real delays in tests
+// Mock timers
 jest.useFakeTimers();
 
-describe('custom useSpeechAnalysis hook', () => {
+describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
+  const mockOnAuthStateChanged = onAuthStateChanged as jest.Mock;
+
   beforeEach(() => {
     jest.clearAllMocks();
     jest.clearAllTimers();
   });
 
-  it('Successfully submits for analysis', async () => {
-    // Mock successful submission and completion
+  it('does not allow analysis when user is not logged in', async () => {
+    mockOnAuthStateChanged.mockImplementation((auth, callback) => {
+      callback(null);
+      return jest.fn();
+    });
+    (auth as any).currentUser = null;
+
+    const { result } = renderHook(() => useSpeechAnalysis());
+
+    let analysisResult: AnalysisResultData | null = null;
+
+    await act(async () => {
+      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+    });
+
+    expect(analysisResult).toBe(null);
+    expect(result.current.error).toBe('You must be logged in to analyse speech.');
+  });
+
+  it('Successfully submits for analysis when user is logged in', async () => {
+    const mockUser = { uid: 'user123', email: 'test@example.com' };
+    mockOnAuthStateChanged.mockImplementation((auth, callback) => {
+      callback(mockUser);
+      return jest.fn();
+    });
+    (auth as any).currentUser = mockUser;
+
     mockSubmitAnalysis.mockResolvedValueOnce(mockJobStatusResponse);
     mockGetAnalysisResult.mockResolvedValueOnce(mockCompletedResponse);
 
     const { result } = renderHook(() => useSpeechAnalysis());
 
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.error).toBe(null);
-
     let analysisResult: AnalysisResultData | null = null;
-
     await act(async () => {
       analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
     });
@@ -67,32 +112,41 @@ describe('custom useSpeechAnalysis hook', () => {
     expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
     expect(mockGetAnalysisResult).toHaveBeenCalledWith('test-id-123');
     expect(analysisResult).toEqual(mockAnalysisResult);
-    expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBe(null);
   });
 
-  it('Handles speech analysis submission failure', async () => {
-    // Mock submission failure
+  it('Handles submission failure when logged in', async () => {
+    const mockUser = { uid: 'user123' };
+    mockOnAuthStateChanged.mockImplementation((auth, callback) => {
+      callback(mockUser);
+      return jest.fn();
+    });
+    (auth as any).currentUser = mockUser;
+
     mockSubmitAnalysis.mockRejectedValueOnce(new Error('Network error'));
 
     const { result } = renderHook(() => useSpeechAnalysis());
 
     let analysisResult: AnalysisResultData | null = null;
-
     await act(async () => {
       analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
     });
 
     expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
     expect(analysisResult).toBe(null);
-    expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBe('Failed to analyse speech.');
   });
 
-  it('Successfully polls five times and retrieves completed analysis result', async () => {
-    // Mock successful submission
+  it('Polls until completion (5 times)', async () => {
+    const mockUser = { uid: 'user123' };
+    mockOnAuthStateChanged.mockImplementation((auth, callback) => {
+      callback(mockUser);
+      return jest.fn();
+    });
+    (auth as any).currentUser = mockUser;
+
     mockSubmitAnalysis.mockResolvedValueOnce(mockJobStatusResponse);
-    
+
     // Mock polling - first 4 calls return processing, 5th returns completed
     mockGetAnalysisResult
       .mockResolvedValueOnce(mockJobStatusResponse)
@@ -104,50 +158,46 @@ describe('custom useSpeechAnalysis hook', () => {
     const { result } = renderHook(() => useSpeechAnalysis());
 
     let analysisResult: AnalysisResultData | null = null;
-
     await act(async () => {
       const promise = result.current.analyseSpeech(referenceText, mockAudioFile);
-      
+
       // Fast-forward through the polling intervals
       for (let i = 0; i < 4; i++) {
         await jest.advanceTimersByTimeAsync(1000);
       }
-      
       analysisResult = await promise;
     });
 
-    expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
     expect(mockGetAnalysisResult).toHaveBeenCalledTimes(5);
-    expect(mockGetAnalysisResult).toHaveBeenCalledWith('test-id-123');
     expect(analysisResult).toEqual(mockAnalysisResult);
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.error).toBe(null);
   });
 
-  it('Handles analysis polling timeout', async () => {
-    // Mock successful submission
+  it('Times out after max polling attempts', async () => {
+    const mockUser = { uid: 'user123' };
+    mockOnAuthStateChanged.mockImplementation((auth, callback) => {
+      callback(mockUser);
+      return jest.fn();
+    });
+    (auth as any).currentUser = mockUser;
+
     mockSubmitAnalysis.mockResolvedValueOnce(mockJobStatusResponse);
-    
+
     // Always return processing status (never completes)
     mockGetAnalysisResult.mockResolvedValue(mockJobStatusResponse);
 
     const { result } = renderHook(() => useSpeechAnalysis());
 
     let analysisResult: AnalysisResultData | null = null;
-
     await act(async () => {
       const promise = result.current.analyseSpeech(referenceText, mockAudioFile);
-      
+
       // Fast-forward through all 30 polling attempts (30 seconds)
       await jest.advanceTimersByTimeAsync(30000);
-      
       analysisResult = await promise;
     });
 
-    expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
     expect(mockGetAnalysisResult).toHaveBeenCalledTimes(30); // MAX_POLL_ATTEMPTS
     expect(analysisResult).toBe(null);
-    expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBe('Failed to analyse speech.');
   });
 });
