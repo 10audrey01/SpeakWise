@@ -12,7 +12,7 @@ interface ConfirmationAlertProps {
 export const createConfirmationAlert = ({
   title,
   message,
-  confirmText = 'OK',
+  confirmText = 'Ok',
   cancelText = 'Cancel',
   onConfirm,
   onCancel,

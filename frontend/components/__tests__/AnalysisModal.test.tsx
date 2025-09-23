@@ -119,6 +119,21 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(),
 }));
 
+// Remove the existing react-native mock and replace with this:
+jest.mock('react-native', () => {
+  const RN = jest.requireActual('react-native');
+
+  // Only mock specific components that need mocking
+  const MockedAlert = {
+    alert: jest.fn(),
+  };
+
+  return Object.defineProperty(RN, 'Alert', {
+    value: MockedAlert,
+    writable: true,
+  });
+});
+
 const mockAnalyseSpeech = jest.fn();
 const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 
@@ -311,6 +326,13 @@ describe('Analysis modal', () => {
 
   it('shows error message when analysis fails', async () => {
     mockAnalyseSpeech.mockResolvedValue(null);
+    mockUseSpeechAnalysis.mockReturnValue({
+      analyseSpeech: mockAnalyseSpeech,
+      isLoading: false,
+      error: 'Analysis failed',
+    });
+
+    const mockAlert = require('react-native').Alert;
 
     const { getByTestId, getByText, findByText, findByTestId, queryByTestId, rerender } = render(
       <AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />,
@@ -332,13 +354,21 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
 
-    await findByTestId('analysis-complete');
-
-    expect(getByText('Unable to analyse audio')).toBeTruthy();
-    expect(
-      getByText('Sorry, there was an error analysing your audio. We have no feedback to give you right now.'),
-    ).toBeTruthy();
-    expect(getByText('Try again')).toBeTruthy();
+    expect(mockAlert.alert).toHaveBeenCalledWith(
+      'Error Analysing Speech',
+      'There was an error analysing your speech. Please try again.',
+      [
+        {
+          text: 'Go Back',
+          onPress: expect.any(Function),
+          style: 'cancel',
+        },
+        {
+          text: 'Try Again',
+          onPress: expect.any(Function),
+        },
+      ],
+    );
   });
 
   it('calls analyseSpeech again when Try Again is pressed after error', async () => {
@@ -346,10 +376,16 @@ describe('Analysis modal', () => {
       .mockResolvedValueOnce(null) // first call -> error
       .mockResolvedValueOnce(mockAnalysisNoErrorsResult); // second call -> success
 
+    mockUseSpeechAnalysis.mockReturnValue({
+      analyseSpeech: mockAnalyseSpeech,
+      isLoading: false,
+      error: 'Analysis failed',
+    });
+
     const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
       <AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />,
     );
-
+    const mockAlert = require('react-native').Alert;
     const mockedAudio = require('expo-audio');
 
     await act(async () => {
@@ -366,36 +402,58 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
 
-    await findByTestId('analysis-complete'); // error alert present
+    const alertCall = mockAlert.alert.mock.calls[0];
+    const tryAgainButton = alertCall[2].find((button: any) => button.text === 'Try Again');
 
     await act(async () => {
-      fireEvent.press(getByText('Try again'));
+      tryAgainButton.onPress();
     });
-    await findByTestId('analysis-complete'); // success headline present
+
+    await findByTestId('analysis-complete'); 
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(mockAnalyseSpeech).toHaveBeenCalledTimes(2);
   });
 
   it('opens exit dialog when close button is pressed', async () => {
-    const { getByTestId, getByText, queryByTestId } = render(
+    const mockAlert = require('react-native').Alert;
+    const { getByTestId, findByText } = render(
       <AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />,
     );
     await act(async () => {
       fireEvent.press(getByTestId('close-modal'));
     });
-    expect(getByText('Are you sure you want to exit?')).toBeTruthy();
-    expect(queryByTestId('analysis-modal')).toBeTruthy();
+
+     expect(mockAlert.alert).toHaveBeenCalledWith(
+      'Are you sure you want to exit?',
+      'If you exit now, you might miss feedback from the remaining prompts.',
+      [
+        {
+          text: 'Cancel',
+          onPress: expect.any(Function),
+          style: 'cancel',
+        },
+        {
+          text: 'Ok',
+          onPress: expect.any(Function),
+        },
+      ],
+    );
   });
 
   it('calls onClose when exit is confirmed', async () => {
+    const mockAlert = require('react-native').Alert;
     const handleClose = jest.fn();
-    const { getByTestId, getByText } = render(<AnalysisModal prompts={[]} visible={true} onClose={handleClose} />);
+    const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={handleClose} />);
     await act(async () => {
       fireEvent.press(getByTestId('close-modal'));
     });
+    
+    const alertCall = mockAlert.alert.mock.calls[0];
+    const confirmButton = alertCall[2].find((button: any) => button.text === 'Ok');
+
     await act(async () => {
-      fireEvent.press(getByText('Confirm'));
+      confirmButton.onPress();
     });
     expect(handleClose).toHaveBeenCalled();
   });
@@ -513,5 +571,89 @@ describe('Analysis modal', () => {
     expect(queryByText(/Analysing your speech/)).toBeNull();
     expect(getByText('"Second prompt"')).toBeTruthy();
     expect(getByTestId('record-button')).toBeTruthy();
+  });
+
+  it('calls exitConfirmationAlert when modal onRequestClose is triggered', async () => {
+    const mockAlert = require('react-native').Alert;
+    const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
+    
+    const modal = getByTestId('analysis-modal');
+    
+    // Simulate the system calling onRequestClose (e.g., back button press, swipe gesture)
+    await act(async () => {
+      if (modal.props.onRequestClose) {
+        modal.props.onRequestClose();
+      }
+    });
+
+    expect(mockAlert.alert).toHaveBeenCalledWith(
+      'Are you sure you want to exit?',
+      'If you exit now, you might miss feedback from the remaining prompts.',
+      [
+        {
+          text: 'Cancel',
+          onPress: expect.any(Function),
+          style: 'cancel',
+        },
+        {
+          text: 'Ok',
+          onPress: expect.any(Function),
+        },
+      ],
+    );
+  });
+
+  it('calls onClose when exit is confirmed via onRequestClose', async () => {
+    const mockAlert = require('react-native').Alert;
+    const handleClose = jest.fn();
+    const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={handleClose} />);
+    
+    const modal = getByTestId('analysis-modal');
+    
+    // Trigger onRequestClose
+    await act(async () => {
+      if (modal.props.onRequestClose) {
+        modal.props.onRequestClose();
+      }
+    });
+
+    expect(mockAlert.alert).toHaveBeenCalled();
+    
+    // Get the confirm button from the alert and press it
+    const alertCall = mockAlert.alert.mock.calls[0];
+    const confirmButton = alertCall[2].find((button: any) => button.text === 'Ok');
+
+    await act(async () => {
+      confirmButton.onPress();
+    });
+
+    expect(handleClose).toHaveBeenCalled();
+  });
+
+  it('does not call onClose when exit is cancelled via onRequestClose', async () => {
+    const mockAlert = require('react-native').Alert;
+    const handleClose = jest.fn();
+    const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={handleClose} />);
+    
+    const modal = getByTestId('analysis-modal');
+    
+    // Trigger onRequestClose
+    await act(async () => {
+      if (modal.props.onRequestClose) {
+        modal.props.onRequestClose();
+      }
+    });
+
+    expect(mockAlert.alert).toHaveBeenCalled();
+    
+    // Get the cancel button from the alert and press it
+    const alertCall = mockAlert.alert.mock.calls[0];
+    const cancelButton = alertCall[2].find((button: any) => button.text === 'Cancel');
+
+    await act(async () => {
+      cancelButton.onPress();
+    });
+
+    expect(handleClose).not.toHaveBeenCalled();
   });
 });
