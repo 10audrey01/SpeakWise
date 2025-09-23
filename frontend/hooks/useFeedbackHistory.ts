@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { getFeedbackHistory } from '@/services/feedbackHistoryService';
-import { FeedbackResultEntry } from '@/types/feedbackResultData';
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { useAuth } from '@/contexts/AuthContext';
 
 /**
- * Custom hook to fetch feedback history data
+ * Custom hook to fetch feedback history data from Firestore
+ * @param days - Number of days to look back (default 7)
  * @returns Object containing data, loading state, error, and refetch function
  */
 export default function useFeedbackHistory(days: number = 7) {

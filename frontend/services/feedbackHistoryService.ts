@@ -1,6 +1,6 @@
 import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
 import { db } from '../config/firebaseConfig';
-import { FeedbackResultEntry } from '@/types/feedbackResultData';
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 
 /**

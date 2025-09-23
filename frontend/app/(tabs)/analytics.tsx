@@ -1,37 +1,67 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { Center } from '@/components/ui/center';
 import { VStack } from '@/components/ui/vstack';
 import useFeedbackHistory from '@/hooks/useFeedbackHistory';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import CenteredCard from '@/components/CenteredCard';
+import { calculateDailyFeedbackStats } from '@/utils/AnalyticsUtils';
+import { useCallback, useEffect, useState } from 'react';
+import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 
 export default function TabTwoScreen() {
   const insets = useSafeAreaInsets();
   const { feedbackData, loading, error, refetch } = useFeedbackHistory();
+  const [dailyStats, setDailyStats] = useState<DailyFeedbackStats[]>([]);
 
-  // TODO: Implement graphs using feedbackData (currently a list of types FeedbackResultEntry)
-  console.log('Feedback Data:', feedbackData);
+  // TODO: Implement graphs (dailyStats currently a list of type DailyFeedbackStats)
+  useEffect(() => {
+    const dailyStats = feedbackData ? calculateDailyFeedbackStats(feedbackData) : [];
+    setDailyStats(dailyStats);
+    console.log('Daily Stats:', dailyStats);
+  }, [feedbackData]);
+
+  // Fetch data every time the analytics page comes into focus to ensure up-to-date info without manual refresh
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, []),
+  );
 
   return (
     <GluestackUIProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        {/* Decorative circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
-        </View>
-        {/* Main content */}
-        <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
-          <Center>
-            <VStack space="sm" className="items-center">
-              <Text className="text-center font-heading text-3xl">Performance</Text>
-              <Text className="text-medium text-center font-heading text-gray-900">
-                View your performance over time
-              </Text>
-            </VStack>
-          </Center>
-        </ScrollView>
-      </SafeAreaView>
+      {/* Loading, error, and success state */}
+      {loading ? (
+        <CenteredCard centerStyle="flex-1">
+          <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
+          <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+        </CenteredCard>
+      ) : error ? (
+        <CenteredCard centerStyle="flex-1">
+          <Text className="text-center font-heading text-red-600">{error}</Text>
+        </CenteredCard>
+      ) : (
+        <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
+          {/* Decorative circles */}
+          <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
+            <View style={styles.circleOne} />
+            <View style={styles.circleTwo} />
+          </View>
+
+          {/* Main content */}
+          <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
+            <Center>
+              <VStack space="sm" className="items-center">
+                <Text className="text-center font-heading text-3xl">Performance</Text>
+                <Text className="text-medium text-center font-heading text-gray-900">
+                  View your performance over time
+                </Text>
+              </VStack>
+            </Center>
+          </ScrollView>
+        </SafeAreaView>
+      )}
     </GluestackUIProvider>
   );
 }

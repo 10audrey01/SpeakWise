@@ -6,3 +6,11 @@ export type FeedbackResultEntry = {
   createdAt: Date;
   result: AnalysisResultData;
 };
+
+// Represents aggregated feedback statistics of one day
+export type DailyFeedbackStats = {
+  date: Date;
+  averageScore: number;
+  averagePotentialIssues: number;
+  averagePhonemeErrors: number;
+};
