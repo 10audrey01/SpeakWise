@@ -4,11 +4,9 @@ import {
   AccordionHeader,
   AccordionTrigger,
   AccordionTitleText,
-  AccordionIcon,
-  AccordionContent,
 } from '@/components/ui/accordion';
-import { ChevronUpIcon, ChevronDownIcon } from '@/components/ui/icon';
 import { ReactNode } from 'react';
+import { View } from 'react-native';
 
 type AccordionProps = {
   title: string;
@@ -17,37 +15,29 @@ type AccordionProps = {
   style?: string;
 };
 
-
 export default function CustomAccordion({ title, children, size, style }: AccordionProps) {
   return (
     <Accordion
-      size={size || "md"}
+      size={size || 'md'}
       variant="filled"
       type="single"
       isCollapsible={true}
       isDisabled={false}
-      className={`border border-outline-300 w-[100%] overflow-hidden rounded-lg ${style}`}
+      className={`w-[100%] overflow-hidden rounded-lg border border-outline-300 ${style}`}
     >
-      <AccordionItem value={title} testID={`${title.toLowerCase().replace(/\s+/g, "-")}-accordion`}>
+      <AccordionItem value={title} testID={`${title.toLowerCase().replace(/\s+/g, '-')}-accordion`}>
         <AccordionHeader>
           <AccordionTrigger>
             {({ isExpanded }: { isExpanded: boolean }) => {
               return (
                 <>
-                  <AccordionTitleText className='text-[17px] font-medium'>{title}</AccordionTitleText>
-                  {isExpanded ? (
-                    <AccordionIcon as={ChevronUpIcon} className="ml-3" />
-                  ) : (
-                    <AccordionIcon as={ChevronDownIcon} className="ml-3" />
-                  )}
+                  <AccordionTitleText className="font-medium text-[17px]">{title}</AccordionTitleText>
                 </>
               );
             }}
           </AccordionTrigger>
         </AccordionHeader>
-        <AccordionContent>
-          {children}
-        </AccordionContent>
+        <View className="px-4 pb-3 pt-1">{children}</View>
       </AccordionItem>
     </Accordion>
   );

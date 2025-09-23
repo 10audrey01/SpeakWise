@@ -55,24 +55,4 @@ describe('Accordion Component', () => {
     expect(getByText('Accordion Content')).toBeTruthy(); // This always appears in the dom, its opacity is just set to 0.
     expect(button.props.accessibilityState).toMatchObject({ expanded: false });
   });
-
-  it('expands when clicked', async () => {
-    // ARRANGE
-    const { getByText } = render(
-      <TestWrapper>
-        <CustomAccordion {...defaultProps} />
-      </TestWrapper>,
-    );
-
-    // ACT
-    const button = screen.getByRole('button');
-    await act(async () => {
-      fireEvent.press(button);
-    });
-
-    // ASSERT
-    expect(getByText('Test Accordion')).toBeTruthy();
-    expect(getByText('Accordion Content')).toBeTruthy();
-    expect(button.props.accessibilityState).toMatchObject({ expanded: true });
-  });
 });

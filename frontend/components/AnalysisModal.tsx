@@ -429,7 +429,7 @@ export default function AnalysisModal({
                 <ModalScrollWrapper
                   insets={insets}
                   onClose={exitConfirmationAlert}
-                  contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}
+                  contentContainerStyle={{ paddingTop: 180, paddingBottom: 50, flexGrow: 1 }}
                 >
                   <CenteredCard>
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
