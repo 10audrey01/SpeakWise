@@ -13,20 +13,12 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
-
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -42,6 +34,40 @@ type AnalysisModalProps = {
   youDisabled?: boolean;
 };
 
+const ModalScrollWrapper = ({
+  children,
+  insets,
+  onClose,
+  contentContainerStyle,
+}: {
+  children: React.ReactNode;
+  insets: any;
+  onClose: () => void;
+  contentContainerStyle?: any;
+}) => (
+  <ScrollView className="flex-1" contentContainerStyle={contentContainerStyle}>
+    <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
+      <View style={styles.circleOne} />
+      <View style={styles.circleTwo} />
+    </View>
+    <Button
+      onPress={onClose}
+      style={{
+        position: 'absolute',
+        top: insets.top,
+        left: insets.left,
+        zIndex: 1,
+        backgroundColor: 'transparent',
+        height: 70,
+      }}
+      testID="close-modal"
+    >
+      <IconSymbol size={44} name="xmark.circle" color="black"></IconSymbol>
+    </Button>
+    {children}
+  </ScrollView>
+);
+
 export default function AnalysisModal({
   visible,
   onClose,
@@ -52,7 +78,7 @@ export default function AnalysisModal({
   youDisabled,
 }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const { analyseSpeech, isLoading, error} = useSpeechAnalysis();
+  const { analyseSpeech, isLoading, error } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState<boolean>(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
   const [promptCounter, setPromptCounter] = useState<number>(0);
@@ -75,7 +101,7 @@ export default function AnalysisModal({
       onConfirm: handleConfirmExit,
     });
 
-    const errorAnalysingAlert = () =>
+  const errorAnalysingAlert = () =>
     createConfirmationAlert({
       title: 'Error Analysing Speech',
       message: 'There was an error analysing your speech. Please try again.',
@@ -104,7 +130,6 @@ export default function AnalysisModal({
       errorAnalysingAlert();
     }
   }, [speechResult, isLoading, showNext, error]);
-
 
   // Update currentPrompt when promptCounter or prompts change
   useEffect(() => {
@@ -210,8 +235,8 @@ export default function AnalysisModal({
     onClose();
   };
 
-  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0); 
-  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt'; 
+  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0);
+  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt';
 
   const handleNextOrFinish = async () => {
     await stopPlayback();
@@ -276,31 +301,13 @@ export default function AnalysisModal({
       onRequestClose={exitConfirmationAlert}
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        {/* Decorative circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
-        </View>
-
-        {/* Close button */}
-        <Button
-          onPress={exitConfirmationAlert}
-          style={{
-            position: 'absolute',
-            top: insets.top,
-            left: insets.left,
-            zIndex: 1,
-            backgroundColor: 'transparent',
-            height: 70,
-          }}
-          testID="close-modal"
-        >
-          <IconSymbol size={44} name="xmark.circle" color="black"></IconSymbol>
-        </Button>
-
         {/* Idle state: start analysis */}
         {!isLoading && !showNext && (
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}>
+          <ModalScrollWrapper
+            insets={insets}
+            onClose={exitConfirmationAlert}
+            contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}
+          >
             <View className="h-full w-full flex-1 justify-between">
               {/* Instruction */}
               <CenteredCard>
@@ -370,15 +377,23 @@ export default function AnalysisModal({
                 </View>
               </CenteredCard>
             </View>
-          </ScrollView>
+          </ModalScrollWrapper>
         )}
 
         {/* Loading state */}
         {isLoading && (
-          <CenteredCard centerStyle="flex-1">
-            <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
-            <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
-          </CenteredCard>
+          <>
+            <ModalScrollWrapper
+              insets={insets}
+              onClose={exitConfirmationAlert}
+              contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}
+            >
+              <CenteredCard centerStyle="flex-1">
+                <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
+                <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+              </CenteredCard>
+            </ModalScrollWrapper>
+          </>
         )}
 
         {/* Results */}
@@ -411,7 +426,11 @@ export default function AnalysisModal({
                 </CenteredCard>
               ) : (
                 // Feedback with accordions
-                <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 100, paddingBottom: 120 }}>
+                <ModalScrollWrapper
+                  insets={insets}
+                  onClose={exitConfirmationAlert}
+                  contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}
+                >
                   <CenteredCard>
                     <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                       Your feedback:
@@ -452,7 +471,7 @@ export default function AnalysisModal({
                       </ButtonText>
                     </Button>
                   </CenteredCard>
-                </ScrollView>
+                </ModalScrollWrapper>
               ))}
           </>
         )}
