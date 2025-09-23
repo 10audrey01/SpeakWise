@@ -160,6 +160,9 @@ const mockAnalysisNoErrorsResult: AnalysisResultData = {
   phonemeErrors: [],
 };
 
+// Mock console.log to avoid logs in tests
+jest.spyOn(console, 'log').mockImplementation(() => {});
+
 describe('Analysis modal', () => {
   const mockOnClose = jest.fn();
 
