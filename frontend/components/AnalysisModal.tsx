@@ -549,16 +549,16 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 12,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: 'white',
     paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    paddingLeft: 16,
+    paddingRight: 16,
     elevation: 6,
+    borderTopWidth: 1, // simulate a top drophadow since android doesn't support flipping shadow direction
+    borderTopColor: 'rgba(0,0,0,0.1)',
   },
   bottomButtons: {
     flexDirection: 'row',
