@@ -24,6 +24,7 @@ const MAPPING = {
   'lightbulb.fill': 'lightbulb',
   'arrow.counterclockwise': 'replay',
   'rectangle.portrait.and.arrow.right': 'logout',
+  'xmark.circle': 'highlight-off',
 } as IconMapping;
 
 /**

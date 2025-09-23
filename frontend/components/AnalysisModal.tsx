@@ -1,12 +1,9 @@
 import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import CenteredCard from '@/components/CenteredCard';
 import CustomAccordion from '@/components/CustomAccordion';
-import ExitConfirmationDialog from '@/components/ExitConfirmationDialog';
 import { HighlightedText } from '@/components/HighlightedText';
 import { AccordionContentText } from '@/components/ui/accordion';
-import { Alert, AlertIcon } from '@/components/ui/alert';
 import { Button, ButtonText } from '@/components/ui/button';
-import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
@@ -16,13 +13,20 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert as AlertRN, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
+import { IconSymbol } from './ui/IconSymbol';
+import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 
-// MOCK REFERENCE TEXT
-const REFERENCE_TEXT = 'She sells seashells by the seashore.';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -48,8 +52,7 @@ export default function AnalysisModal({
   youDisabled,
 }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [showExitDialog, setShowExitDialog] = useState<boolean>(false);
-  const { analyseSpeech, isLoading } = useSpeechAnalysis();
+  const { analyseSpeech, isLoading, error} = useSpeechAnalysis();
   const [showNext, setShowNext] = useState<boolean>(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
   const [promptCounter, setPromptCounter] = useState<number>(0);
@@ -65,6 +68,23 @@ export default function AnalysisModal({
   // Separate state to track if recording has been completed to display appropriate UI
   const [recordingCompleted, setRecordingCompleted] = useState(false);
 
+  const exitConfirmationAlert = () =>
+    createConfirmationAlert({
+      title: 'Are you sure you want to exit?',
+      message: 'If you exit now, you might miss feedback from the remaining prompts.',
+      onConfirm: handleConfirmExit,
+    });
+
+    const errorAnalysingAlert = () =>
+    createConfirmationAlert({
+      title: 'Error Analysing Speech',
+      message: 'There was an error analysing your speech. Please try again.',
+      confirmText: 'Try Again',
+      cancelText: 'Go Back',
+      onConfirm: handleAnalyseSpeech,
+      onCancel: () => setShowNext(false),
+    });
+
   useEffect(() => {
     if (visible) {
       // Reset session state whenever modal opens
@@ -77,6 +97,14 @@ export default function AnalysisModal({
       setPromptCounter(0);
     }
   }, [visible]);
+
+  // Watch for updates to error state from useSpeechAnalysis
+  useEffect(() => {
+    if (speechResult === null && showNext && !isLoading && error) {
+      errorAnalysingAlert();
+    }
+  }, [speechResult, isLoading, showNext, error]);
+
 
   // Update currentPrompt when promptCounter or prompts change
   useEffect(() => {
@@ -161,38 +189,29 @@ export default function AnalysisModal({
       if (!visible) return;
 
       const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-      const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+      const result = await analyseSpeech(currentPrompt, audioFile);
       if (!visible) return; // abort if modal closed during analysis
 
       console.log(result);
       setSpeechResult(result);
       setShowNext(true);
     } catch (error) {
-      console.error(error);
-      AlertRN.alert('Error', 'There was an error analysing your speech. Please try again.');
+      // This error is already handled by the useEffect which shows the errorAnalysingAlert based on states
+      console.log('Error analysing speech:');
     }
   };
 
-  const handleClosePress = async () => {
+  const handleConfirmExit = async () => {
     await stopPlayback();
     if (recorderState.isRecording) {
       recorder.stop();
     }
-    setShowExitDialog(true);
-  };
-
-  const handleCancelExit = () => {
-    setShowExitDialog(false);
-  };
-
-  const handleConfirmExit = () => {
-    setShowExitDialog(false);
     setPromptCounter(0);
     onClose();
   };
 
-  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0); // ADDED
-  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt'; // ADDED
+  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0); 
+  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt'; 
 
   const handleNextOrFinish = async () => {
     await stopPlayback();
@@ -250,10 +269,11 @@ export default function AnalysisModal({
   return (
     <Modal
       animationType="slide"
-      presentationStyle="fullScreen"
+      presentationStyle="pageSheet"
       statusBarTranslucent
       visible={visible}
       testID="analysis-modal"
+      onRequestClose={exitConfirmationAlert}
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
         {/* Decorative circles */}
@@ -264,7 +284,7 @@ export default function AnalysisModal({
 
         {/* Close button */}
         <Button
-          onPress={handleClosePress}
+          onPress={exitConfirmationAlert}
           style={{
             position: 'absolute',
             top: insets.top,
@@ -275,11 +295,11 @@ export default function AnalysisModal({
           }}
           testID="close-modal"
         >
-          <ButtonText style={{ fontSize: 70, lineHeight: 70, color: 'black' }}>×</ButtonText>
+          <IconSymbol size={44} name="xmark.circle" color="black"></IconSymbol>
         </Button>
 
         {/* Idle state: start analysis */}
-        {!isLoading && !showNext && !showExitDialog && (
+        {!isLoading && !showNext && (
           <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}>
             <View className="h-full w-full flex-1 justify-between">
               {/* Instruction */}
@@ -309,41 +329,43 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className="flex-1 bg-tertiary-500"
+                      className="h-16 flex-1 bg-tertiary-500 p-2"
                       style={{ borderRadius: 10 }}
                       onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
                       testID="record-button"
                     >
-                      <ButtonText className="mr-1 font-medium text-black">
+                      <ButtonText className="mr-4 font-medium text-xl text-black">
                         {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
                       </ButtonText>
-                      <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
+                      <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={26} color="black" />
                     </Button>
                     <Button
                       size="md"
                       variant="solid"
-                      className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
+                      className={
+                        'h-16 flex-1 bg-tertiary-500 p-2' + (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                      }
                       style={{ borderRadius: 10 }}
                       onPress={handlePlay}
                       disabled={!(recordingUri && recordingCompleted)}
                     >
-                      <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
-                      <FontAwesome name="play" size={20} color="black" />
+                      <ButtonText className="mr-4 font-medium text-xl text-black">Play</ButtonText>
+                      <FontAwesome name="play" size={24} color="black" />
                     </Button>
                   </View>
                   <Button
                     size="md"
                     variant="solid"
                     className={
-                      'mt-8 w-full self-center bg-tertiary-500' +
+                      'mt-8 h-16 w-full self-center bg-tertiary-500' +
                       (recordingUri && recordingCompleted ? '' : ' opacity-50')
                     }
                     style={{ borderRadius: 10 }}
                     onPress={handleAnalyseSpeech}
                     disabled={!(recordingUri && recordingCompleted)}
                   >
-                    <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
-                    <FontAwesome5 name="check-double" size={20} color="black" />
+                    <ButtonText className="mr-4 font-medium text-xl text-black">Confirm & get feedback</ButtonText>
+                    <FontAwesome5 name="check-double" size={24} color="black" />
                   </Button>
                 </View>
               </CenteredCard>
@@ -352,7 +374,7 @@ export default function AnalysisModal({
         )}
 
         {/* Loading state */}
-        {isLoading && !showExitDialog && (
+        {isLoading && (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
@@ -360,10 +382,10 @@ export default function AnalysisModal({
         )}
 
         {/* Results */}
-        {showNext && !showExitDialog && (
+        {showNext && (
           <>
-            {speechResult ? (
-              speechResult.isCorrect ? (
+            {speechResult &&
+              (speechResult.isCorrect ? (
                 // Success (perfect pronunciation)
                 <CenteredCard centerStyle="mt-[150px]">
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
@@ -374,7 +396,6 @@ export default function AnalysisModal({
                   <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
 
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-
                   <Button
                     size="md"
                     variant="solid"
@@ -432,33 +453,12 @@ export default function AnalysisModal({
                     </Button>
                   </CenteredCard>
                 </ScrollView>
-              )
-            ) : (
-              <CenteredCard centerStyle="mt-[200px]">
-                <Alert action="error" variant="outline" className="mt-[30px] flex-col" testID="analysis-complete">
-                  <View className="flex-row pr-4">
-                    <View className="h-full">
-                      <AlertIcon size="xl" as={CloseCircleIcon} />
-                    </View>
-                    <View className="items-left ml-3 flex-1 flex-col">
-                      <Text className="font-medium text-lg text-[#991b1b]">Unable to analyse audio</Text>
-                      <Text className="mt-2 font-body text-lg">
-                        Sorry, there was an error analysing your audio. We have no feedback to give you right now.
-                      </Text>
-                      <Button variant="solid" action="secondary" className="w-90 mt-4" onPress={handleAnalyseSpeech}>
-                        <Text className="font-medium text-white">Try again</Text>
-                      </Button>
-                    </View>
-                  </View>
-                  <View className="w-full items-center" />
-                </Alert>
-              </CenteredCard>
-            )}
+              ))}
           </>
         )}
 
         {/* Coach / You bottom bar */}
-        {showNext && !showExitDialog && speechResult && (
+        {showNext && speechResult && (
           <View
             style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
             testID="analysis-bottom-bar"
@@ -494,9 +494,6 @@ export default function AnalysisModal({
             </View>
           </View>
         )}
-
-        {/* Exit Confirmation Dialog */}
-        <ExitConfirmationDialog isOpen={showExitDialog} onClose={handleCancelExit} onConfirm={handleConfirmExit} />
       </SafeAreaView>
     </Modal>
   );
