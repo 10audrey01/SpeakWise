@@ -32,7 +32,6 @@ export default function HomeScreen() {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
-  
 
   return (
     <GluestackUIProvider>
@@ -114,7 +113,8 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F880a1b3',
+    backgroundColor: '#F74C7A',
+    opacity: 0.7,
     position: 'absolute',
     top: -175,
     right: -105,
@@ -123,7 +123,8 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F880a1b3',
+    backgroundColor: '#F74C7A',
+    opacity: 0.7,
     position: 'absolute',
     top: -243,
     right: -35,

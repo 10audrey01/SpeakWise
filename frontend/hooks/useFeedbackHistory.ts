@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
  * Custom hook to fetch feedback history data
  * @returns Object containing data, loading state, error, and refetch function
  */
-export default function useFeedbackHistory() {
+export default function useFeedbackHistory(days: number = 7) {
   const [feedbackData, setFeedbackData] = useState<FeedbackResultEntry[] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export default function useFeedbackHistory() {
 
       if (!user) throw new Error('User not authenticated');
 
-      const result = await getFeedbackHistory(user.uid);
+      const result = await getFeedbackHistory(user.uid, days);
       setFeedbackData(result);
     } catch (error) {
       console.error('Error fetching feedback history:', error);
