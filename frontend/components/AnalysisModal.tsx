@@ -10,7 +10,7 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
@@ -281,20 +281,25 @@ export default function AnalysisModal({
         </View>
 
         {/* Close button */}
-        <Button
+        <Pressable
+          android_ripple={{ color: '#e5e5e5' }}
           onPress={exitConfirmationAlert}
           style={{
             position: 'absolute',
-            top: Platform.OS === 'ios' ? insets.top - 50 : insets.top,
-            left: insets.left,
+            top: Platform.OS === 'ios' ? insets.top - 40 : insets.top + 10,
+            left: insets.left + 16,
             zIndex: 1,
             backgroundColor: 'transparent',
             height: 70,
           }}
-          testID="close-modal"
+          testID='close-modal'
         >
-          <IconSymbol size={44} name="xmark.circle" color="black" />
-        </Button>
+          {({ pressed }) => (
+            <View className={pressed ? 'opacity-50' : 'opacity-100'}>
+              <IconSymbol size={44} name="xmark.circle" color="black" />
+            </View>
+          )}
+        </Pressable>
 
         {/* Idle state: start analysis */}
         {!isLoading && !showNext && (
