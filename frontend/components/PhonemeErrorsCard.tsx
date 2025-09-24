@@ -4,10 +4,10 @@ import { useAudioPlayer } from 'expo-audio';
 import { View } from 'react-native';
 import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
 import { phonemeAudios } from '../utils/PhonemeUtils';
-import CustomAccordion from './CustomAccordion';
-import { AccordionContentText } from './ui/accordion';
 import { Button, ButtonText } from './ui/button';
 import { HighlightedText } from './HighlightedText';
+import { CustomCard, CustomCardText } from './CustomCard';
+import { Text } from 'react-native';
 
 /**
  * Filter out duplicate phoneme errors based on intended and given values.
@@ -27,7 +27,7 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
 };
 
 /**
- * PhonemeErrorsAccordion component displays an accordion of unique phoneme errors in the format:
+ * PhonemeErrorsCard component displays a card of unique phoneme errors in the format:
  * • "given" instead of "intended"
  * Target:
  * [reference text]
@@ -37,7 +37,7 @@ const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
  * @param param0 - The props for the component.
  * @returns The rendered component.
  */
-export default function PhonemeErrorsAccordion({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
+export default function PhonemeErrorsCard({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
   // Create players for all phonemes in mapping
   const player = useAudioPlayer();
   const uniqueErrors = getUniquePhonemeErrors(analysisResultData.phonemeErrors);
@@ -55,24 +55,26 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
   );
 
   return (
-    <CustomAccordion title="Phoneme Errors">
+    <CustomCard title="Phoneme Errors">
       {uniqueErrors.map((error, index) => (
         <View key={index} className="mb-3 flex flex-col gap-2">
-          <AccordionContentText className="text-[17px]" numberOfLines={1} adjustsFontSizeToFit> 
-            {`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
-          </AccordionContentText>
+          <CustomCardText
+            numberOfLines={1}
+            adjustsFontSizeToFit={true}
+            text={`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
+          />
           <Button
             size="sm"
             variant="solid"
             action="primary"
-            className="flex-row items-center self-start px-3 py-1"
+            className="-mt-2 flex-row items-center self-start px-3 py-1 mb-3"
             style={{ backgroundColor: '#512888', minWidth: 75 }}
             onPress={() => {
               console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
               playPhonemeSound(error.intended);
             }}
           >
-            <View className="w-[30px] justify-center items-center">
+            <View className="w-[30px] items-center justify-center">
               <ButtonText className="text-[13px] font-semibold text-white">{`"${error.intended}"`}</ButtonText>
             </View>
             <View className="ml-2">
@@ -82,25 +84,25 @@ export default function PhonemeErrorsAccordion({ analysisResultData }: { analysi
         </View>
       ))}
 
-      <AccordionContentText className="mb-2 text-[17px]">Target:</AccordionContentText>
-      <AccordionContentText className="mb-6 text-[17px]">
+      <CustomCardText text="Target:"/>
+      <Text className="mb-6 text-[18px] tracking-wide text-typography-700">
         <HighlightedText
           text={analysisResultData.referenceText}
           phonemeTranscription={analysisResultData.phonemeTranscription}
           errors={uniqueErrors}
           mode="target"
         />
-      </AccordionContentText>
+      </Text>
 
-      <AccordionContentText className="mb-2 text-[17px]">You:</AccordionContentText>
-      <AccordionContentText className="mb-2 text-[17px]">
+      <CustomCardText text="You:"/>
+      <Text className="mb-2 text-[18px] tracking-wide text-typography-700">
         <HighlightedText
           text={analysisResultData.referenceText}
           phonemeTranscription={analysisResultData.phonemeTranscription}
           errors={uniqueErrors}
           mode="spoken"
         />
-      </AccordionContentText>
-    </CustomAccordion>
+      </Text>
+    </CustomCard>
   );
 }

@@ -279,12 +279,13 @@ describe('Analysis modal', () => {
     });
     await findByTestId('analysis-complete');
 
-    const issuesAccordion = await findByTestId('potential-issues-accordion');
-    const { getByText: getWithinIssues } = within(issuesAccordion);
+    const issuesCard = await findByTestId('potential-issues-card');
+    const phonemeErrorsCard = await findByTestId('phoneme-errors-card');
+    const { getByText: getWithinIssues } = within(issuesCard);
 
     expect(queryByTestId('analysis-complete')).toBeTruthy();
-    expect(queryByTestId('potential-issues-accordion')).toBeTruthy();
-    expect(queryByTestId('phoneme-errors-accordion')).toBeTruthy();
+    expect(queryByTestId('potential-issues-card')).toBeTruthy();
+    expect(queryByTestId('phoneme-errors-card')).toBeTruthy();
     expect(getWithinIssues('• Slow rate')).toBeTruthy();
     expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
   });
@@ -320,8 +321,8 @@ describe('Analysis modal', () => {
     expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
     expect(getByText(/Next Prompt/i)).toBeTruthy(); // multi-prompt -> Next Prompt
 
-    expect(queryByTestId('potential-issues-accordion')).toBeNull();
-    expect(queryByTestId('phoneme-errors-accordion')).toBeNull();
+    expect(queryByTestId('potential-issues-card')).toBeNull();
+    expect(queryByTestId('phoneme-errors-card')).toBeNull();
   });
 
   it('shows error message when analysis fails', async () => {
@@ -541,8 +542,8 @@ describe('Analysis modal', () => {
     expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
     expect(getByText(/Finish Practising/i)).toBeTruthy();
 
-    expect(queryByTestId('potential-issues-accordion')).toBeNull();
-    expect(queryByTestId('phoneme-errors-accordion')).toBeNull();
+    expect(queryByTestId('potential-issues-card')).toBeNull();
+    expect(queryByTestId('phoneme-errors-card')).toBeNull();
   });
 
   // Next prompt progression

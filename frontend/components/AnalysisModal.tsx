@@ -1,8 +1,5 @@
-import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import CenteredCard from '@/components/CenteredCard';
-import CustomAccordion from '@/components/CustomAccordion';
 import { HighlightedText } from '@/components/HighlightedText';
-import { AccordionContentText } from '@/components/ui/accordion';
 import { Button, ButtonText } from '@/components/ui/button';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
@@ -19,6 +16,8 @@ import ChatBubble from './ChatBubble';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
+import { CustomCard, CustomCardText } from './CustomCard';
+import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -401,33 +400,33 @@ export default function AnalysisModal({
           {speechResult &&
             (speechResult.isCorrect ? (
               // Success (perfect pronunciation)
-               <ModalScrollWrapper
+              <ModalScrollWrapper
                 insets={insets}
                 onClose={exitConfirmationAlert}
                 contentContainerStyle={{ paddingTop: 180, paddingBottom: 80, flexGrow: 1 }}
               >
-              <CenteredCard>
-                <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                  Well Done!
-                </Text>
-                <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
+                <CenteredCard>
+                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                    Well Done!
+                  </Text>
+                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
 
-                <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
+                  <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
 
-                <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-                <Button
-                  size="md"
-                  variant="solid"
-                  className="mt-4 bg-tertiary-500"
-                  style={{ borderRadius: 10 }}
-                  onPress={handleNextOrFinish}
-                  testID="next-cta"
-                >
-                  <ButtonText className="text-black">
-                    {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
-                  </ButtonText>
-                </Button>
-              </CenteredCard>
+                  <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
+                  <Button
+                    size="md"
+                    variant="solid"
+                    className="mt-4 bg-tertiary-500"
+                    style={{ borderRadius: 10 }}
+                    onPress={handleNextOrFinish}
+                    testID="next-cta"
+                  >
+                    <ButtonText className="text-black">
+                      {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
+                    </ButtonText>
+                  </Button>
+                </CenteredCard>
               </ModalScrollWrapper>
             ) : (
               // Feedback with accordions
@@ -453,15 +452,13 @@ export default function AnalysisModal({
                 </CenteredCard>
 
                 <CenteredCard>
-                  <CustomAccordion title="Potential Issues" style="mb-3">
+                  <CustomCard title="Potential Issues">
                     {speechResult.potentialIssues.map((issue, index) => (
-                      <AccordionContentText key={index} className="text-[17px]">
-                        {`\u2022 ${issue}`}
-                      </AccordionContentText>
+                      <CustomCardText key={index} text={`\u2022 ${issue}`} />
                     ))}
-                  </CustomAccordion>
+                  </CustomCard>
 
-                  <PhonemeErrorsAccordion analysisResultData={speechResult} />
+                  <PhonemeErrorsCard analysisResultData={speechResult} />
 
                   <Button
                     size="md"
