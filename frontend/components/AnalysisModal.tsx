@@ -33,40 +33,6 @@ type AnalysisModalProps = {
   youDisabled?: boolean;
 };
 
-const ModalScrollWrapper = ({
-  children,
-  insets,
-  onClose,
-  contentContainerStyle,
-}: {
-  children: React.ReactNode;
-  insets: any;
-  onClose: () => void;
-  contentContainerStyle?: any;
-}) => (
-  <ScrollView className="flex-1" contentContainerStyle={contentContainerStyle}>
-    <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-      <View style={styles.circleOne} />
-      <View style={styles.circleTwo} />
-    </View>
-    <Button
-      onPress={onClose}
-      style={{
-        position: 'absolute',
-        top: Platform.OS === 'ios' ? insets.top - 50 : insets.top,
-        left: insets.left,
-        zIndex: 1,
-        backgroundColor: 'transparent',
-        height: 70,
-      }}
-      testID="close-modal"
-    >
-      <IconSymbol size={44} name="xmark.circle" color="black"></IconSymbol>
-    </Button>
-    {children}
-  </ScrollView>
-);
-
 export default function AnalysisModal({
   visible,
   onClose,
@@ -290,6 +256,14 @@ export default function AnalysisModal({
   const coachIsDisabled = !!coachDisabled || isLoading;
   const youIsDisabled = !!youDisabled || isLoading;
 
+  // Helper function to change the content padding of the ScrollView based on loading state
+  const getContentPadding = () => {
+    if (isLoading) {
+      return { paddingTop: 180, paddingBottom: 120, flexGrow: 1 };
+    }
+    return { paddingTop: 180, paddingBottom: 80, flexGrow: 1 };
+  };
+
   return (
     <Modal
       animationType="slide"
@@ -299,13 +273,31 @@ export default function AnalysisModal({
       testID="analysis-modal"
       onRequestClose={exitConfirmationAlert}
     >
-      {/* Idle state: start analysis */}
-      {!isLoading && !showNext && (
-        <ModalScrollWrapper
-          insets={insets}
-          onClose={exitConfirmationAlert}
-          contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}
+      <ScrollView className="flex-1" contentContainerStyle={getContentPadding()} style={{ backgroundColor: 'white' }}>
+        {/* Decorative circles */}
+        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
+          <View style={styles.circleOne} />
+          <View style={styles.circleTwo} />
+        </View>
+
+        {/* Close button */}
+        <Button
+          onPress={exitConfirmationAlert}
+          style={{
+            position: 'absolute',
+            top: Platform.OS === 'ios' ? insets.top - 50 : insets.top,
+            left: insets.left,
+            zIndex: 1,
+            backgroundColor: 'transparent',
+            height: 70,
+          }}
+          testID="close-modal"
         >
+          <IconSymbol size={44} name="xmark.circle" color="black" />
+        </Button>
+
+        {/* Idle state: start analysis */}
+        {!isLoading && !showNext && (
           <View className="h-full w-full flex-1 justify-between">
             {/* Instruction */}
             <CenteredCard>
@@ -313,10 +305,12 @@ export default function AnalysisModal({
                 <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
               </ChatBubble>
             </CenteredCard>
+
             {/* Prompt */}
             <CenteredCard>
               <Text className="text-center font-heading text-3xl">{`"${currentPrompt}"`}</Text>
             </CenteredCard>
+
             {/* Buttons */}
             <CenteredCard>
               <View className="mt-4 flex w-[100%] self-center">
@@ -358,6 +352,7 @@ export default function AnalysisModal({
                     <FontAwesome name="play" size={24} color="black" />
                   </Button>
                 </View>
+
                 <Button
                   size="md"
                   variant="solid"
@@ -375,36 +370,22 @@ export default function AnalysisModal({
               </View>
             </CenteredCard>
           </View>
-        </ModalScrollWrapper>
-      )}
+        )}
 
-      {/* Loading state */}
-      {isLoading && (
-        <>
-          <ModalScrollWrapper
-            insets={insets}
-            onClose={exitConfirmationAlert}
-            contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}
-          >
-            <CenteredCard centerStyle="flex-1">
-              <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
-              <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
-            </CenteredCard>
-          </ModalScrollWrapper>
-        </>
-      )}
+        {/* Loading state */}
+        {isLoading && (
+          <CenteredCard centerStyle="flex-1">
+            <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
+            <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+          </CenteredCard>
+        )}
 
-      {/* Results */}
-      {showNext && (
-        <>
-          {speechResult &&
-            (speechResult.isCorrect ? (
+        {/* Results */}
+        {showNext && speechResult && (
+          <>
+            {speechResult.isCorrect ? (
               // Success (perfect pronunciation)
-              <ModalScrollWrapper
-                insets={insets}
-                onClose={exitConfirmationAlert}
-                contentContainerStyle={{ paddingTop: 180, paddingBottom: 80, flexGrow: 1 }}
-              >
+              <>
                 <CenteredCard>
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Well Done!
@@ -427,14 +408,10 @@ export default function AnalysisModal({
                     </ButtonText>
                   </Button>
                 </CenteredCard>
-              </ModalScrollWrapper>
+              </>
             ) : (
               // Feedback with accordions
-              <ModalScrollWrapper
-                insets={insets}
-                onClose={exitConfirmationAlert}
-                contentContainerStyle={{ paddingTop: 180, paddingBottom: 80, flexGrow: 1 }}
-              >
+              <>
                 <CenteredCard>
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Your feedback:
@@ -473,10 +450,11 @@ export default function AnalysisModal({
                     </ButtonText>
                   </Button>
                 </CenteredCard>
-              </ModalScrollWrapper>
-            ))}
-        </>
-      )}
+              </>
+            )}
+          </>
+        )}
+      </ScrollView>
 
       {/* Coach / You bottom bar */}
       {showNext && speechResult && (
@@ -520,10 +498,6 @@ export default function AnalysisModal({
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
   circlesContainer: {
     position: 'absolute',
     zIndex: 2,
