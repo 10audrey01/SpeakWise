@@ -3,7 +3,7 @@ import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
 import { Button, ButtonText } from '@/components/ui/button';
-import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
-  const { promptData, error } = usePrompts();
+  const { promptData, error, loading } = usePrompts();
 
   useEffect(() => {
     if (promptData) {
@@ -32,7 +32,6 @@ export default function HomeScreen() {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
-  
 
   return (
     <GluestackUIProvider>
@@ -67,30 +66,37 @@ export default function HomeScreen() {
               />
             </Center>
             {/* Categories as Buttons */}
-            <VStack space="xl" className="w-full">
-              {promptData?.map((group, index) => (
-                <Button
-                  key={index}
-                  size="2xl"
-                  variant="solid"
-                  action="secondary"
-                  className="flex-row items-center justify-start rounded-xl bg-white p-4"
-                  style={{
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 6 },
-                    shadowOpacity: 0.15,
-                    shadowRadius: 8,
-                    elevation: 8, // for Android
-                  }}
-                  onPress={() => handleOpenModal(group.prompts)}
-                >
-                  <View className="mr-3 h-10 w-10 items-center justify-center rounded-full border-2 border-pink-400">
-                    <Text className="text-lg font-bold text-pink-500">{group.name.charAt(0)}</Text>
-                  </View>
-                  <ButtonText className="font-semibold text-gray-900">{group.name}</ButtonText>
-                </Button>
-              ))}
-            </VStack>
+            {loading ? (
+              <View className="mt-5 flex-1 items-center justify-center">
+                <Text className="mb-3 text-sm text-gray-500">Loading prompt categories...</Text>
+                <ActivityIndicator testID='activity-indicator'/>
+              </View>
+            ) : (
+              <VStack space="xl" className="w-full">
+                {promptData?.map((group, index) => (
+                  <Button
+                    key={index}
+                    size="2xl"
+                    variant="solid"
+                    action="secondary"
+                    className="flex-row items-center justify-start rounded-xl bg-white p-4"
+                    style={{
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 6 },
+                      shadowOpacity: 0.15,
+                      shadowRadius: 8,
+                      elevation: 8, // for Android
+                    }}
+                    onPress={() => handleOpenModal(group.prompts)}
+                  >
+                    <View className="mr-3 h-10 w-10 items-center justify-center rounded-full border-2 border-pink-400">
+                      <Text className="text-lg font-bold text-pink-500">{group.name.charAt(0)}</Text>
+                    </View>
+                    <ButtonText className="font-semibold text-gray-900">{group.name}</ButtonText>
+                  </Button>
+                ))}
+              </VStack>
+            )}
           </VStack>
         </Center>
       </ScrollView>
