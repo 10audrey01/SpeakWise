@@ -1,8 +1,8 @@
 import AnalysisModal from '@/components/AnalysisModal';
+import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { Button, ButtonText } from '@/components/ui/button';
 import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
@@ -47,7 +47,7 @@ export default function HomeScreen() {
         {/* Header moved below circles */}
         <Center>
           <VStack space="sm" className="items-center">
-            <Text className="text-center font-heading text-3xl">
+            <Text className="text-center font-heading text-4xl">
               Speak and get
               {'\n'}
               feedback!
@@ -66,29 +66,14 @@ export default function HomeScreen() {
                 style={{ width: 150, height: 150, resizeMode: 'contain' }}
               />
             </Center>
-            {/* Categories as Buttons */}
-            <VStack space="xl" className="w-full">
-              {promptData?.map((group, index) => (
-                <Button
-                  key={index}
-                  size="2xl"
-                  variant="solid"
-                  action="secondary"
-                  className="flex-row items-center justify-start rounded-xl bg-white p-4"
-                  style={{
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 6 },
-                    shadowOpacity: 0.15,
-                    shadowRadius: 8,
-                    elevation: 8, // for Android
-                  }}
+            {/* Categories as Cards */}
+            <VStack space="md" className="w-full">
+              {promptData?.map((group) => (
+                <CategoryCard
+                  key={group.name}
+                  category={group}
                   onPress={() => handleOpenModal(group.prompts)}
-                >
-                  <View className="mr-3 h-10 w-10 items-center justify-center rounded-full border-2 border-pink-400">
-                    <Text className="text-lg font-bold text-pink-500">{group.name.charAt(0)}</Text>
-                  </View>
-                  <ButtonText className="font-semibold text-gray-900">{group.name}</ButtonText>
-                </Button>
+                />
               ))}
             </VStack>
           </VStack>
