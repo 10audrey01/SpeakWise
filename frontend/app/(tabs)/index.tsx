@@ -3,7 +3,7 @@ import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
-  const { promptData, error } = usePrompts();
+  const { promptData, error, loading } = usePrompts();
 
   useEffect(() => {
     if (promptData) {
@@ -32,11 +32,10 @@ export default function HomeScreen() {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
-  
 
   return (
     <GluestackUIProvider>
-      <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
         {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
@@ -52,7 +51,7 @@ export default function HomeScreen() {
               {'\n'}
               feedback!
             </Text>
-            <Text className="text-medium text-center font-heading text-gray-900">
+            <Text className="text-medium text-center font-heading text-xl text-gray-900">
               Choose a category to start practising
             </Text>
           </VStack>
@@ -66,8 +65,14 @@ export default function HomeScreen() {
                 style={{ width: 150, height: 150, resizeMode: 'contain' }}
               />
             </Center>
-            {/* Categories as Cards */}
-            <VStack space="md" className="w-full">
+            {/* Categories as Buttons */}
+            {loading ? (
+              <View className="mt-5 flex-1 items-center justify-center">
+                <Text className="mb-3 text-sm text-gray-500">Loading prompt categories...</Text>
+                <ActivityIndicator testID='activity-indicator'/>
+              </View>
+            ) : (
+              <VStack space="md" className="w-full">
               {promptData?.map((group) => (
                 <CategoryCard
                   key={group.name}
@@ -76,6 +81,7 @@ export default function HomeScreen() {
                 />
               ))}
             </VStack>
+            )}
           </VStack>
         </Center>
       </ScrollView>
@@ -91,7 +97,7 @@ const styles = StyleSheet.create({
   },
   circlesContainer: {
     position: 'absolute',
-    zIndex: 2,
+    zIndex: -1,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -99,7 +105,8 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F880a1b3',
+    backgroundColor: '#F74C7A',
+    opacity: 0.7,
     position: 'absolute',
     top: -175,
     right: -105,
@@ -108,7 +115,8 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F880a1b3',
+    backgroundColor: '#F74C7A',
+    opacity: 0.7,
     position: 'absolute',
     top: -243,
     right: -35,

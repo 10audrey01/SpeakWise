@@ -1,6 +1,10 @@
 import { AnalysisCompletedResponse, AnalysisJobStatusResponse, AnalysisResultData } from '@/types/AnalysisResultData';
 import { act, renderHook } from '@testing-library/react-native';
 import useSpeechAnalysis from '../useSpeechAnalysis';
+import { AudioFileObject } from '@/services/analysisService';
+
+// Mock console.error to avoid error logs in tests
+jest.spyOn(console, 'error').mockImplementation(() => {});
 
 // --- Firebase mocks (same style as ProfileScreen tests) ---
 import { auth } from '@/config/firebaseConfig';
@@ -58,7 +62,11 @@ const mockCompletedResponse: AnalysisCompletedResponse = {
   result: mockAnalysisResult,
 };
 
-const mockAudioFile = new File(['dummy content'], 'speech.wav', { type: 'audio/wav' });
+const mockAudioFile: AudioFileObject = {
+  uri: 'file://mock/path/audio.wav',
+  name: 'mock-audio.wav',
+  type: 'audio/wav',
+};
 const referenceText = 'She sells seashells by the seashore.';
 
 // Mock timers

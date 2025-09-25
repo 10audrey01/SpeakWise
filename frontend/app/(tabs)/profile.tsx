@@ -40,8 +40,8 @@ export default function ProfileScreen() {
       await signInWithCredential(auth, googleCredential);
     } catch (error) {
       console.error('Google Sign-In error:', {
-        code: error.code,
-        message: error.message,
+        code: (error as any).code,
+        message: (error as any).message,
         nativeError: JSON.stringify(error),
       });
       Alert.alert('Error', 'Failed to sign in with Google. Please try again.');
