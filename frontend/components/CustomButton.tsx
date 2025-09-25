@@ -46,12 +46,12 @@ export default function CustomButton({
         <View
           className={`flex-row items-center rounded-xl py-3 ${pressed ? pressedBg : defaultBg}`}
           style={{
-            justifyContent: iconName ? 'space-between' : 'center',
+            justifyContent: iconName ? 'flex-start' : 'center',
             paddingHorizontal: 16,
           }}
         >
-          <Text className={textClassName}>{text}</Text>
-          {iconName && <IconSymbol name={iconName} size={28} color={color} />}
+          <Text className={textClassName} allowFontScaling={true} style={{ flex: 1 }}>{text}</Text>
+          {iconName && <IconSymbol name={iconName} size={28} color={color} style={{ marginLeft: 8 }} />}
         </View>
       )}
     </Pressable>
