@@ -1,8 +1,8 @@
 import AnalysisModal from '@/components/AnalysisModal';
+import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { Button, ButtonText } from '@/components/ui/button';
 import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
@@ -35,7 +35,7 @@ export default function HomeScreen() {
 
   return (
     <GluestackUIProvider>
-      <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
         {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
@@ -72,30 +72,15 @@ export default function HomeScreen() {
                 <ActivityIndicator testID='activity-indicator'/>
               </View>
             ) : (
-              <VStack space="xl" className="w-full">
-                {promptData?.map((group, index) => (
-                  <Button
-                    key={index}
-                    size="2xl"
-                    variant="solid"
-                    action="secondary"
-                    className="flex-row items-center justify-start rounded-xl bg-white p-4"
-                    style={{
-                      shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 6 },
-                      shadowOpacity: 0.15,
-                      shadowRadius: 8,
-                      elevation: 8, // for Android
-                    }}
-                    onPress={() => handleOpenModal(group.prompts)}
-                  >
-                    <View className="mr-3 h-10 w-10 items-center justify-center rounded-full border-2 border-pink-400">
-                      <Text className="text-lg font-bold text-pink-500">{group.name.charAt(0)}</Text>
-                    </View>
-                    <ButtonText className="font-semibold text-gray-900">{group.name}</ButtonText>
-                  </Button>
-                ))}
-              </VStack>
+              <VStack space="md" className="w-full">
+              {promptData?.map((group) => (
+                <CategoryCard
+                  key={group.name}
+                  category={group}
+                  onPress={() => handleOpenModal(group.prompts)}
+                />
+              ))}
+            </VStack>
             )}
           </VStack>
         </Center>
@@ -112,7 +97,7 @@ const styles = StyleSheet.create({
   },
   circlesContainer: {
     position: 'absolute',
-    zIndex: 2,
+    zIndex: -1,
     flexDirection: 'row',
     alignItems: 'center',
   },

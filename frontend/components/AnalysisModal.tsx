@@ -307,7 +307,7 @@ export default function AnalysisModal({
             {/* Instruction */}
             <CenteredCard>
               <ChatBubble bubbleColour="#FFCC0166" style={{ width: '100%' }}>
-                <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
+                <Text className="text-center font-medium text-2xl">Record yourself saying:</Text>
               </ChatBubble>
             </CenteredCard>
 
@@ -331,47 +331,45 @@ export default function AnalysisModal({
                 )}
                 <View className="w-full flex-row justify-center gap-6 self-center">
                   <Button
-                    size="md"
                     variant="solid"
-                    className="h-auto flex-1 bg-tertiary-500 p-4"
-                    style={{ borderRadius: 10 }}
+                    className="h-auto min-h-[64px] flex-1 rounded-2xl bg-tertiary-500 p-4"
                     onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
                     testID="record-button"
                   >
-                    <ButtonText className="mr-4 font-medium text-xl text-black">
+                    <ButtonText className="mr-2 flex-shrink font-medium text-xl text-black">
                       {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
                     </ButtonText>
                     <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={24} color="black" />
                   </Button>
                   <Button
-                    size="md"
                     variant="solid"
                     className={
-                      'h-auto flex-1 bg-tertiary-500 p-4' + (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                      'h-auto min-h-[64px] flex-1 flex-shrink rounded-2xl bg-tertiary-500 p-4' +
+                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
                     }
-                    style={{ borderRadius: 10 }}
                     onPress={handlePlay}
                     disabled={!(recordingUri && recordingCompleted)}
                   >
-                    <ButtonText className="mr-4 font-medium text-xl text-black">Play</ButtonText>
+                    <ButtonText className="mr-2 font-medium text-xl text-black">Play</ButtonText>
                     <FontAwesome name="play" size={24} color="black" />
                   </Button>
                 </View>
-
-                <Button
-                  size="md"
-                  variant="solid"
-                  className={
-                    'mt-8 h-auto w-full self-center bg-tertiary-500 p-4' +
-                    (recordingUri && recordingCompleted ? '' : ' opacity-50')
-                  }
-                  style={{ borderRadius: 10 }}
-                  onPress={handleAnalyseSpeech}
-                  disabled={!(recordingUri && recordingCompleted)}
-                >
-                  <ButtonText className="mr-4 font-medium text-xl text-black">Confirm & get feedback</ButtonText>
-                  <FontAwesome5 name="check-double" size={24} color="black" />
-                </Button>
+                <View className="flex-shrink flex-row justify-center">
+                  <Button
+                    variant="solid"
+                    className={
+                      'mt-8 h-auto min-h-[64px] w-full self-center rounded-2xl bg-tertiary-500 p-4' +
+                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                    }
+                    onPress={handleAnalyseSpeech}
+                    disabled={!(recordingUri && recordingCompleted)}
+                  >
+                    <ButtonText className="flex-shrink font-medium text-xl text-black">
+                      Confirm & get feedback
+                    </ButtonText>
+                    <FontAwesome5 name="check-double" size={24} color="black" />
+                  </Button>
+                </View>
               </View>
             </CenteredCard>
           </View>
@@ -403,8 +401,7 @@ export default function AnalysisModal({
                   <Button
                     size="md"
                     variant="solid"
-                    className="mt-4 bg-tertiary-500"
-                    style={{ borderRadius: 10 }}
+                    className="mt-4 h-auto rounded-2xl bg-tertiary-500 p-4"
                     onPress={handleNextOrFinish}
                     testID="next-cta"
                   >
@@ -445,8 +442,7 @@ export default function AnalysisModal({
                   <Button
                     size="md"
                     variant="solid"
-                    className="mt-4 bg-tertiary-500"
-                    style={{ borderRadius: 10 }}
+                    className="mt-4 h-auto rounded-2xl bg-tertiary-500 p-4"
                     onPress={handleNextOrFinish}
                     testID="next-cta"
                   >
@@ -473,10 +469,10 @@ export default function AnalysisModal({
               size="lg"
               onPress={handleCoachPress}
               disabled={coachIsDisabled}
-              className="flex-1 bg-[#512888]"
+              className="flex-1 items-center justify-center rounded-2xl bg-[#512888]"
               testID="btn-coach"
             >
-              <ButtonText size="lg" className="mr-2 text-white">
+              <ButtonText size="md" className="font-semibold text-white">
                 Coach
               </ButtonText>
               <FontAwesome name="volume-up" size={20} color="white" />
@@ -487,10 +483,10 @@ export default function AnalysisModal({
               size="lg"
               onPress={handleYouPress}
               disabled={youIsDisabled}
-              className="flex-1 bg-[#512888]"
+              className="flex-1 items-center justify-center rounded-2xl bg-[#512888]"
               testID="btn-you"
             >
-              <ButtonText size="lg" className="mr-2 text-white">
+              <ButtonText size="md" className="font-semibold text-white">
                 You
               </ButtonText>
               <FontAwesome name="volume-up" size={20} color="white" />

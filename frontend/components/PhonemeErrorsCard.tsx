@@ -59,22 +59,20 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
       {uniqueErrors.map((error, index) => (
         <View key={index} className="mb-3 flex flex-col gap-2">
           <CustomCardText
-            numberOfLines={1}
-            adjustsFontSizeToFit={true}
             text={`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
           />
           <Button
             size="sm"
             variant="solid"
             action="primary"
-            className="-mt-2 mb-3 flex-row items-center self-start px-3 py-1"
+            className="-mt-2 mb-3 h-auto flex-row items-center self-start px-3 py-1"
             style={{ backgroundColor: '#512888', minWidth: 75 }}
             onPress={() => {
               console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
               playPhonemeSound(error.intended);
             }}
           >
-            <View className="w-[30px] items-center justify-center">
+            <View className="items-center justify-center">
               <ButtonText className="text-base font-semibold text-white">{`"${error.intended}"`}</ButtonText>
             </View>
             <View className="ml-2">

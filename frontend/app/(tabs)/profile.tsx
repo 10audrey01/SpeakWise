@@ -154,8 +154,8 @@ export default function ProfileScreen() {
                 style={{ width: 100, height: 100, borderRadius: 50 }}
               />
               <VStack space="sm" className="items-center">
-                <Text className="mt-2 text-3xl font-bold">{user.displayName}</Text>
-                <Text className="text-base text-gray-600">{user.email}</Text>
+                <Text className="mt-2 text-3xl font-bold" allowFontScaling={true}>{user.displayName}</Text>
+                <Text className="text-base text-gray-600" allowFontScaling={true}>{user.email}</Text>
               </VStack>
 
               <CustomButton
