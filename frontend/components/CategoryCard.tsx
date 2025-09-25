@@ -8,7 +8,6 @@ interface CategoryCardProps {
   onPress: () => void;
 }
 
-// Helper function for accessible font sizing
 const getAccessibleFontSize = (baseSize: number) => {
   return baseSize * PixelRatio.getFontScale();
 };
@@ -31,7 +30,6 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
         </View>
 
         <View style={styles.arrowContainer}>
-          {/* Replace text arrow with a vector icon */}
           <Ionicons name="chevron-forward" size={32} color="white" />
         </View>
       </View>
@@ -84,12 +82,11 @@ const styles = StyleSheet.create({
   exampleText: {
     fontSize: getAccessibleFontSize(16),
     color: '#4B5563',
-    // Removed fixed lineHeight to allow natural scaling
     fontWeight: '400',
   },
   arrowContainer: {
     width: 56,
-    minHeight: 56, // Changed to minHeight for accessibility
+    minHeight: 56,
     borderRadius: 28,
     backgroundColor: '#F080A1',
     alignItems: 'center',
