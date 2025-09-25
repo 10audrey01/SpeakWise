@@ -1,8 +1,8 @@
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React, { ReactNode } from 'react';
-import PhonemeErrorsAccordion from '../PhonemeErrorAccordion';
-// This test case checks that the PhonemeErrorsAccordion component:
+import PhonemeErrorsCard from '../PhonemeErrorsCard';
+// This test case checks that the PhonemeErrorsCard component:
 // - Renders a "Sample" button for each phoneme error in the provided mock data.
 // - Verifies the number of "Sample" buttons matches the number of phoneme errors.
 // - Simulates a press event on each button to ensure it is interactive.
@@ -64,7 +64,7 @@ describe('PhonemeErrorsAccordion', () => {
     // ARRANGE
     const { getByText } = render(
       <TestWrapper>
-        <PhonemeErrorsAccordion analysisResultData={mockAnalysisResultData} />
+        <PhonemeErrorsCard analysisResultData={mockAnalysisResultData} />
       </TestWrapper>,
     );
 
@@ -76,7 +76,7 @@ describe('PhonemeErrorsAccordion', () => {
   it('handles button press for all errors', async () => {
     const { getByText } = render(
       <TestWrapper>
-        <PhonemeErrorsAccordion analysisResultData={mockAnalysisResultData} />
+        <PhonemeErrorsCard analysisResultData={mockAnalysisResultData} />
       </TestWrapper>,
     );
 

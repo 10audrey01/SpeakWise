@@ -52,7 +52,7 @@ export default function useSpeechAnalysis() {
 
       return feedback;
     } catch (error) {
-      console.error(error);
+      // console.error(error);
       setError('Failed to analyse speech.');
       return null;
     } finally {

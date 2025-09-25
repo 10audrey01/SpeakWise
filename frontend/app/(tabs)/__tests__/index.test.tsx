@@ -89,6 +89,12 @@ jest.mock('expo-audio', () => ({
 }));
 
 describe('HomeScreen', () => {
+
+  beforeEach(() => {
+    // Reset all mocks before each test
+    jest.clearAllMocks();
+  });
+
   it('renders category button', () => {
     const { getByText } = render(
       <NavigationContainer>
@@ -111,5 +117,27 @@ describe('HomeScreen', () => {
     expect(queryByTestId('analysis-modal')).toBeNull();
     fireEvent.press(getByText(new RegExp(mockCategoryName, 'i')));
     expect(queryByTestId('analysis-modal')).toBeTruthy();
+  });
+
+  it('shows loading indicator when fetching prompts', () => {
+    // Override the mock for this specific test
+    const usePrompts = require('@/hooks/usePrompts').default;
+    usePrompts.mockReturnValue({
+      promptData: null,
+      loading: true,
+      error: null,
+      refetch: jest.fn(),
+    });
+
+    const { getByText, queryByTestId } = render(
+      <NavigationContainer>
+        <Tab.Navigator>
+          <Tab.Screen name="Test" component={HomeScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>,
+    );
+    
+    expect(getByText(/Loading prompt categories.../i)).toBeTruthy();
+    expect(queryByTestId('activity-indicator')).toBeTruthy();
   });
 });
