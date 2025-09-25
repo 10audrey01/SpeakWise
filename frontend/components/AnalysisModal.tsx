@@ -309,8 +309,7 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className="flex-1 bg-tertiary-500"
-                      style={{ borderRadius: 10 }}
+                      className="flex-1 bg-tertiary-500 rounded-2xl"
                       onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
                       testID="record-button"
                     >
@@ -322,8 +321,7 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
-                      style={{ borderRadius: 10 }}
+                      className={'flex-1 bg-tertiary-500 rounded-2xl' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
                       onPress={handlePlay}
                       disabled={!(recordingUri && recordingCompleted)}
                     >
@@ -335,10 +333,9 @@ export default function AnalysisModal({
                     size="md"
                     variant="solid"
                     className={
-                      'mt-8 w-full self-center bg-tertiary-500' +
+                      'mt-8 w-full self-center bg-tertiary-500 rounded-2xl' +
                       (recordingUri && recordingCompleted ? '' : ' opacity-50')
                     }
-                    style={{ borderRadius: 10 }}
                     onPress={handleAnalyseSpeech}
                     disabled={!(recordingUri && recordingCompleted)}
                   >
@@ -378,8 +375,7 @@ export default function AnalysisModal({
                   <Button
                     size="md"
                     variant="solid"
-                    className="mt-4 bg-tertiary-500"
-                    style={{ borderRadius: 10 }}
+                    className="mt-4 bg-tertiary-500 rounded-2xl"
                     onPress={handleNextOrFinish}
                     testID="next-cta"
                   >
@@ -421,8 +417,7 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className="mt-4 bg-tertiary-500"
-                      style={{ borderRadius: 10 }}
+                      className="mt-4 bg-tertiary-500 rounded-2xl"
                       onPress={handleNextOrFinish}
                       testID="next-cta"
                     >
