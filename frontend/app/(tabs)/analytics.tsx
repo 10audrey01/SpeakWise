@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 
-export default function TabTwoScreen() {
+export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
   const { feedbackData, loading, error, refetch } = useFeedbackHistory();
   const [dailyStats, setDailyStats] = useState<DailyFeedbackStats[]>([]);
