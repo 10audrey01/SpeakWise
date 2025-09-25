@@ -8,6 +8,10 @@ import PhonemeErrorsCard from '../PhonemeErrorsCard';
 // - Simulates a press event on each button to ensure it is interactive.
 // It does not check the actual log output or callback, but confirms the buttons are rendered and can be pressed.
 
+// Mock console.log and console.error to avoid error logs in tests
+jest.spyOn(console, 'error').mockImplementation(() => {});
+jest.spyOn(console, 'log').mockImplementation(() => {});
+
 // Mock Animated to prevent async updates
 jest.mock('@expo/vector-icons', () => ({
   ...jest.requireActual('@expo/vector-icons'),

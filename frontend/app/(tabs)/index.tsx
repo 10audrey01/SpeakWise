@@ -46,12 +46,12 @@ export default function HomeScreen() {
         {/* Header moved below circles */}
         <Center>
           <VStack space="sm" className="items-center">
-            <Text className="text-center font-heading text-3xl">
+            <Text className="text-center font-heading text-4xl">
               Speak and get
               {'\n'}
               feedback!
             </Text>
-            <Text className="text-medium text-center font-heading text-gray-900">
+            <Text className="text-medium text-center font-heading text-xl text-gray-900">
               Choose a category to start practising
             </Text>
           </VStack>
@@ -120,7 +120,8 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F880a1b3',
+    backgroundColor: '#F74C7A',
+    opacity: 0.7,
     position: 'absolute',
     top: -175,
     right: -105,
@@ -129,7 +130,8 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F880a1b3',
+    backgroundColor: '#F74C7A',
+    opacity: 0.7,
     position: 'absolute',
     top: -243,
     right: -35,

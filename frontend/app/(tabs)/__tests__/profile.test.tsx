@@ -42,6 +42,10 @@ jest.mock('../../../config/firebaseConfig', () => ({
 // Mock Alert
 jest.spyOn(Alert, 'alert');
 
+// Mock console.log and console.error to avoid error logs in tests
+jest.spyOn(console, 'error').mockImplementation(() => {});
+jest.spyOn(console, 'log').mockImplementation(() => {});
+
 describe('ProfileScreen', () => {
   const mockOnAuthStateChanged = onAuthStateChanged as jest.Mock;
   const mockSignInWithCredential = signInWithCredential as jest.Mock;

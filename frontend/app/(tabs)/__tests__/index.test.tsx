@@ -5,6 +5,10 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import HomeScreen from '../index';
 
+// Mock console.log and console.error to avoid error logs in tests
+jest.spyOn(console, 'error').mockImplementation(() => {});
+jest.spyOn(console, 'log').mockImplementation(() => {});
+
 const mockCategoryName = 'Test Category';
 
 // Mock Firebase modules to avoid ESM parsing errors

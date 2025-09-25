@@ -292,7 +292,7 @@ export default function AnalysisModal({
             backgroundColor: 'transparent',
             height: 70,
           }}
-          testID='close-modal'
+          testID="close-modal"
         >
           {({ pressed }) => (
             <View className={pressed ? 'opacity-50' : 'opacity-100'}>
@@ -333,7 +333,7 @@ export default function AnalysisModal({
                   <Button
                     size="md"
                     variant="solid"
-                    className="h-16 flex-1 bg-tertiary-500 p-2"
+                    className="h-auto flex-1 bg-tertiary-500 p-4"
                     style={{ borderRadius: 10 }}
                     onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
                     testID="record-button"
@@ -341,13 +341,13 @@ export default function AnalysisModal({
                     <ButtonText className="mr-4 font-medium text-xl text-black">
                       {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
                     </ButtonText>
-                    <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={26} color="black" />
+                    <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={24} color="black" />
                   </Button>
                   <Button
                     size="md"
                     variant="solid"
                     className={
-                      'h-16 flex-1 bg-tertiary-500 p-2' + (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                      'h-auto flex-1 bg-tertiary-500 p-4' + (recordingUri && recordingCompleted ? '' : ' opacity-50')
                     }
                     style={{ borderRadius: 10 }}
                     onPress={handlePlay}
@@ -362,7 +362,7 @@ export default function AnalysisModal({
                   size="md"
                   variant="solid"
                   className={
-                    'mt-8 h-16 w-full self-center bg-tertiary-500' +
+                    'mt-8 h-auto w-full self-center bg-tertiary-500 p-4' +
                     (recordingUri && recordingCompleted ? '' : ' opacity-50')
                   }
                   style={{ borderRadius: 10 }}
