@@ -31,25 +31,24 @@ export default function TabTwoScreen() {
 
   return (
     <GluestackUIProvider>
-      {/* Loading, error, and success state */}
-      {loading ? (
-        <CenteredCard centerStyle="flex-1">
-          <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
-          <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
-        </CenteredCard>
-      ) : error ? (
-        <CenteredCard centerStyle="flex-1">
-          <Text className="text-center font-heading text-red-600">{error}</Text>
-        </CenteredCard>
-      ) : (
-        <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-          {/* Decorative circles */}
-          <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
-            <View style={styles.circleOne} />
-            <View style={styles.circleTwo} />
-          </View>
-
-          {/* Main content */}
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
+        {/* Decorative circles */}
+        <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
+          <View style={styles.circleOne} />
+          <View style={styles.circleTwo} />
+        </View>
+        {/* Loading, error, and success state */}
+        {loading ? (
+          <CenteredCard centerStyle="flex-1">
+            <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
+            <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+          </CenteredCard>
+        ) : error ? (
+          <CenteredCard centerStyle="flex-1">
+            <Text className="text-center font-heading text-red-600">{error}</Text>
+          </CenteredCard>
+        ) : (
+          // Main content
           <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
             <Center>
               <VStack space="sm" className="items-center">
@@ -60,8 +59,8 @@ export default function TabTwoScreen() {
               </VStack>
             </Center>
           </ScrollView>
-        </SafeAreaView>
-      )}
+        )}
+      </SafeAreaView>
     </GluestackUIProvider>
   );
 }

@@ -309,12 +309,12 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className="flex-1 bg-tertiary-500"
+                      className="h-auto flex-1 bg-tertiary-500 p-4"
                       style={{ borderRadius: 10 }}
                       onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
                       testID="record-button"
                     >
-                      <ButtonText className="mr-1 font-medium text-black">
+                      <ButtonText className="mr-4 font-medium text-xl text-black">
                         {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
                       </ButtonText>
                       <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
@@ -322,12 +322,14 @@ export default function AnalysisModal({
                     <Button
                       size="md"
                       variant="solid"
-                      className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
+                      className={
+                        'h-auto flex-1 bg-tertiary-500 p-4' + (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                      }
                       style={{ borderRadius: 10 }}
                       onPress={handlePlay}
                       disabled={!(recordingUri && recordingCompleted)}
                     >
-                      <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
+                      <ButtonText className="mr-4 font-medium text-xl text-black">Play</ButtonText>
                       <FontAwesome name="play" size={20} color="black" />
                     </Button>
                   </View>
@@ -335,14 +337,14 @@ export default function AnalysisModal({
                     size="md"
                     variant="solid"
                     className={
-                      'mt-8 w-full self-center bg-tertiary-500' +
+                      'mt-8 h-auto w-full self-center bg-tertiary-500 p-4' +
                       (recordingUri && recordingCompleted ? '' : ' opacity-50')
                     }
                     style={{ borderRadius: 10 }}
                     onPress={handleAnalyseSpeech}
                     disabled={!(recordingUri && recordingCompleted)}
                   >
-                    <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
+                    <ButtonText className="mr-4 font-medium text-xl text-black">Confirm & get feedback</ButtonText>
                     <FontAwesome5 name="check-double" size={20} color="black" />
                   </Button>
                 </View>
