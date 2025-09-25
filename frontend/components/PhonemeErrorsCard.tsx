@@ -67,7 +67,7 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
             size="sm"
             variant="solid"
             action="primary"
-            className="-mt-2 flex-row items-center self-start px-3 py-1 mb-3"
+            className="-mt-2 mb-3 flex-row items-center self-start px-3 py-1"
             style={{ backgroundColor: '#512888', minWidth: 75 }}
             onPress={() => {
               console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
@@ -75,7 +75,7 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
             }}
           >
             <View className="w-[30px] items-center justify-center">
-              <ButtonText className="text-[13px] font-semibold text-white">{`"${error.intended}"`}</ButtonText>
+              <ButtonText className="text-base font-semibold text-white">{`"${error.intended}"`}</ButtonText>
             </View>
             <View className="ml-2">
               <FontAwesome name="volume-up" size={15} color="white" />
@@ -84,8 +84,8 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
         </View>
       ))}
 
-      <CustomCardText text="Target:"/>
-      <Text className="mb-6 text-[18px] tracking-wide text-typography-700">
+      <CustomCardText text="Target:" />
+      <Text className="mb-6 text-lg tracking-wide text-typography-700">
         <HighlightedText
           text={analysisResultData.referenceText}
           phonemeTranscription={analysisResultData.phonemeTranscription}
@@ -94,8 +94,8 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
         />
       </Text>
 
-      <CustomCardText text="You:"/>
-      <Text className="mb-2 text-[18px] tracking-wide text-typography-700">
+      <CustomCardText text="You:" />
+      <Text className="mb-2 text-lg tracking-wide text-typography-700">
         <HighlightedText
           text={analysisResultData.referenceText}
           phonemeTranscription={analysisResultData.phonemeTranscription}
