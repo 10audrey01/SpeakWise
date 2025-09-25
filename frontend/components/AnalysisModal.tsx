@@ -469,10 +469,10 @@ export default function AnalysisModal({
                 size="lg"
                 onPress={handleCoachPress}
                 disabled={coachIsDisabled}
-                className="flex-1 bg-[#512888]"
+                className="flex-1 bg-[#512888] rounded-2xl items-center justify-center"
                 testID="btn-coach"
               >
-                <ButtonText size="lg" className="mr-2 text-white">
+                <ButtonText size="md" className="text-white font-semibold">
                   Coach
                 </ButtonText>
                 <FontAwesome name="volume-up" size={20} color="white" />
@@ -483,10 +483,10 @@ export default function AnalysisModal({
                 size="lg"
                 onPress={handleYouPress}
                 disabled={youIsDisabled}
-                className="flex-1 bg-[#512888]"
+                className="flex-1 bg-[#512888] rounded-2xl items-center justify-center"
                 testID="btn-you"
               >
-                <ButtonText size="lg" className="mr-2 text-white">
+                <ButtonText size="md" className="text-white font-semibold">
                   You
                 </ButtonText>
                 <FontAwesome name="volume-up" size={20} color="white" />
