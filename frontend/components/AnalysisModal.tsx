@@ -1,12 +1,6 @@
-import PhonemeErrorsAccordion from '@/components//PhonemeErrorAccordion';
 import CenteredCard from '@/components/CenteredCard';
-import CustomAccordion from '@/components/CustomAccordion';
-import ExitConfirmationDialog from '@/components/ExitConfirmationDialog';
 import { HighlightedText } from '@/components/HighlightedText';
-import { AccordionContentText } from '@/components/ui/accordion';
-import { Alert, AlertIcon } from '@/components/ui/alert';
 import { Button, ButtonText } from '@/components/ui/button';
-import { CloseCircleIcon } from '@/components/ui/icon/index';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import { AnalysisResultData } from '@/types/AnalysisResultData';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
@@ -16,13 +10,14 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert as AlertRN, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
-
-// MOCK REFERENCE TEXT
-const REFERENCE_TEXT = 'She sells seashells by the seashore.';
+import { IconSymbol } from './ui/IconSymbol';
+import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
+import { CustomCard, CustomCardText } from './CustomCard';
+import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -48,8 +43,7 @@ export default function AnalysisModal({
   youDisabled,
 }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
-  const [showExitDialog, setShowExitDialog] = useState<boolean>(false);
-  const { analyseSpeech, isLoading } = useSpeechAnalysis();
+  const { analyseSpeech, isLoading, error } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState<boolean>(false);
   const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
   const [promptCounter, setPromptCounter] = useState<number>(0);
@@ -65,6 +59,23 @@ export default function AnalysisModal({
   // Separate state to track if recording has been completed to display appropriate UI
   const [recordingCompleted, setRecordingCompleted] = useState(false);
 
+  const exitConfirmationAlert = () =>
+    createConfirmationAlert({
+      title: 'Are you sure you want to exit?',
+      message: 'If you exit now, you might miss feedback from the remaining prompts.',
+      onConfirm: handleConfirmExit,
+    });
+
+  const errorAnalysingAlert = () =>
+    createConfirmationAlert({
+      title: 'Error Analysing Speech',
+      message: 'There was an error analysing your speech. Please try again.',
+      confirmText: 'Try Again',
+      cancelText: 'Go Back',
+      onConfirm: handleAnalyseSpeech,
+      onCancel: () => setShowNext(false),
+    });
+
   useEffect(() => {
     if (visible) {
       // Reset session state whenever modal opens
@@ -77,6 +88,13 @@ export default function AnalysisModal({
       setPromptCounter(0);
     }
   }, [visible]);
+
+  // Watch for updates to error state from useSpeechAnalysis
+  useEffect(() => {
+    if (speechResult === null && showNext && !isLoading && error) {
+      errorAnalysingAlert();
+    }
+  }, [speechResult, isLoading, showNext, error]);
 
   // Update currentPrompt when promptCounter or prompts change
   useEffect(() => {
@@ -161,38 +179,29 @@ export default function AnalysisModal({
       if (!visible) return;
 
       const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
-      const result = await analyseSpeech(REFERENCE_TEXT, audioFile);
+      const result = await analyseSpeech(currentPrompt, audioFile);
       if (!visible) return; // abort if modal closed during analysis
 
       console.log(result);
       setSpeechResult(result);
       setShowNext(true);
     } catch (error) {
-      console.error(error);
-      AlertRN.alert('Error', 'There was an error analysing your speech. Please try again.');
+      // This error is already handled by the useEffect which shows the errorAnalysingAlert based on states
+      console.log('Error analysing speech:');
     }
   };
 
-  const handleClosePress = async () => {
+  const handleConfirmExit = async () => {
     await stopPlayback();
     if (recorderState.isRecording) {
       recorder.stop();
     }
-    setShowExitDialog(true);
-  };
-
-  const handleCancelExit = () => {
-    setShowExitDialog(false);
-  };
-
-  const handleConfirmExit = () => {
-    setShowExitDialog(false);
     setPromptCounter(0);
     onClose();
   };
 
-  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0); // ADDED
-  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt'; // ADDED
+  const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0);
+  const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt';
 
   const handleNextOrFinish = async () => {
     await stopPlayback();
@@ -247,15 +256,24 @@ export default function AnalysisModal({
   const coachIsDisabled = !!coachDisabled || isLoading;
   const youIsDisabled = !!youDisabled || isLoading;
 
+  // Helper function to change the content padding of the ScrollView based on loading state
+  const getContentPadding = () => {
+    if (isLoading) {
+      return { paddingTop: 180, paddingBottom: 120, flexGrow: 1 };
+    }
+    return { paddingTop: 180, paddingBottom: 80, flexGrow: 1 };
+  };
+
   return (
     <Modal
       animationType="slide"
-      presentationStyle="fullScreen"
+      presentationStyle="pageSheet"
       statusBarTranslucent
       visible={visible}
       testID="analysis-modal"
+      onRequestClose={exitConfirmationAlert}
     >
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
+      <ScrollView className="flex-1" contentContainerStyle={getContentPadding()} style={{ backgroundColor: 'white' }}>
         {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
@@ -263,96 +281,104 @@ export default function AnalysisModal({
         </View>
 
         {/* Close button */}
-        <Button
-          onPress={handleClosePress}
+        <Pressable
+          android_ripple={{ color: '#e5e5e5' }}
+          onPress={exitConfirmationAlert}
           style={{
             position: 'absolute',
-            top: insets.top,
-            left: insets.left,
+            top: Platform.OS === 'ios' ? insets.top - 40 : insets.top + 10,
+            left: insets.left + 16,
             zIndex: 1,
             backgroundColor: 'transparent',
             height: 70,
           }}
-          testID="close-modal"
+          testID='close-modal'
         >
-          <ButtonText style={{ fontSize: 70, lineHeight: 70, color: 'black' }}>×</ButtonText>
-        </Button>
+          {({ pressed }) => (
+            <View className={pressed ? 'opacity-50' : 'opacity-100'}>
+              <IconSymbol size={44} name="xmark.circle" color="black" />
+            </View>
+          )}
+        </Pressable>
 
         {/* Idle state: start analysis */}
-        {!isLoading && !showNext && !showExitDialog && (
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 180, paddingBottom: 120, flexGrow: 1 }}>
-            <View className="h-full w-full flex-1 justify-between">
-              {/* Instruction */}
-              <CenteredCard>
-                <ChatBubble bubbleColour="#FFCC0166" style={{ width: '100%' }}>
-                  <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
-                </ChatBubble>
-              </CenteredCard>
-              {/* Prompt */}
-              <CenteredCard>
-                <Text className="text-center font-heading text-3xl">{`"${currentPrompt}"`}</Text>
-              </CenteredCard>
-              {/* Buttons */}
-              <CenteredCard>
-                <View className="mt-4 flex w-[100%] self-center">
-                  {recorderState.isRecording ? (
-                    <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
-                  ) : recordingCompleted ? (
-                    <View className="mb-2 flex-row items-center justify-center">
-                      <MaterialIcons name="check-circle" size={24} color="#F880A1" style={{ marginRight: 4 }} />
-                      <Text className="font-body text-sm">Listening Completed</Text>
-                    </View>
-                  ) : (
-                    <Text className="mb-2 text-center font-body text-sm"></Text>
-                  )}
-                  <View className="w-full flex-row justify-center gap-6 self-center">
-                    <Button
-                      size="md"
-                      variant="solid"
-                      className="flex-1 bg-tertiary-500"
-                      style={{ borderRadius: 10 }}
-                      onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
-                      testID="record-button"
-                    >
-                      <ButtonText className="mr-1 font-medium text-black">
-                        {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
-                      </ButtonText>
-                      <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={20} color="black" />
-                    </Button>
-                    <Button
-                      size="md"
-                      variant="solid"
-                      className={'flex-1 bg-tertiary-500' + (recordingUri && recordingCompleted ? '' : ' opacity-50')}
-                      style={{ borderRadius: 10 }}
-                      onPress={handlePlay}
-                      disabled={!(recordingUri && recordingCompleted)}
-                    >
-                      <ButtonText className="mr-1 font-medium text-black">Play</ButtonText>
-                      <FontAwesome name="play" size={20} color="black" />
-                    </Button>
+        {!isLoading && !showNext && (
+          <View className="h-full w-full flex-1 justify-between">
+            {/* Instruction */}
+            <CenteredCard>
+              <ChatBubble bubbleColour="#FFCC0166" style={{ width: '100%' }}>
+                <Text className="text-center font-medium text-[22px]">Record yourself saying:</Text>
+              </ChatBubble>
+            </CenteredCard>
+
+            {/* Prompt */}
+            <CenteredCard>
+              <Text className="text-center font-heading text-3xl">{`"${currentPrompt}"`}</Text>
+            </CenteredCard>
+
+            {/* Buttons */}
+            <CenteredCard>
+              <View className="mt-4 flex w-[100%] self-center">
+                {recorderState.isRecording ? (
+                  <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
+                ) : recordingCompleted ? (
+                  <View className="mb-2 flex-row items-center justify-center">
+                    <MaterialIcons name="check-circle" size={24} color="#F880A1" style={{ marginRight: 4 }} />
+                    <Text className="font-body text-sm">Listening Completed</Text>
                   </View>
+                ) : (
+                  <Text className="mb-2 text-center font-body text-sm"></Text>
+                )}
+                <View className="w-full flex-row justify-center gap-6 self-center">
+                  <Button
+                    size="md"
+                    variant="solid"
+                    className="h-16 flex-1 bg-tertiary-500 p-2"
+                    style={{ borderRadius: 10 }}
+                    onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                    testID="record-button"
+                  >
+                    <ButtonText className="mr-4 font-medium text-xl text-black">
+                      {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
+                    </ButtonText>
+                    <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={26} color="black" />
+                  </Button>
                   <Button
                     size="md"
                     variant="solid"
                     className={
-                      'mt-8 w-full self-center bg-tertiary-500' +
-                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                      'h-16 flex-1 bg-tertiary-500 p-2' + (recordingUri && recordingCompleted ? '' : ' opacity-50')
                     }
                     style={{ borderRadius: 10 }}
-                    onPress={handleAnalyseSpeech}
+                    onPress={handlePlay}
                     disabled={!(recordingUri && recordingCompleted)}
                   >
-                    <ButtonText className="mr-2 font-medium text-black">Confirm & get feedback</ButtonText>
-                    <FontAwesome5 name="check-double" size={20} color="black" />
+                    <ButtonText className="mr-4 font-medium text-xl text-black">Play</ButtonText>
+                    <FontAwesome name="play" size={24} color="black" />
                   </Button>
                 </View>
-              </CenteredCard>
-            </View>
-          </ScrollView>
+
+                <Button
+                  size="md"
+                  variant="solid"
+                  className={
+                    'mt-8 h-16 w-full self-center bg-tertiary-500' +
+                    (recordingUri && recordingCompleted ? '' : ' opacity-50')
+                  }
+                  style={{ borderRadius: 10 }}
+                  onPress={handleAnalyseSpeech}
+                  disabled={!(recordingUri && recordingCompleted)}
+                >
+                  <ButtonText className="mr-4 font-medium text-xl text-black">Confirm & get feedback</ButtonText>
+                  <FontAwesome5 name="check-double" size={24} color="black" />
+                </Button>
+              </View>
+            </CenteredCard>
+          </View>
         )}
 
         {/* Loading state */}
-        {isLoading && !showExitDialog && (
+        {isLoading && (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
@@ -360,12 +386,12 @@ export default function AnalysisModal({
         )}
 
         {/* Results */}
-        {showNext && !showExitDialog && (
+        {showNext && speechResult && (
           <>
-            {speechResult ? (
-              speechResult.isCorrect ? (
-                // Success (perfect pronunciation)
-                <CenteredCard centerStyle="mt-[150px]">
+            {speechResult.isCorrect ? (
+              // Success (perfect pronunciation)
+              <>
+                <CenteredCard>
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Well Done!
                   </Text>
@@ -374,6 +400,47 @@ export default function AnalysisModal({
                   <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
 
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
+                  <Button
+                    size="md"
+                    variant="solid"
+                    className="mt-4 bg-tertiary-500"
+                    style={{ borderRadius: 10 }}
+                    onPress={handleNextOrFinish}
+                    testID="next-cta"
+                  >
+                    <ButtonText className="text-black">
+                      {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
+                    </ButtonText>
+                  </Button>
+                </CenteredCard>
+              </>
+            ) : (
+              // Feedback with accordions
+              <>
+                <CenteredCard>
+                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
+                    Your feedback:
+                  </Text>
+
+                  <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
+
+                  <HighlightedText
+                    className="text-center font-heading text-3xl"
+                    text={speechResult.referenceText}
+                    phonemeTranscription={speechResult.phonemeTranscription}
+                    errors={speechResult.phonemeErrors}
+                    mode="target"
+                  />
+                </CenteredCard>
+
+                <CenteredCard>
+                  <CustomCard title="Potential Issues">
+                    {speechResult.potentialIssues.map((issue, index) => (
+                      <CustomCardText key={index} text={`\u2022 ${issue}`} />
+                    ))}
+                  </CustomCard>
+
+                  <PhonemeErrorsCard analysisResultData={speechResult} />
 
                   <Button
                     size="md"
@@ -388,125 +455,54 @@ export default function AnalysisModal({
                     </ButtonText>
                   </Button>
                 </CenteredCard>
-              ) : (
-                // Feedback with accordions
-                <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 100, paddingBottom: 120 }}>
-                  <CenteredCard>
-                    <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                      Your feedback:
-                    </Text>
-
-                    <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
-
-                    <HighlightedText
-                      className="text-center font-heading text-3xl"
-                      text={speechResult.referenceText}
-                      phonemeTranscription={speechResult.phonemeTranscription}
-                      errors={speechResult.phonemeErrors}
-                      mode="target"
-                    />
-                  </CenteredCard>
-
-                  <CenteredCard>
-                    <CustomAccordion title="Potential Issues" style="mb-3">
-                      {speechResult.potentialIssues.map((issue, index) => (
-                        <AccordionContentText key={index} className="text-[17px]">
-                          {`\u2022 ${issue}`}
-                        </AccordionContentText>
-                      ))}
-                    </CustomAccordion>
-
-                    <PhonemeErrorsAccordion analysisResultData={speechResult} />
-
-                    <Button
-                      size="md"
-                      variant="solid"
-                      className="mt-4 bg-tertiary-500"
-                      style={{ borderRadius: 10 }}
-                      onPress={handleNextOrFinish}
-                      testID="next-cta"
-                    >
-                      <ButtonText className="text-black">
-                        {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
-                      </ButtonText>
-                    </Button>
-                  </CenteredCard>
-                </ScrollView>
-              )
-            ) : (
-              <CenteredCard centerStyle="mt-[200px]">
-                <Alert action="error" variant="outline" className="mt-[30px] flex-col" testID="analysis-complete">
-                  <View className="flex-row pr-4">
-                    <View className="h-full">
-                      <AlertIcon size="xl" as={CloseCircleIcon} />
-                    </View>
-                    <View className="items-left ml-3 flex-1 flex-col">
-                      <Text className="font-medium text-lg text-[#991b1b]">Unable to analyse audio</Text>
-                      <Text className="mt-2 font-body text-lg">
-                        Sorry, there was an error analysing your audio. We have no feedback to give you right now.
-                      </Text>
-                      <Button variant="solid" action="secondary" className="w-90 mt-4" onPress={handleAnalyseSpeech}>
-                        <Text className="font-medium text-white">Try again</Text>
-                      </Button>
-                    </View>
-                  </View>
-                  <View className="w-full items-center" />
-                </Alert>
-              </CenteredCard>
+              </>
             )}
           </>
         )}
+      </ScrollView>
 
-        {/* Coach / You bottom bar */}
-        {showNext && !showExitDialog && speechResult && (
-          <View
-            style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
-            testID="analysis-bottom-bar"
-          >
-            <View style={styles.bottomButtons}>
-              <Button
-                action="primary"
-                size="lg"
-                onPress={handleCoachPress}
-                disabled={coachIsDisabled}
-                className="flex-1 bg-[#512888]"
-                testID="btn-coach"
-              >
-                <ButtonText size="lg" className="mr-2 text-white">
-                  Coach
-                </ButtonText>
-                <FontAwesome name="volume-up" size={20} color="white" />
-              </Button>
+      {/* Coach / You bottom bar */}
+      {showNext && speechResult && (
+        <View
+          style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
+          testID="analysis-bottom-bar"
+        >
+          <View style={styles.bottomButtons}>
+            <Button
+              action="primary"
+              size="lg"
+              onPress={handleCoachPress}
+              disabled={coachIsDisabled}
+              className="flex-1 bg-[#512888]"
+              testID="btn-coach"
+            >
+              <ButtonText size="lg" className="mr-2 text-white">
+                Coach
+              </ButtonText>
+              <FontAwesome name="volume-up" size={20} color="white" />
+            </Button>
 
-              <Button
-                action="primary"
-                size="lg"
-                onPress={handleYouPress}
-                disabled={youIsDisabled}
-                className="flex-1 bg-[#512888]"
-                testID="btn-you"
-              >
-                <ButtonText size="lg" className="mr-2 text-white">
-                  You
-                </ButtonText>
-                <FontAwesome name="volume-up" size={20} color="white" />
-              </Button>
-            </View>
+            <Button
+              action="primary"
+              size="lg"
+              onPress={handleYouPress}
+              disabled={youIsDisabled}
+              className="flex-1 bg-[#512888]"
+              testID="btn-you"
+            >
+              <ButtonText size="lg" className="mr-2 text-white">
+                You
+              </ButtonText>
+              <FontAwesome name="volume-up" size={20} color="white" />
+            </Button>
           </View>
-        )}
-
-        {/* Exit Confirmation Dialog */}
-        <ExitConfirmationDialog isOpen={showExitDialog} onClose={handleCancelExit} onConfirm={handleConfirmExit} />
-      </SafeAreaView>
+        </View>
+      )}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
   circlesContainer: {
     position: 'absolute',
     zIndex: 2,
@@ -533,16 +529,16 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 12,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: 'white',
     paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    paddingLeft: 16,
+    paddingRight: 16,
     elevation: 6,
+    borderTopWidth: 1, // simulate a top drophadow since android doesn't support flipping shadow direction
+    borderTopColor: 'rgba(0,0,0,0.1)',
   },
   bottomButtons: {
     flexDirection: 'row',
