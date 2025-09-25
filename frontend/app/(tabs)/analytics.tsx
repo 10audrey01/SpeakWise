@@ -9,6 +9,7 @@ import CenteredCard from '@/components/CenteredCard';
 import { calculateDailyFeedbackStats } from '@/utils/AnalyticsUtils';
 import { useCallback, useEffect, useState } from 'react';
 import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
+import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 
 export default function TabTwoScreen() {
   const insets = useSafeAreaInsets();
@@ -29,6 +30,23 @@ export default function TabTwoScreen() {
     }, []),
   );
 
+  const errorFetchingDataAlert = () =>
+    createConfirmationAlert({
+      title: 'Error Fetching Data',
+      message: 'There was an error fetching your data. Please try again.',
+      confirmText: 'Try Again',
+      cancelText: 'Go Back',
+      onConfirm: refetch,
+      onCancel: () => {},
+    });
+
+  // Watch for updates to error state from useFeedbackHistory
+  useEffect(() => {
+    if (!loading && error) {
+      errorFetchingDataAlert();
+    }
+  }, [loading, error]);
+
   return (
     <GluestackUIProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
@@ -42,10 +60,6 @@ export default function TabTwoScreen() {
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
             <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
-          </CenteredCard>
-        ) : error ? (
-          <CenteredCard centerStyle="flex-1">
-            <Text className="text-center font-heading text-red-600">{error}</Text>
           </CenteredCard>
         ) : (
           // Main content
