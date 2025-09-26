@@ -10,6 +10,7 @@ import { calculateDailyFeedbackStats } from '@/utils/AnalyticsUtils';
 import { useCallback, useEffect, useState } from 'react';
 import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
+import MyChart from '@/components/AnalyticsChart';
 
 export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
@@ -72,6 +73,9 @@ export default function AnalyticsScreen() {
                 </Text>
               </VStack>
             </Center>
+            <MyChart>
+
+            </MyChart>
           </ScrollView>
         )}
       </SafeAreaView>
