@@ -2,9 +2,11 @@ import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
-//const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-//const values = [27, 34, 46, 57, 39, 33, 28];
-//const data = values.map((v, i) => ({ value: v, label: days[i] }));
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const values = [27, 34, 46, 57, 39, 33, 28];
+const data2 = values.map((v, i) => ({ value: v, label: days[i] }));
+
+
 
 interface ScoreVsDayCardProps {
   title: string;
@@ -24,14 +26,14 @@ export default function ScoreVsDayCard({
     <View style={styles.card}>
       <Text style={styles.title}>{title}</Text>
         {/* rotated y-axis label */}
-        <Text style={styles.yAxisLabel}>Percent (%)</Text>
-        
+        <View style={styles.yAxisContainer}>
+          <Text style={styles.yAxisLabel}>Percent (%)</Text>
+        </View>
         <View style={styles.chartWrapper}>
           <LineChart
             data={data}
             curved
-            height={220}
-            width={chartWidth - 40} // Reduced width to accommodate y-axis label
+// Reduced width to accommodate y-axis label
             thickness={6}
             color={color}
             hideDataPoints
@@ -76,8 +78,8 @@ export default function ScoreVsDayCard({
             }}
           />
       </View>
-
       <Text style={styles.xAxisLabel}>Day</Text>
+      
     </View>
   );
 }
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
   chartContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
   },
   chartWrapper: {
     flex: 1, // Take available space
@@ -114,13 +116,17 @@ const styles = StyleSheet.create({
   xAxisLabel: {
     textAlign: 'center',
     color: '#777',
+    marginTop: 8
   },
   yAxisLabel: {
     color: '#777',
     fontSize: 12,
-    marginRight: 4, // Reduced margin
     transform: [{ rotate: '-90deg' }],
-    width: 60, // Fixed width for consistent positioning
     textAlign: 'center',
+  },
+  yAxisContainer: {
+    width: 40,           // controls how far left it sits
+    alignItems: 'center',// centers rotated text in this column
+    marginRight: 8,      // space between label and chart
   }
 });

@@ -6,6 +6,12 @@ import TabTwoScreen from '../analytics';
 jest.spyOn(console, 'log').mockImplementation(() => {});
 
 // Mock dependencies
+jest.mock('react-native-gifted-charts', () => ({
+  LineChart: () => null,
+  BarChart: () => null,
+  PieChart: () => null,
+}));
+
 jest.mock('@/components/ui/gluestack-ui-provider', () => ({ GluestackUIProvider: ({ children }: any) => children }));
 jest.mock('@/services/feedbackHistoryService', () => ({
   getFeedbackHistory: jest.fn(),

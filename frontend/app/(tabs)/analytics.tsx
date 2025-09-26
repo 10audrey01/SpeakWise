@@ -42,14 +42,28 @@ export default function AnalyticsScreen() {
     });
 
   // Prepare chart data from dailyStats
-  const prepareChartData = (stats: DailyFeedbackStats[], dataKey: keyof DailyFeedbackStats) => {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    
-    return stats.map((stat, index) => ({
-      value: stat[dataKey] as number,
-      label: days[stat.date.getDay()]
-    }));
-  };
+const prepareChartData = (
+  stats: DailyFeedbackStats[],
+  dataKey: keyof DailyFeedbackStats
+) => {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  // sum + count per weekday (Mon=0 ... Sun=6)
+  const sums = Array(7).fill(0);
+  const counts = Array(7).fill(0);
+
+  for (const s of stats) {
+    const idx = (s.date.getDay() + 6) % 7;
+    const v = Number(s[dataKey] ?? 0);
+    sums[idx] += v;
+    counts[idx] += 1;
+  }
+
+  return days.map((label, i) => ({
+    label,
+    value: counts[i] ? sums[i] / counts[i] : 0, // or keep 0 to show a flat gap
+  }));
+};
 
   // Watch for updates to error state from useFeedbackHistory
   useEffect(() => {
