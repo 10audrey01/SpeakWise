@@ -2,18 +2,27 @@ import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
-const values = [27, 34, 46, 57, 39, 33, 28];
-const data = values.map((v, i) => ({ value: v, label: days[i] }));
+//const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+//const values = [27, 34, 46, 57, 39, 33, 28];
+//const data = values.map((v, i) => ({ value: v, label: days[i] }));
+
+interface ScoreVsDayCardProps {
+  title: string;
+  data: { value: number; label: string }[];
+  color?: string;
+
+}
 
 const chartWidth = Dimensions.get('window').width - 64; // card padding
 
-export default function ScoreVsDayCard() {
+export default function ScoreVsDayCard({ 
+  title, 
+  data, 
+  color, 
+}: ScoreVsDayCardProps) {
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Average Score vs Day</Text>
-
-      <View style={styles.chartContainer}>
+      <Text style={styles.title}>{title}</Text>
         {/* rotated y-axis label */}
         <Text style={styles.yAxisLabel}>Percent (%)</Text>
         
@@ -24,41 +33,28 @@ export default function ScoreVsDayCard() {
             height={220}
             width={chartWidth - 40} // Reduced width to accommodate y-axis label
             thickness={6}
-            color="#5B3CFB"
+            color={color}
             hideDataPoints
             hideRules
-            animateOnDataChange
-            animationDuration={500}
             yAxisLabelSuffix="%"
             yAxisLabelWidth={35} // Reduced width
-            yAxisTextStyle={{ fontSize: 12 }}
-            noOfSections={6}
-            maxValue={60}
-            xAxisLabelTextStyle={{ 
-              fontSize: 12, 
-              marginTop: 6,
-              textAlign: 'center',
-              width: 40, // Fixed width for better alignment
-            }}
+            noOfSections={5}
+            maxValue={100}
             xAxisThickness={0}
             yAxisThickness={0}
             showVerticalLines
             verticalLinesColor="rgba(0,0,0,0.08)"
-            spacing={36}
-            initialSpacing={10} // Reduced initial spacing
-            endSpacing={10} // Added end spacing
             pointerConfig={{
             pointerStripUptoDataPoint: true,
-            pointerStripColor: 'lightgray',
-            pointerStripWidth: 2,
+            pointerStripWidth: 0,
             strokeDashArray: [2, 5],
             pointerColor: '#0096C7',
-            radius: 4,
+            radius: 8,
             pointerLabelWidth: 100,
             pointerLabelHeight: 120,
             pointerLabelComponent: (items: { value: any }[]) => {
                 const v = Math.round(items[0]?.value ?? 0);
-                const text = `Avg ${v}%`;
+                const text = `Average ${v}%`;
                 // Calculate approximate width based on text length
                 const textWidth = text.length * 8 + 20; // Rough calculation
                 
@@ -79,7 +75,6 @@ export default function ScoreVsDayCard() {
             },
             }}
           />
-        </View>
       </View>
 
       <Text style={styles.xAxisLabel}>Day</Text>
@@ -92,7 +87,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 16,
     padding: 16,
-    marginHorizontal: 16,
+    marginHorizontal: 24,
+    marginVertical: 18,
     // iOS shadow
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -117,7 +113,6 @@ const styles = StyleSheet.create({
   },
   xAxisLabel: {
     textAlign: 'center',
-    marginTop: 8,
     color: '#777',
   },
   yAxisLabel: {

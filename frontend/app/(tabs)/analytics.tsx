@@ -10,7 +10,7 @@ import { calculateDailyFeedbackStats } from '@/utils/AnalyticsUtils';
 import { useCallback, useEffect, useState } from 'react';
 import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
-import MyChart from '@/components/AnalyticsChart';
+import AnalyticsChart from '@/components/AnalyticsChart';
 
 export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
@@ -41,12 +41,25 @@ export default function AnalyticsScreen() {
       onCancel: () => {},
     });
 
+  // Prepare chart data from dailyStats
+  const prepareChartData = (stats: DailyFeedbackStats[], dataKey: keyof DailyFeedbackStats) => {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    
+    return stats.map((stat, index) => ({
+      value: stat[dataKey] as number,
+      label: days[stat.date.getDay()]
+    }));
+  };
+
   // Watch for updates to error state from useFeedbackHistory
   useEffect(() => {
     if (!loading && error) {
       errorFetchingDataAlert();
     }
   }, [loading, error]);
+
+
+  
 
   return (
     <GluestackUIProvider>
@@ -73,9 +86,12 @@ export default function AnalyticsScreen() {
                 </Text>
               </VStack>
             </Center>
-            <MyChart>
-
-            </MyChart>
+            <AnalyticsChart title={'Average Score vs Day'} data={prepareChartData(dailyStats, 'averageScore')} color={'#512888'}> 
+            </AnalyticsChart>
+            <AnalyticsChart title={'Average Issues vs Day'} data={prepareChartData(dailyStats, 'averagePotentialIssues')} color={'#F880A1'}>
+            </AnalyticsChart>
+            <AnalyticsChart title={'Average Errors vs Day'} data={prepareChartData(dailyStats, 'averagePhonemeErrors')} color={'#FFCC01'}>
+            </AnalyticsChart>
           </ScrollView>
         )}
       </SafeAreaView>
