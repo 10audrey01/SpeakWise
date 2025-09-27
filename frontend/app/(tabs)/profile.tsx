@@ -9,6 +9,14 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
 
+// import FeedbackHistoryModal from '@/components/FeedbackHistoryModal';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '@/navigation/RootStack';
+import { useRouter } from 'expo-router';
+
+const router = useRouter();
+
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
 });
@@ -154,8 +162,12 @@ export default function ProfileScreen() {
                 style={{ width: 100, height: 100, borderRadius: 50 }}
               />
               <VStack space="sm" className="items-center">
-                <Text className="mt-2 text-3xl font-bold" allowFontScaling={true}>{user.displayName}</Text>
-                <Text className="text-base text-gray-600" allowFontScaling={true}>{user.email}</Text>
+                <Text className="mt-2 text-3xl font-bold" allowFontScaling={true}>
+                  {user.displayName}
+                </Text>
+                <Text className="text-base text-gray-600" allowFontScaling={true}>
+                  {user.email}
+                </Text>
               </VStack>
 
               <CustomButton
@@ -174,10 +186,9 @@ export default function ProfileScreen() {
               />
               <CustomButton
                 text="Feedback History"
-                onPress={() => {}}
+                onPress={() => router.push('/FeedbackHistoryModal')}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
-                iconName="arrow.counterclockwise"
               />
               <CustomButton
                 text="Log Out"
@@ -191,6 +202,7 @@ export default function ProfileScreen() {
           </Center>
         </View>
       </ScrollView>
+      {/* <FeedbackHistoryModal visible={modalVisible} onClose={handleCloseModal} feedbacks={[]} /> */}
     </GluestackUIProvider>
   );
 }
