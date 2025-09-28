@@ -1,12 +1,14 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, Platform } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { Video, ResizeMode } from 'expo-av';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonText } from '@/components/ui/button';
 import { setHasSeenOnboarding } from '@/utils/OnboardingStorage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
+// Replace these with your real videos
 const slides = [
   {
     title: 'Welcome!',
@@ -53,9 +55,16 @@ const slides = [
 export default function OnboardingTutorial({ onFinish }: { onFinish: () => void }) {
   const [page, setPage] = useState(0);
   const videoRefs = useRef<(Video | null)[]>([]);
+  const insets = useSafeAreaInsets();
+
+  // Rough height of bottom tab bar to keep CTA above it
+  const TAB_BAR_GUESS = Platform.select({ ios: 84, android: 88, default: 88 });
+  const CTA_BOTTOM = (insets.bottom || 16) + (TAB_BAR_GUESS ?? 88); // CTA sits above tab bar
+  const DOTS_BOTTOM = CTA_BOTTOM + 56; // dots just above the CTA
 
   const handleFinish = async () => {
-    await setHasSeenOnboarding('demo-user-id'); // swap with user.uid later
+    // TODO: replace with the real user id (e.g., from useAuth().user.uid)
+    await setHasSeenOnboarding('demo-user-id');
     onFinish();
   };
 
@@ -63,12 +72,14 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
     setPage(position);
     // Pause all videos
     for (let i = 0; i < videoRefs.current.length; i++) {
-      if (videoRefs.current[i]) {
+      try {
         await videoRefs.current[i]?.pauseAsync();
-      }
+      } catch {}
     }
     // Play the current video
-    await videoRefs.current[position]?.playAsync();
+    try {
+      await videoRefs.current[position]?.playAsync();
+    } catch {}
   };
 
   return (
@@ -81,7 +92,9 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
         {slides.map((slide, index) => (
           <View key={index} style={styles.slide}>
             <Video
-              ref={(ref) => { videoRefs.current[index] = ref; }}
+              ref={(ref) => {
+                videoRefs.current[index] = ref;
+              }}
               source={slide.video}
               style={styles.video}
               resizeMode={ResizeMode.CONTAIN}
@@ -94,24 +107,34 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
         ))}
       </PagerView>
 
-      {/* Dots indicator */}
-      <View style={styles.dots}>
+      {/* Dots indicator (floats above tab bar) */}
+      <View style={[styles.dots, { bottom: DOTS_BOTTOM }]}>
         {slides.map((_, i) => (
-          <View
-            key={i}
-            style={[styles.dot, page === i ? styles.activeDot : null]}
-          />
+          <View key={i} style={[styles.dot, page === i && styles.activeDot]} />
         ))}
       </View>
 
-      <View style={styles.buttonContainer}>
+      {/* CTA (floats above tab bar) */}
+      <View style={[styles.buttonContainer, { bottom: CTA_BOTTOM }]}>
         {page === slides.length - 1 ? (
-          <Button onPress={handleFinish}>
-            <Text style={styles.buttonText}>Get Started</Text>
+          <Button
+            size="md"
+            variant="solid"
+            className="bg-tertiary-500"
+            style={{ borderRadius: 12 }}
+            onPress={handleFinish}
+          >
+            <ButtonText className="text-black font-medium">Start Practising</ButtonText>
           </Button>
         ) : (
-          <Button onPress={() => handlePageChange(page + 1)}>
-            <Text style={styles.buttonText}>Next</Text>
+          <Button
+            size="md"
+            variant="solid"
+            className="bg-tertiary-500"
+            style={{ borderRadius: 12 }}
+            onPress={() => handlePageChange(page + 1)}
+          >
+            <ButtonText className="text-black font-medium">Next</ButtonText>
           </Button>
         )}
       </View>
@@ -126,9 +149,20 @@ const styles = StyleSheet.create({
   video: { width: width * 0.8, height: 300, marginBottom: 20 },
   title: { fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 10 },
   description: { fontSize: 16, textAlign: 'center', color: 'gray' },
-  dots: { flexDirection: 'row', justifyContent: 'center', marginVertical: 10 },
+
+  dots: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#ccc', marginHorizontal: 4 },
   activeDot: { backgroundColor: '#000' },
-  buttonContainer: { padding: 20 },
-  buttonText: { color: 'white', fontSize: 16, fontWeight: '600' },
+
+  buttonContainer: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+  },
 });
