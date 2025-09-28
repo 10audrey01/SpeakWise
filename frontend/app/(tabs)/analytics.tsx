@@ -44,24 +44,29 @@ export default function AnalyticsScreen() {
   // Prepare chart data from dailyStats
 const prepareChartData = (
   stats: DailyFeedbackStats[],
-  dataKey: keyof DailyFeedbackStats
+  dataKey: keyof DailyFeedbackStats,
+  now: Date = new Date() // injectable clock for tests
 ) => {
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  // sum + count per weekday (Mon=0 ... Sun=6)
+  // map JS getDay() (Sun=0..Sat=6) -> Mon-first (Mon=0..Sun=6)
+  const toMonFirst = (d: Date) => (d.getDay() + 6) % 7;
+
+  const todayIdx = toMonFirst(now);
   const sums = Array(7).fill(0);
   const counts = Array(7).fill(0);
 
   for (const s of stats) {
-    const idx = (s.date.getDay() + 6) % 7;
+    const idx = toMonFirst(s.date);
     const v = Number(s[dataKey] ?? 0);
+    if (!Number.isFinite(v)) continue;
     sums[idx] += v;
     counts[idx] += 1;
   }
 
-  return days.map((label, i) => ({
-    label,
-    value: counts[i] ? sums[i] / counts[i] : 0, // or keep 0 to show a flat gap
+  return weekdayLabels.map((label, i) => ({
+    label: i === todayIdx ? 'Today' : label,
+    value: counts[i] ? sums[i] / counts[i] : 0,
   }));
 };
 

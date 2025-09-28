@@ -47,8 +47,10 @@ describe('ScoreVsDayCard Component', () => {
     expect(firstCallProps.hideRules).toBe(true);
     expect(firstCallProps.yAxisLabelSuffix).toBe('%');
     expect(firstCallProps.yAxisLabelWidth).toBe(35);
-    expect(firstCallProps.noOfSections).toBe(5);
-    expect(firstCallProps.maxValue).toBe(100);
+    expect(firstCallProps.noOfSections).toBe(3);
+    const maxDataValue = Math.max(...sampleData.map(d => d.value));
+    const expectedMaxValue = Math.min(Math.ceil(maxDataValue + 25), 100);
+    expect(firstCallProps.maxValue).toBe(expectedMaxValue);
     expect(firstCallProps.xAxisThickness).toBe(0);
     expect(firstCallProps.yAxisThickness).toBe(0);
     expect(firstCallProps.showVerticalLines).toBe(true);

@@ -195,7 +195,13 @@ describe('AnalyticsScreen (additional tests)', () => {
     const data = propsAt(i).data;
     expect(Array.isArray(data)).toBe(true);
     expect(data).toHaveLength(7);
-    expect(data.map((d: any) => d.label)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+
+    const expectedLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    // Map JS getDay() (Sun=0..Sat=6) to Monday-first index (Mon=0..Sun=6)
+    const todayIndex = (new Date().getDay() + 6) % 7;
+    expectedLabels[todayIndex] = 'Today';
+
+    expect(data.map((d: any) => d.label)).toEqual(expectedLabels);
   }
 
   // Score averages: Mon = (40+60)/2 = 50; Tue = 20; others 0
