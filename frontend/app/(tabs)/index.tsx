@@ -1,3 +1,4 @@
+// frontend/app/(tabs)/index.tsx
 import AnalysisModal from '@/components/AnalysisModal';
 import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
@@ -8,12 +9,9 @@ import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAuth } from '@/contexts/AuthContext';            
+import { useAuth } from '@/contexts/AuthContext';
 import OnboardingTutorial from '@/components/OnboardingTutorial';
-import {
-  getHasSeenOnboarding,
-  setHasSeenOnboarding,
-} from '@/utils/OnboardingStorage';                             
+import { getHasSeenOnboarding, setHasSeenOnboarding } from '@/utils/OnboardingStorage';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -27,14 +25,14 @@ export default function HomeScreen() {
 
   const { promptData, error, loading } = usePrompts();
 
-  // ---- Onboarding gate (runs whenever auth state stabilizes) ----
+  // Onboarding gate (runs when auth stabilizes)
   useEffect(() => {
     let mounted = true;
     (async () => {
       if (authLoading) return;
 
       if (!user) {
-        // not logged in → skip onboarding here (handled by auth screens)
+        // Not logged in → skip onboarding here (handled by auth screens)
         if (mounted) {
           setNeedsOnboarding(false);
           setCheckingOnboarding(false);
@@ -48,26 +46,28 @@ export default function HomeScreen() {
         setCheckingOnboarding(false);
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [user, authLoading]);
 
-  // ---- Prompt data logging (unchanged) ----
+  // (Optional) prompt data logging
   useEffect(() => {
     if (promptData) console.log('Categories loaded:', promptData);
     if (error) console.error('Error loading categories:', error);
   }, [promptData, error]);
 
-  // ---- Recording modal handlers ----
   const handleOpenModal = (prompts: string[]) => {
     setSelectedCategoryPrompts(prompts);
     setModalVisible(true);
   };
+
   const handleCloseModal = () => {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
 
-  // ---- While auth or onboarding state is resolving ----
+  // While auth/onboarding is resolving
   if (authLoading || checkingOnboarding) {
     return (
       <GluestackUIProvider>
@@ -78,7 +78,7 @@ export default function HomeScreen() {
     );
   }
 
-  // ---- First-time tutorial for signed-in users ----
+  // First-time tutorial for signed-in users
   if (user && needsOnboarding) {
     return (
       <OnboardingTutorial
@@ -90,7 +90,7 @@ export default function HomeScreen() {
     );
   }
 
-  // ---- Normal Home content ----
+  // Normal Home content
   return (
     <GluestackUIProvider>
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
@@ -134,11 +134,7 @@ export default function HomeScreen() {
             ) : (
               <VStack space="md" className="w-full">
                 {promptData?.map((group) => (
-                  <CategoryCard
-                    key={group.name}
-                    category={group}
-                    onPress={() => handleOpenModal(group.prompts)}
-                  />
+                  <CategoryCard key={group.name} category={group} onPress={() => handleOpenModal(group.prompts)} />
                 ))}
               </VStack>
             )}
@@ -146,11 +142,7 @@ export default function HomeScreen() {
         </Center>
       </ScrollView>
 
-      <AnalysisModal
-        visible={modalVisible}
-        onClose={handleCloseModal}
-        prompts={selectedCategoryPrompts}
-      />
+      <AnalysisModal visible={modalVisible} onClose={handleCloseModal} prompts={selectedCategoryPrompts} />
     </GluestackUIProvider>
   );
 }
