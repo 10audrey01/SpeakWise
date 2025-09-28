@@ -1,30 +1,42 @@
-import { calculateDailyFeedbackStats } from '../AnalyticsUtils';
+import { AnalysisError } from '@/types/AnalysisResultData';
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
-import { AnalysisResultData, PhonemeError } from '@/types/AnalysisResultData';
+import { calculateDailyFeedbackStats } from '../AnalyticsUtils';
 
 describe('calculateDailyFeedbackStats', () => {
-  const createPhonemeError = (intended: string, given: string, position: number): PhonemeError => ({
-    intended,
-    given,
-    position,
+  const createError = (
+    type: string,
+    expected: string,
+    observed: string,
+    wordIndex = 0,
+    phonemeIndex = 0,
+    charRange: [number, number] = [0, 1],
+  ): AnalysisError => ({
+    type,
+    wordIndex,
+    phonemeIndex,
+    expected,
+    observed,
+    charRange,
   });
 
   const createEntry = (
-    date: string,
+    date: string | null,
     overallScore: number,
     potentialIssues: string[] = [],
-    phonemeErrors: PhonemeError[] = [],
+    errors: AnalysisError[] = [],
     analysisId = 'id1',
   ): FeedbackResultEntry => ({
     analysisId,
-    createdAt: new Date(date),
-    result: {
+    createdAt: date ? new Date(date) : undefined,
+    feedback: {
       isCorrect: true,
-      referenceText: 'ref',
       overallScore,
       potentialIssues,
-      phonemeErrors,
-    } as AnalysisResultData,
+      words: [],
+    },
+    referenceText: 'ref',
+    graphemeAlignment: [],
+    errors,
   });
 
   it('returns [] for null, undefined, or empty input', () => {
@@ -34,7 +46,7 @@ describe('calculateDailyFeedbackStats', () => {
   });
 
   it('calculates stats for a single entry', () => {
-    const data = [createEntry('2025-09-20T10:00:00Z', 80, ['a'], [createPhonemeError('æ', 'ə', 1)])];
+    const data = [createEntry('2025-09-20T10:00:00Z', 80, ['a'], [createError('phoneme_mispronunciation', 'æ', 'ə')])];
     const result = calculateDailyFeedbackStats(data);
     expect(result).toEqual([
       {
@@ -49,7 +61,7 @@ describe('calculateDailyFeedbackStats', () => {
   it('averages multiple entries on the same day', () => {
     const data = [
       createEntry('2025-09-20T08:00:00Z', 70, ['a']),
-      createEntry('2025-09-20T12:00:00Z', 90, ['a', 'b'], [createPhonemeError('æ', 'ə', 1)]),
+      createEntry('2025-09-20T12:00:00Z', 90, ['a', 'b'], [createError('phoneme_mispronunciation', 'æ', 'ə')]),
     ];
     const result = calculateDailyFeedbackStats(data);
     expect(result).toEqual([
@@ -65,7 +77,7 @@ describe('calculateDailyFeedbackStats', () => {
   it('handles multiple days and sorts by date', () => {
     const data = [
       createEntry('2025-09-21T10:00:00Z', 100),
-      createEntry('2025-09-20T10:00:00Z', 80, ['a'], [createPhonemeError('æ', 'ə', 1)]),
+      createEntry('2025-09-20T10:00:00Z', 80, ['a'], [createError('phoneme_mispronunciation', 'æ', 'ə')]),
       createEntry('2025-09-21T12:00:00Z', 90, ['b']),
     ];
     const result = calculateDailyFeedbackStats(data);
@@ -78,7 +90,9 @@ describe('calculateDailyFeedbackStats', () => {
   });
 
   it('handles edge case with score of 0', () => {
-    const data = [createEntry('2025-09-20T10:00:00Z', 0, ['Major'], [createPhonemeError('æ', 'ə', 1)])];
+    const data = [
+      createEntry('2025-09-20T10:00:00Z', 0, ['Major'], [createError('phoneme_mispronunciation', 'æ', 'ə')]),
+    ];
     const result = calculateDailyFeedbackStats(data);
     expect(result[0].averageScore).toBe(0);
     expect(result[0].averagePotentialIssues).toBe(1);
@@ -89,5 +103,14 @@ describe('calculateDailyFeedbackStats', () => {
     const data = [createEntry('2025-09-20T10:00:00Z', 100), createEntry('2025-09-20T11:00:00Z', 100)];
     const result = calculateDailyFeedbackStats(data);
     expect(result[0].averageScore).toBe(100);
+  });
+
+  it('handles entry with missing createdAt', () => {
+    const data = [createEntry(null, 50, ['x'], [createError('phoneme_mispronunciation', 'p', 'b')])];
+    const result = calculateDailyFeedbackStats(data);
+    expect(result[0].date.toString()).toBe('Invalid Date');
+    expect(result[0].averageScore).toBe(50);
+    expect(result[0].averagePotentialIssues).toBe(1);
+    expect(result[0].averagePhonemeErrors).toBe(1);
   });
 });

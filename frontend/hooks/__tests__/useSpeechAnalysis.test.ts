@@ -1,14 +1,20 @@
-import { AnalysisCompletedResponse, AnalysisJobStatusResponse, AnalysisResultData } from '@/types/AnalysisResultData';
+import { AudioFileObject } from '@/services/analysisService';
 import { act, renderHook } from '@testing-library/react-native';
 import useSpeechAnalysis from '../useSpeechAnalysis';
-import { AudioFileObject } from '@/services/analysisService';
+
+// --- Firebase mocks ---
+import { auth } from '@/config/firebaseConfig';
+import {
+  AnalysisCompletedResponse,
+  AnalysisError,
+  AnalysisJobStatusResponse,
+  AnalysisResultData,
+  GraphemeAlignment,
+} from '@/types/AnalysisResultData';
+import { onAuthStateChanged } from 'firebase/auth';
 
 // Mock console.error to avoid error logs in tests
 jest.spyOn(console, 'error').mockImplementation(() => {});
-
-// --- Firebase mocks (same style as ProfileScreen tests) ---
-import { auth } from '@/config/firebaseConfig';
-import { onAuthStateChanged } from 'firebase/auth';
 
 // Mock the analysis service
 jest.mock('@/services/analysisService');
@@ -37,14 +43,18 @@ jest.mock('firebase/firestore', () => ({
 // --- Mock Data ---
 const mockAnalysisResult: AnalysisResultData = {
   isCorrect: false,
-  referenceText: 'She sells seashells by the seashore.',
   overallScore: 75,
   potentialIssues: ['Slow rate', 'Imprecise consonants'],
-  phonemeErrors: [
+  words: [
     {
-      intended: 'sh',
-      given: 's',
-      position: 5,
+      word: 'She',
+      isCorrect: false,
+      startCharIndex: 0,
+      endCharIndex: 2,
+      phonemes: [
+        { phoneme: 'sh', isCorrect: false, given: 's', startCharIndex: 0, endCharIndex: 1 },
+        { phoneme: 'iː', isCorrect: true, given: 'iː', startCharIndex: 1, endCharIndex: 2 },
+      ],
     },
   ],
 };
@@ -59,7 +69,18 @@ const mockCompletedResponse: AnalysisCompletedResponse = {
   analysisId: 'test-id-123',
   status: 'completed',
   referenceText: 'She sells seashells by the seashore.',
-  result: mockAnalysisResult,
+  feedback: mockAnalysisResult,
+  graphemeAlignment: [] as GraphemeAlignment[],
+  errors: [
+    {
+      type: 'phoneme_mispronunciation',
+      wordIndex: 0,
+      phonemeIndex: 0,
+      expected: 'sh',
+      observed: 's',
+      charRange: [0, 1],
+    } as AnalysisError,
+  ],
 };
 
 const mockAudioFile: AudioFileObject = {
