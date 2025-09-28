@@ -8,31 +8,89 @@ import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/contexts/AuthContext';            
+import OnboardingTutorial from '@/components/OnboardingTutorial';
+import {
+  getHasSeenOnboarding,
+  setHasSeenOnboarding,
+} from '@/utils/OnboardingStorage';                             
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const { user, isLoading: authLoading } = useAuth();
+
+  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
+
   const { promptData, error, loading } = usePrompts();
 
+  // ---- Onboarding gate (runs whenever auth state stabilizes) ----
   useEffect(() => {
-    if (promptData) {
-      console.log('Categories loaded:', promptData);
-    }
-    if (error) {
-      console.error('Error loading categories:', error);
-    }
+    let mounted = true;
+    (async () => {
+      if (authLoading) return;
+
+      if (!user) {
+        // not logged in → skip onboarding here (handled by auth screens)
+        if (mounted) {
+          setNeedsOnboarding(false);
+          setCheckingOnboarding(false);
+        }
+        return;
+      }
+
+      const seen = await getHasSeenOnboarding(user.uid);
+      if (mounted) {
+        setNeedsOnboarding(!seen);
+        setCheckingOnboarding(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, [user, authLoading]);
+
+  // ---- Prompt data logging (unchanged) ----
+  useEffect(() => {
+    if (promptData) console.log('Categories loaded:', promptData);
+    if (error) console.error('Error loading categories:', error);
   }, [promptData, error]);
 
+  // ---- Recording modal handlers ----
   const handleOpenModal = (prompts: string[]) => {
     setSelectedCategoryPrompts(prompts);
     setModalVisible(true);
   };
-
   const handleCloseModal = () => {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
 
+  // ---- While auth or onboarding state is resolving ----
+  if (authLoading || checkingOnboarding) {
+    return (
+      <GluestackUIProvider>
+        <View style={{ flex: 1, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator />
+        </View>
+      </GluestackUIProvider>
+    );
+  }
+
+  // ---- First-time tutorial for signed-in users ----
+  if (user && needsOnboarding) {
+    return (
+      <OnboardingTutorial
+        onFinish={async () => {
+          await setHasSeenOnboarding(user.uid);
+          setNeedsOnboarding(false);
+        }}
+      />
+    );
+  }
+
+  // ---- Normal Home content ----
   return (
     <GluestackUIProvider>
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
@@ -41,21 +99,22 @@ export default function HomeScreen() {
           <View style={styles.circleOne} />
           <View style={styles.circleTwo} />
         </View>
+
         {/* Spacer to push content lower */}
         <View style={{ height: 120 }} />
-        {/* Header moved below circles */}
+
+        {/* Header */}
         <Center>
           <VStack space="sm" className="items-center">
             <Text className="text-center font-heading text-4xl">
-              Speak and get
-              {'\n'}
-              feedback!
+              Speak and get{'\n'}feedback!
             </Text>
             <Text className="text-medium text-center font-heading text-xl text-gray-900">
               Choose a category to start practising
             </Text>
           </VStack>
         </Center>
+
         <Center className="p-6">
           <VStack space="lg" className="w-full max-w-[350px]">
             {/* Illustration */}
@@ -65,36 +124,39 @@ export default function HomeScreen() {
                 style={{ width: 150, height: 150, resizeMode: 'contain' }}
               />
             </Center>
-            {/* Categories as Buttons */}
+
+            {/* Categories */}
             {loading ? (
               <View className="mt-5 flex-1 items-center justify-center">
                 <Text className="mb-3 text-sm text-gray-500">Loading prompt categories...</Text>
-                <ActivityIndicator testID='activity-indicator'/>
+                <ActivityIndicator testID="activity-indicator" />
               </View>
             ) : (
               <VStack space="md" className="w-full">
-              {promptData?.map((group) => (
-                <CategoryCard
-                  key={group.name}
-                  category={group}
-                  onPress={() => handleOpenModal(group.prompts)}
-                />
-              ))}
-            </VStack>
+                {promptData?.map((group) => (
+                  <CategoryCard
+                    key={group.name}
+                    category={group}
+                    onPress={() => handleOpenModal(group.prompts)}
+                  />
+                ))}
+              </VStack>
             )}
           </VStack>
         </Center>
       </ScrollView>
-      <AnalysisModal visible={modalVisible} onClose={handleCloseModal} prompts={selectedCategoryPrompts} />
+
+      <AnalysisModal
+        visible={modalVisible}
+        onClose={handleCloseModal}
+        prompts={selectedCategoryPrompts}
+      />
     </GluestackUIProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
+  safeArea: { flex: 1, backgroundColor: 'white' },
   circlesContainer: {
     position: 'absolute',
     zIndex: -1,
@@ -134,8 +196,5 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 6,
   },
-  bottomButtons: {
-    flexDirection: 'row',
-    gap: 12,
-  },
+  bottomButtons: { flexDirection: 'row', gap: 12 },
 });
