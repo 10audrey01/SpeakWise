@@ -1,6 +1,7 @@
 import { auth } from '@/config/firebaseConfig';
 import { AudioFileObject, getAnalysisResult, saveFeedbackResult, submitAnalysis } from '@/services/analysisService';
-import { AnalysisCompletedResponse, AnalysisResultData } from '@/types/AnalysisResultData';
+import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 
@@ -24,9 +25,12 @@ export default function useSpeechAnalysis() {
    * Submit speech for analysis and poll for results
    * @param {string} referenceText - The expected text that should match the audio
    * @param {AudioFileObject} audioFile - The audio file containing speech to be analyzed
-   * @returns {Promise<AnalysisResultData | null>} Promise resolving to analysis results or null if failed
+   * @returns {Promise<AnalysisCompletedResponse | null>} Promise resolving to analysis results or null if failed
    */
-  async function analyseSpeech(referenceText: string, audioFile: AudioFileObject): Promise<AnalysisResultData | null> {
+  async function analyseSpeech(
+    referenceText: string,
+    audioFile: AudioFileObject,
+  ): Promise<AnalysisCompletedResponse | null> {
     setIsLoading(true);
     setError(null);
 
@@ -41,18 +45,28 @@ export default function useSpeechAnalysis() {
       const submission = await submitAnalysis(referenceText, audioFile);
       const analysisId = submission.analysisId;
       const response = await pollForResult(analysisId);
-      const feedback = response.feedback;
 
-      // Save feedback in Firestore if user is logged in
-      await saveFeedbackResult(user.uid, {
+      const feedbackResult: FeedbackResultEntry = {
         analysisId,
-        feedback,
+        feedback: response.result,
         referenceText,
         graphemeAlignment: response.graphemeAlignment,
         errors: response.errors,
-      });
+      };
 
-      return feedback;
+      const completedResponse: AnalysisCompletedResponse = {
+        analysisId,
+        status: response.status,
+        result: response.result,
+        referenceText,
+        graphemeAlignment: response.graphemeAlignment,
+        errors: response.errors,
+      };
+
+      // Save feedback in Firestore if user is logged in
+      await saveFeedbackResult(user.uid, feedbackResult);
+
+      return completedResponse;
     } catch (error) {
       // console.error(error);
       setError('Failed to analyse speech.');

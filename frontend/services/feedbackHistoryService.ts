@@ -1,4 +1,3 @@
-import { AnalysisResultData } from '@/types/AnalysisResultData';
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { collection, getDocs, query, Timestamp, where } from 'firebase/firestore';
 import { db } from '../config/firebaseConfig';
@@ -24,12 +23,11 @@ export const getFeedbackHistory = async (userId: string, days: number = 7): Prom
       return {
         analysisId: doc.id,
         createdAt: data.createdAt.toDate(),
-        result: data.result.feedback as AnalysisResultData,
         feedback: data.feedback,
         referenceText: data.referenceText,
         graphemeAlignment: data.graphemeAlignment,
         errors: data.errors,
-      };
+      } as FeedbackResultEntry;
     });
   } catch (error) {
     console.error('Error getting feedback results:', error);
