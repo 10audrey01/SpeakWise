@@ -1,6 +1,7 @@
 import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from '@/types/AnalysisResultData';
 
-import { addDoc, collection, doc, serverTimestamp } from 'firebase/firestore';
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../config/firebaseConfig';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
@@ -74,12 +75,11 @@ export async function getAnalysisResult(
  * @param uid The user's UID
  * @param result The feedback result data to save
  */
-export const saveFeedbackResult = async (uid: string, result: any) => {
+export const saveFeedbackResult = async (uid: string, result: FeedbackResultEntry) => {
   try {
-    const userRef = doc(db, 'users', uid);
-    const feedbackRef = collection(userRef, 'feedbackResults');
+    const feedbackRef = collection(db, 'users', uid, 'feedback');
     await addDoc(feedbackRef, {
-      result,
+      ...result,
       createdAt: serverTimestamp(),
     });
     console.log('Feedback saved to Firebase!');

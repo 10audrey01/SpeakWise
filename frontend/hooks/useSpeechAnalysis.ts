@@ -41,13 +41,15 @@ export default function useSpeechAnalysis() {
       const submission = await submitAnalysis(referenceText, audioFile);
       const analysisId = submission.analysisId;
       const response = await pollForResult(analysisId);
-      const feedback = response.result;
+      const feedback = response.feedback;
 
       // Save feedback in Firestore if user is logged in
       await saveFeedbackResult(user.uid, {
+        analysisId,
         feedback,
         referenceText,
-        analysisId,
+        graphemeAlignment: response.graphemeAlignment,
+        errors: response.errors,
       });
 
       return feedback;

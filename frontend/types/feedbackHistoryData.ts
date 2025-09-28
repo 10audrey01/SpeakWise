@@ -1,10 +1,13 @@
-import { AnalysisResultData } from './AnalysisResultData';
+import { AnalysisError, AnalysisResultData, GraphemeAlignment } from './AnalysisResultData';
 
 // Represents a single entry in the feedback results collection
 export type FeedbackResultEntry = {
   analysisId: string;
-  createdAt: Date;
-  result: AnalysisResultData;
+  createdAt?: Date;
+  feedback: AnalysisResultData;
+  referenceText: string;
+  graphemeAlignment: GraphemeAlignment[];
+  errors: AnalysisError[];
 };
 
 // Represents aggregated feedback statistics of one day
