@@ -1,10 +1,11 @@
 // frontend/components/OnboardingTutorial.tsx
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, Platform, Pressable } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { Video, ResizeMode } from 'expo-av';
 import { Button, ButtonText } from '@/components/ui/button';
 import { setHasSeenOnboarding } from '@/utils/OnboardingStorage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
 
@@ -55,11 +56,11 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
   const [page, setPage] = useState(0);
   const pagerRef = useRef<PagerView>(null);
   const videoRefs = useRef<(Video | null)[]>([]);
+  const insets = useSafeAreaInsets();
 
   const isLast = page === slides.length - 1;
 
   const handleFinish = async () => {
-    // TODO: swap 'demo-user-id' with actual user.uid once available in this scope.
     await setHasSeenOnboarding('demo-user-id');
     onFinish();
   };
@@ -92,6 +93,16 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
 
   return (
     <View style={styles.container}>
+      {/* Exit / Close */}
+      <Pressable
+        onPress={handleFinish}
+        accessibilityLabel="Close tutorial"
+        style={{ position: 'absolute', top: insets.top + 12, left: 12, zIndex: 10, padding: 8 }}
+        testID="onboarding-exit"
+      >
+        <Text style={{ fontSize: 18 }}>✕</Text>
+      </Pressable>
+
       <PagerView
         ref={pagerRef}
         style={styles.pager}
@@ -109,6 +120,7 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
               resizeMode={ResizeMode.CONTAIN}
               isLooping
               useNativeControls
+              isMuted={Platform.OS === 'android'}
             />
             <Text style={styles.title}>{slide.title}</Text>
             <Text style={styles.description}>{slide.description}</Text>
@@ -123,8 +135,7 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
         ))}
       </View>
 
-      {/* Bottom CTA — styled like AnalysisModal buttons */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }]}>
         <Button
           variant="solid"
           className="h-auto min-h-[56px] w-full rounded-2xl bg-tertiary-500 p-4"
@@ -135,6 +146,11 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
             {isLast ? 'Start Practising' : 'Next'}
           </ButtonText>
         </Button>
+        {!isLast && (
+          <Pressable onPress={handleFinish} style={{ marginTop: 12, alignSelf: 'center' }}>
+            <Text style={{ textDecorationLine: 'underline' }}>Skip tutorial</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -152,7 +168,6 @@ const styles = StyleSheet.create({
   activeDot: { backgroundColor: '#000' },
   bottomBar: {
     paddingHorizontal: 20,
-    paddingBottom: 24,
     paddingTop: 8,
     backgroundColor: 'white',
   },

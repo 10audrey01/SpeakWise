@@ -81,12 +81,14 @@ export default function HomeScreen() {
   // First-time tutorial for signed-in users
   if (user && needsOnboarding) {
     return (
-      <OnboardingTutorial
-        onFinish={async () => {
-          await setHasSeenOnboarding(user.uid);
-          setNeedsOnboarding(false);
-        }}
-      />
+      <GluestackUIProvider>
+        <OnboardingTutorial
+          onFinish={async () => {
+            await setHasSeenOnboarding(user.uid);
+            setNeedsOnboarding(false);
+          }}
+        />
+      </GluestackUIProvider>
     );
   }
 
