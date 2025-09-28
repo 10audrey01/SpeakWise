@@ -1,26 +1,44 @@
 // __tests__/HighlightedText.test.tsx
-import { PhonemeError } from '@/types/AnalysisResultData';
+import { AnalysisError, GraphemeAlignment } from '@/types/AnalysisResultData';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { HighlightedText } from '../HighlightedText';
 
 describe('HighlightedText', () => {
   const text = 'The quick fox';
-  const phonemes = ['th_v', 'e', 'k', 'w', 'i', 'k', 'f', 'o', 'k', 's']; // simple alignment
+
+  // minimal phoneme alignment covering "quick"
+  const graphemeAlignment: GraphemeAlignment[] = [
+    {
+      wordIndex: 1,
+      phonemeIndex: 3,
+      phoneme: 'k',
+      isCorrect: false,
+      given: 'g',
+      charRange: [4, 5], // "q"
+      graphemes: 'q',
+    },
+  ];
 
   it('renders the plain text without errors', () => {
-    const { getByText } = render(<HighlightedText text={text} phonemeTranscription={phonemes} />);
-
+    const { getByText } = render(<HighlightedText text={text} errors={[]} graphemeAlignment={[]} />);
     expect(getByText('The quick fox')).toBeTruthy();
   });
 
   it('highlights incorrect phoneme in target mode', () => {
-    const errors: PhonemeError[] = [
-      { position: 3, intended: 'k', given: 'g' }, // phoneme at index 3 should map to "q"
+    const errors: AnalysisError[] = [
+      {
+        type: 'phoneme_mispronunciation',
+        wordIndex: 1,
+        phonemeIndex: 3,
+        expected: 'k',
+        observed: 'g',
+        charRange: [4, 5],
+      },
     ];
 
     const { getByText } = render(
-      <HighlightedText text={text} phonemeTranscription={phonemes} errors={errors} mode="target" />,
+      <HighlightedText text={text} graphemeAlignment={graphemeAlignment} errors={errors} mode="target" />,
     );
 
     // target mode highlights characters in red
@@ -29,10 +47,19 @@ describe('HighlightedText', () => {
   });
 
   it('shows the given phoneme in spoken mode', () => {
-    const errors: PhonemeError[] = [{ position: 3, intended: 'k', given: 'g' }];
+    const errors: AnalysisError[] = [
+      {
+        type: 'phoneme_mispronunciation',
+        wordIndex: 1,
+        phonemeIndex: 3,
+        expected: 'k',
+        observed: 'g',
+        charRange: [4, 5],
+      },
+    ];
 
     const { getByText } = render(
-      <HighlightedText text={text} phonemeTranscription={phonemes} errors={errors} mode="spoken" />,
+      <HighlightedText text={text} graphemeAlignment={graphemeAlignment} errors={errors} mode="spoken" />,
     );
 
     // spoken mode should replace with the given phoneme "g"
@@ -41,7 +68,7 @@ describe('HighlightedText', () => {
   });
 
   it('handles no phoneme transcription gracefully', () => {
-    const { getByText } = render(<HighlightedText text={text} />);
+    const { getByText } = render(<HighlightedText text={text} errors={[]} graphemeAlignment={[]} />);
     expect(getByText('The quick fox')).toBeTruthy();
   });
 });

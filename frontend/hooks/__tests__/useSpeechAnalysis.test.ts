@@ -69,7 +69,7 @@ const mockCompletedResponse: AnalysisCompletedResponse = {
   analysisId: 'test-id-123',
   status: 'completed',
   referenceText: 'She sells seashells by the seashore.',
-  feedback: mockAnalysisResult,
+  result: mockAnalysisResult,
   graphemeAlignment: [] as GraphemeAlignment[],
   errors: [
     {
@@ -113,7 +113,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
     let analysisResult: AnalysisResultData | null = null;
 
     await act(async () => {
-      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      const completedResponse = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(analysisResult).toBe(null);
@@ -135,7 +136,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
 
     let analysisResult: AnalysisResultData | null = null;
     await act(async () => {
-      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      const completedResponse = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
@@ -158,7 +160,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
 
     let analysisResult: AnalysisResultData | null = null;
     await act(async () => {
-      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      const completedResponse = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
@@ -194,7 +197,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
       for (let i = 0; i < 4; i++) {
         await jest.advanceTimersByTimeAsync(1000);
       }
-      analysisResult = await promise;
+      const completedResponse = await promise;
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockGetAnalysisResult).toHaveBeenCalledTimes(5);
@@ -222,7 +226,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
 
       // Fast-forward through all 30 polling attempts (30 seconds)
       await jest.advanceTimersByTimeAsync(30000);
-      analysisResult = await promise;
+      const completedResponse = await promise;
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockGetAnalysisResult).toHaveBeenCalledTimes(30); // MAX_POLL_ATTEMPTS
