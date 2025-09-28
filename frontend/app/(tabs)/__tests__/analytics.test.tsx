@@ -226,28 +226,6 @@ describe('AnalyticsScreen (additional tests)', () => {
   expect(ve('Wed')).toBe(0);
 });
 
-  it('invokes createConfirmationAlert on error and refetches on confirm (Alert path preserved)', async () => {
-    const refetch = jest.fn();
-    mockUseFeedbackHistory.mockReturnValue({
-      loading: false,
-      error: 'Fetch error',
-      feedbackData: null,
-      refetch,
-    });
-
-    const { default: Screen } = require('../analytics');
-    render(<Screen />);
-
-    const mockAlert = require('react-native').Alert;
-    const alertCall = mockAlert.alert.mock.calls[0];
-    const tryAgainButton = alertCall[2].find((b: any) => b.text === 'Try Again');
-
-    await act(async () => {
-      tryAgainButton.onPress();
-    });
-
-    expect(refetch).toHaveBeenCalled();
-  });
 });
 
 

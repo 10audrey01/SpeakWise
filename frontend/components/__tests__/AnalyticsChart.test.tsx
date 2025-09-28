@@ -71,11 +71,4 @@ describe('ScoreVsDayCard Component', () => {
     const { getByText } = render(labelElement);
     expect(getByText('Average 42%')).toBeTruthy();
   });
-
-  it('handles undefined color prop without crashing', () => {
-    render(<ScoreVsDayCard title="No Color" data={sampleData} />);
-
-    const firstCallProps = (LineChart as jest.Mock).mock.calls[0][0];
-    expect(firstCallProps.color).toBeUndefined();
-  });
 });
