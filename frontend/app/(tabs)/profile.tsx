@@ -9,10 +9,6 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
 
-// import FeedbackHistoryModal from '@/components/FeedbackHistoryModal';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '@/navigation/RootStack';
 import { useRouter } from 'expo-router';
 
 const router = useRouter();
@@ -186,7 +182,7 @@ export default function ProfileScreen() {
               />
               <CustomButton
                 text="Feedback History"
-                onPress={() => router.push('/FeedbackHistoryModal')}
+                onPress={() => router.push('/FeedbackHistoryScreen')}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
               />
@@ -202,7 +198,6 @@ export default function ProfileScreen() {
           </Center>
         </View>
       </ScrollView>
-      {/* <FeedbackHistoryModal visible={modalVisible} onClose={handleCloseModal} feedbacks={[]} /> */}
     </GluestackUIProvider>
   );
 }

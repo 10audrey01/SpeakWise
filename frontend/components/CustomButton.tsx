@@ -5,12 +5,14 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 type CustomButtonProps = {
-  text: string;
+  text?: string; // allow either "text" or "title"
+  title?: string; // alias for text
   onPress?: () => void;
   pressedBg: string;
   defaultBg: string;
   textClassName?: string;
-  iconName?: SFSymbol; // just pass the name of the icon
+  iconName?: SFSymbol;
+  className?: string;
 };
 
 function getTextColorFromClass(className: string) {
@@ -21,19 +23,22 @@ function getTextColorFromClass(className: string) {
 
 export default function CustomButton({
   text,
+  title,
   onPress,
   pressedBg,
   defaultBg,
   textClassName = 'font-medium text-lg text-gray-700',
   iconName,
+  className,
 }: CustomButtonProps) {
+  const label = text ?? title ?? '';
   const color = getTextColorFromClass(textClassName);
 
   return (
     <Pressable
       android_ripple={{ color: '#e5e5e5' }}
       onPress={onPress}
-      className="w-full rounded-xl"
+      className={'w-full rounded-xl' + (className ? ` ${className}` : '')}
       style={{
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -50,7 +55,9 @@ export default function CustomButton({
             paddingHorizontal: 16,
           }}
         >
-          <Text className={textClassName} allowFontScaling={true} style={{ flex: 1 }}>{text}</Text>
+          <Text className={textClassName} allowFontScaling={true} style={{ flex: 1 }}>
+            {label}
+          </Text>
           {iconName && <IconSymbol name={iconName} size={28} color={color} style={{ marginLeft: 8 }} />}
         </View>
       )}
