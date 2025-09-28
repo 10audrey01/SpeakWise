@@ -57,7 +57,7 @@ export type AnalysisCompletedResponse = {
   analysisId: string;
   status: string;
   referenceText: string;
-  feedback: AnalysisResultData;
+  result: AnalysisResultData;
   graphemeAlignment: GraphemeAlignment[];
   errors: AnalysisError[];
 };

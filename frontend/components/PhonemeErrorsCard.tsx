@@ -1,46 +1,41 @@
-import React, { useCallback } from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAudioPlayer } from 'expo-audio';
-import { View } from 'react-native';
-import { AnalysisResultData, PhonemeError } from '../types/AnalysisResultData';
+import React, { useCallback } from 'react';
+import { Text, View } from 'react-native';
+import { AnalysisCompletedResponse, AnalysisError } from '../types/AnalysisResultData';
 import { phonemeAudios } from '../utils/PhonemeUtils';
-import { Button, ButtonText } from './ui/button';
-import { HighlightedText } from './HighlightedText';
 import { CustomCard, CustomCardText } from './CustomCard';
-import { Text } from 'react-native';
+import { HighlightedText } from './HighlightedText';
+import { Button, ButtonText } from './ui/button';
 
 /**
- * Filter out duplicate phoneme errors based on intended and given values.
- * @param errors - Array of phoneme errors to filter.
- * @returns Array of unique phoneme errors.
+ * Filter out duplicate errors based on expected and observed values.
+ * @param errors - Array of errors to filter.
+ * @returns Array of unique errors.
  */
-const getUniquePhonemeErrors = (errors: PhonemeError[]): PhonemeError[] => {
-  const addedErrors = new Set<string>();
+const getUniqueErrors = (errors: AnalysisError[]): AnalysisError[] => {
+  const added = new Set<string>();
   return errors.filter((error) => {
-    const key = `${error.intended}-${error.given}-${error.position}`;
-    if (addedErrors.has(key)) {
+    const key = `${error.expected}-${error.observed}-${error.phonemeIndex}`;
+    if (added.has(key)) {
       return false;
     }
-    addedErrors.add(key);
+    added.add(key);
     return true;
   });
 };
 
 /**
  * PhonemeErrorsCard component displays a card of unique phoneme errors in the format:
- * • "given" instead of "intended"
+ * • "observed" instead of "expected"
  * Target:
  * [reference text]
  * You:
  * [user's spoken text]
- *
- * @param param0 - The props for the component.
- * @returns The rendered component.
  */
-export default function PhonemeErrorsCard({ analysisResultData }: { analysisResultData: AnalysisResultData }) {
-  // Create players for all phonemes in mapping
+export default function PhonemeErrorsCard({ analysis }: { analysis: AnalysisCompletedResponse }) {
   const player = useAudioPlayer();
-  const uniqueErrors = getUniquePhonemeErrors(analysisResultData.phonemeErrors);
+  const uniqueErrors = getUniqueErrors(analysis.errors);
 
   const playPhonemeSound = useCallback(
     (phoneme: string) => {
@@ -59,7 +54,7 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
       {uniqueErrors.map((error, index) => (
         <View key={index} className="mb-3 flex flex-col gap-2">
           <CustomCardText
-            text={`\u2022 "${error.given}" instead of "${error.intended}" (at position ${error.position})`}
+            text={`\u2022 "${error.observed}" instead of "${error.expected}" (word ${error.wordIndex + 1}, phoneme ${error.phonemeIndex + 1})`}
           />
           <Button
             size="sm"
@@ -68,12 +63,12 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
             className="-mt-2 mb-3 h-auto flex-row items-center self-start px-3 py-1"
             style={{ backgroundColor: '#512888', minWidth: 75 }}
             onPress={() => {
-              console.log(`Coach button clicked for error: given="${error.given}", intended="${error.intended}"`);
-              playPhonemeSound(error.intended);
+              console.log(`Coach button clicked for error: observed="${error.observed}", expected="${error.expected}"`);
+              playPhonemeSound(error.expected);
             }}
           >
             <View className="items-center justify-center">
-              <ButtonText className="text-base font-semibold text-white">{`"${error.intended}"`}</ButtonText>
+              <ButtonText className="text-base font-semibold text-white">{`"${error.expected}"`}</ButtonText>
             </View>
             <View className="ml-2">
               <FontAwesome name="volume-up" size={15} color="white" />
@@ -85,9 +80,9 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
       <CustomCardText text="Target:" />
       <Text className="mb-6 text-lg tracking-wide text-typography-700">
         <HighlightedText
-          text={analysisResultData.referenceText}
-          phonemeTranscription={analysisResultData.phonemeTranscription}
-          errors={uniqueErrors}
+          text={analysis.referenceText}
+          errors={analysis.errors}
+          graphemeAlignment={analysis.graphemeAlignment}
           mode="target"
         />
       </Text>
@@ -95,9 +90,9 @@ export default function PhonemeErrorsCard({ analysisResultData }: { analysisResu
       <CustomCardText text="You:" />
       <Text className="mb-2 text-lg tracking-wide text-typography-700">
         <HighlightedText
-          text={analysisResultData.referenceText}
-          phonemeTranscription={analysisResultData.phonemeTranscription}
-          errors={uniqueErrors}
+          text={analysis.referenceText}
+          errors={analysis.errors}
+          graphemeAlignment={analysis.graphemeAlignment}
           mode="spoken"
         />
       </Text>

@@ -1,8 +1,10 @@
 import CenteredCard from '@/components/CenteredCard';
 import { HighlightedText } from '@/components/HighlightedText';
+import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
 import { Button, ButtonText } from '@/components/ui/button';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
+import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
+import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -13,11 +15,9 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
+import { CustomCard, CustomCardText } from './CustomCard';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
-import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
-import { CustomCard, CustomCardText } from './CustomCard';
-import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -45,7 +45,7 @@ export default function AnalysisModal({
   const insets = useSafeAreaInsets();
   const { analyseSpeech, isLoading, error } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState<boolean>(false);
-  const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
+  const [speechResult, setSpeechResult] = useState<AnalysisCompletedResponse | null>(null);
   const [promptCounter, setPromptCounter] = useState<number>(0);
   const [currentPrompt, setCurrentPrompt] = useState<string>('');
 
@@ -386,7 +386,7 @@ export default function AnalysisModal({
         {/* Results */}
         {showNext && speechResult && (
           <>
-            {speechResult.isCorrect ? (
+            {speechResult.result.isCorrect ? (
               // Success (perfect pronunciation)
               <>
                 <CenteredCard>
@@ -395,7 +395,7 @@ export default function AnalysisModal({
                   </Text>
                   <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
 
-                  <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
+                  <SemiCircleProgressBar score={speechResult.result.overallScore} size={220} strokeWidth={14} />
 
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
                   <Button
@@ -419,25 +419,25 @@ export default function AnalysisModal({
                     Your feedback:
                   </Text>
 
-                  <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
+                  <SemiCircleProgressBar score={speechResult.result.overallScore} size={200} strokeWidth={14} />
 
                   <HighlightedText
                     className="text-center font-heading text-3xl"
                     text={speechResult.referenceText}
-                    phonemeTranscription={speechResult.phonemeTranscription}
-                    errors={speechResult.phonemeErrors}
+                    errors={speechResult.errors}
+                    graphemeAlignment={speechResult.graphemeAlignment}
                     mode="target"
                   />
                 </CenteredCard>
 
                 <CenteredCard>
                   <CustomCard title="Potential Issues">
-                    {speechResult.potentialIssues.map((issue, index) => (
+                    {speechResult.result.potentialIssues.map((issue, index) => (
                       <CustomCardText key={index} text={`\u2022 ${issue}`} />
                     ))}
                   </CustomCard>
 
-                  <PhonemeErrorsCard analysisResultData={speechResult} />
+                  <PhonemeErrorsCard analysis={speechResult} />
 
                   <Button
                     size="md"
