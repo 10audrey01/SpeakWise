@@ -1,12 +1,14 @@
-import React from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useRef } from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
 interface ScoreVsDayCardProps {
   title: string;
   data: { value: number; label: string }[];
   color?: string;
-
+  dateRange: string;
+  unit: string;
 }
 
 export default function ScoreVsDayCard({ 
@@ -17,26 +19,30 @@ export default function ScoreVsDayCard({
   
   const maxDataValue = Math.max(...data.map(item => item.value));
   // Set max value with some padding
-  const maxValue = Math.min(Math.ceil(maxDataValue + 25), 100);
-  
+  const maxValue = Math.min(Math.ceil(maxDataValue + 10), 100);
   
   return (
     <View style={styles.card}>
-      <Text className= "text-center font-heading text-2xl mb-8">{title}</Text>
+      <Text className="mb-8 text-center font-heading text-2xl">{title}</Text>
         {/* rotated y-axis label */}
         <View style={styles.chartContainer}>
         <View style={styles.yAxisContainer}>
-          <Text className="text-center font-body text-1xl"style={styles.yAxisLabel}>Percent (%)</Text>
+          <Text className="text-1xl text-center font-body" style={styles.yAxisLabel}>
+            {unit}
+          </Text>
         </View>
         <View style={styles.chartWrapper}>
           <LineChart
-            data={data}
+            data={filteredData}
+            scrollRef={ref}
+            showScrollIndicator
             curved
             thickness={6}
             color={color}
             hideDataPoints
             hideRules
-            yAxisLabelSuffix="%"
+            rotateLabel
+            yAxisLabelSuffix={unit === 'Percent (%)' ? '%' : ''}
             yAxisLabelWidth={35} // Reduced width
             noOfSections={3}
             maxValue={maxValue}
@@ -48,7 +54,7 @@ export default function ScoreVsDayCard({
             pointerStripUptoDataPoint: true,
             activatePointersOnLongPress: true,
             autoAdjustPointerLabelPosition: true,
-            showPointerStrip:false,
+              showPointerStrip: false,
             strokeDashArray: [2, 5],
             pointerColor: '#0096C7',
             radius: 7,
@@ -56,21 +62,21 @@ export default function ScoreVsDayCard({
             pointerLabelHeight: 120,
             pointerLabelComponent: (items: { value: any }[]) => {
                 const v = Math.round(items[0]?.value ?? 0);
-                const text = `Average ${v}%`;
+                const text = `Average ${v}${unit === 'Percent (%)' ? '%' : ''}`;
                 // Calculate approximate width based on text length
                 const textWidth = text.length * 8; // Rough calculation
                 return (
-                <View style={{
+                  <View
+                    style={{
                     height: 24,
                     width: textWidth, // Dynamic width
                     backgroundColor: '#000000',
                     borderRadius: 4,
                     justifyContent: 'center',
                     alignItems: 'center',
-                }}>
-                    <Text style={{ color: 'white', fontWeight: '400', fontSize: 12 }}>
-                    {text}
-                    </Text>
+                    }}
+                  >
+                    <Text style={{ color: 'white', fontWeight: '400', fontSize: 12 }}>{text}</Text>
                 </View>
                 );
             },
@@ -78,8 +84,9 @@ export default function ScoreVsDayCard({
           />
       </View>
       </View>
-      <Text className= "text-center font-body text-1xl" style={styles.xAxisLabel}>Day</Text>
-      
+      <Text className="text-1xl text-center font-body" style={styles.xAxisLabel}>
+        Day
+      </Text>
     </View>
   );
 }
