@@ -14,15 +14,6 @@ export default function HomeScreen() {
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
   const { promptData, error, loading } = usePrompts();
 
-  useEffect(() => {
-    if (promptData) {
-      console.log('Categories loaded:', promptData);
-    }
-    if (error) {
-      console.error('Error loading categories:', error);
-    }
-  }, [promptData, error]);
-
   const handleOpenModal = (prompts: string[]) => {
     setSelectedCategoryPrompts(prompts);
     setModalVisible(true);
