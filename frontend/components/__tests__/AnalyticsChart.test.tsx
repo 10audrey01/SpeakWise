@@ -26,7 +26,7 @@ describe('ScoreVsDayCard Component', () => {
 
   it('renders the title and axis labels', () => {
     const { getByText } = render(
-      <ScoreVsDayCard title="Average Score vs Day" data={sampleData} color="#5B8DEF" />
+      <ScoreVsDayCard title="Average Score vs Day" data={sampleData} color="#5B8DEF" dateRange='7 Days' unit="Percent (%)"/>
     );
 
     expect(getByText('Average Score vs Day')).toBeTruthy();
@@ -35,7 +35,7 @@ describe('ScoreVsDayCard Component', () => {
   });
 
   it('passes key props to LineChart', () => {
-    render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" />);
+    render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" dateRange='7 Days' unit="Percent (%)"/>);
 
     expect(LineChart).toHaveBeenCalledTimes(1);
     const firstCallProps = (LineChart as jest.Mock).mock.calls[0][0];
@@ -49,7 +49,7 @@ describe('ScoreVsDayCard Component', () => {
     expect(firstCallProps.yAxisLabelWidth).toBe(35);
     expect(firstCallProps.noOfSections).toBe(3);
     const maxDataValue = Math.max(...sampleData.map(d => d.value));
-    const expectedMaxValue = Math.min(Math.ceil(maxDataValue + 25), 100);
+    const expectedMaxValue = Math.min(Math.ceil(maxDataValue + 10), 100);
     expect(firstCallProps.maxValue).toBe(expectedMaxValue);
     expect(firstCallProps.xAxisThickness).toBe(0);
     expect(firstCallProps.yAxisThickness).toBe(0);
@@ -58,7 +58,7 @@ describe('ScoreVsDayCard Component', () => {
   });
 
   it('renders dynamic pointer label content with correct percentage', () => {
-    render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" />);
+    render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" dateRange='7 Days' unit="Percent (%)"/>);
 
     const firstCallProps = (LineChart as jest.Mock).mock.calls[0][0];
     expect(firstCallProps.pointerConfig).toBeTruthy();
