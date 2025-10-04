@@ -11,11 +11,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 import AnalyticsChart from '@/components/AnalyticsChart';
+import { Picker } from '@react-native-picker/picker';
 
 export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
   const { feedbackData, loading, error, refetch } = useFeedbackHistory();
   const [dailyStats, setDailyStats] = useState<DailyFeedbackStats[]>([]);
+  const [dateRange, setDateRange] = useState('7 Days');
 
   // TODO: Implement graphs (dailyStats currently a list of type DailyFeedbackStats)
   useEffect(() => {
@@ -42,33 +44,41 @@ export default function AnalyticsScreen() {
     });
 
   // Prepare chart data from dailyStats
-const prepareChartData = (
-  stats: DailyFeedbackStats[],
-  dataKey: keyof DailyFeedbackStats,
-  now: Date = new Date() // injectable clock for tests
-) => {
-  const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const prepareChartData = (
+    stats: DailyFeedbackStats[],
+    dataKey: keyof DailyFeedbackStats,
+    now: Date = new Date(), // injectable clock for tests
+  ) => {
+    // Normalize date -> yyyy-mm-dd string for consistent comparison
+    const toKey = (d: Date) => d.toISOString().slice(0, 10);
 
-  // map JS getDay() (Sun=0..Sat=6) -> Mon-first (Mon=0..Sun=6)
-  const toMonFirst = (d: Date) => (d.getDay() + 6) % 7;
+    // Index stats by date
+    const sums: Record<string, number> = {};
+    const counts: Record<string, number> = {};
 
-  const todayIdx = toMonFirst(now);
-  const sums = Array(7).fill(0);
-  const counts = Array(7).fill(0);
+    for (const s of stats) {
+      const key = toKey(s.date);
+      const v = Number(s[dataKey] ?? 0);
+      if (!Number.isFinite(v)) continue;
+      sums[key] = (sums[key] ?? 0) + v;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
 
-  for (const s of stats) {
-    const idx = toMonFirst(s.date);
-    const v = Number(s[dataKey] ?? 0);
-    if (!Number.isFinite(v)) continue;
-    sums[idx] += v;
-    counts[idx] += 1;
-  }
+    // Generate the past 28 days (including today)
+    const result = [];
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const key = toKey(d);
 
-  return weekdayLabels.map((label, i) => ({
-    label: i === todayIdx ? 'Today' : label,
-    value: counts[i] ? sums[i] / counts[i] : 0,
-  }));
-};
+      result.push({
+        label: i === 0 ? 'Today' : `${d.getDate()}/${d.getMonth() + 1}`,
+        value: counts[key] ? sums[key] / counts[key] : 0,
+      });
+    }
+
+    return result;
+  };
 
   // Watch for updates to error state from useFeedbackHistory
   useEffect(() => {
@@ -77,18 +87,8 @@ const prepareChartData = (
     }
   }, [loading, error]);
 
-
-  
-
   return (
     <GluestackUIProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-        {/* Decorative circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
-        </View>
-        {/* Loading, error, and success state */}
         {loading ? (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
@@ -97,6 +97,10 @@ const prepareChartData = (
         ) : (
           // Main content
           <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
+            <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
+              <View style={styles.circleOne} />
+              <View style={styles.circleTwo} />
+            </View>
             <Center>
               <VStack space="sm" className="items-center">
                 <Text className="text-center font-heading text-3xl">Performance</Text>
@@ -104,16 +108,56 @@ const prepareChartData = (
                   View your performance over time
                 </Text>
               </VStack>
+              <View
+                className="rounded-xl"
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  marginTop: 10,
+                  backgroundColor: '#F880A1',
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.25,
+                  shadowRadius: 3.84,
+                  elevation: 5,
+                }}
+              >
+                <Picker
+                  prompt="Select Statistic Range"
+                  selectedValue={dateRange}
+                  onValueChange={(itemValue) => setDateRange(itemValue)}
+                  style={{ flex: 1, maxWidth: 200}}
+                >
+                  <Picker.Item label="Last 7 Days" value="7 Days" />
+                  <Picker.Item label="Last 14 Days" value="14 Days"  />
+                  <Picker.Item label="Last 21 Days" value="21 Days"  />
+                  <Picker.Item label="Last 28 Days" value="28 Days"  />
+                </Picker>
+              </View>
             </Center>
-            <AnalyticsChart title={'Average Score vs Day'} data={prepareChartData(dailyStats, 'averageScore')} color={'#512888'}> 
-            </AnalyticsChart>
-            <AnalyticsChart title={'Average Issues vs Day'} data={prepareChartData(dailyStats, 'averagePotentialIssues')} color={'#F880A1'}>
-            </AnalyticsChart>
-            <AnalyticsChart title={'Average Errors vs Day'} data={prepareChartData(dailyStats, 'averagePhonemeErrors')} color={'#FFCC01'}>
-            </AnalyticsChart>
+            <AnalyticsChart
+              title={'Average Score vs Day'}
+              data={prepareChartData(dailyStats, 'averageScore')}
+              color={'#512888'}
+              dateRange={dateRange}
+              unit="Percent (%)"
+            ></AnalyticsChart>
+            <AnalyticsChart
+              title={'Average Issues vs Day'}
+              data={prepareChartData(dailyStats, 'averagePotentialIssues')}
+              color={'#F880A1'}
+              dateRange={dateRange}
+              unit="Issues"
+            ></AnalyticsChart>
+            <AnalyticsChart
+              title={'Average Errors vs Day'}
+              data={prepareChartData(dailyStats, 'averagePhonemeErrors')}
+              color={'#FFCC01'}
+              dateRange={dateRange}
+              unit="Errors"
+            ></AnalyticsChart>
           </ScrollView>
         )}
-      </SafeAreaView>
     </GluestackUIProvider>
   );
 }
@@ -125,7 +169,7 @@ const styles = StyleSheet.create({
   },
   circlesContainer: {
     position: 'absolute',
-    zIndex: 2,
+    zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
