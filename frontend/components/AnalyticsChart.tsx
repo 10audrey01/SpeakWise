@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
@@ -13,10 +13,12 @@ interface ScoreVsDayCardProps {
 
 export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: ScoreVsDayCardProps) {
   const ref = useRef<any>(null);
+  const [isAtEnd, setIsAtEnd] = useState<boolean>(false);
 
   const seeToday = () => {
     ref.current?.scrollToEnd();
-  }
+    setIsAtEnd(true);
+  };
   // Filter data based on selected date range
   const getFilteredData = () => {
     const days = parseInt(dateRange.split(' ')[0]);
@@ -27,6 +29,13 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
   const maxDataValue = Math.max(...filteredData.map((item) => item.value));
   // Set max value with some padding
   const maxValue = Math.min(Math.ceil(maxDataValue + 10), 100);
+
+  // Handle scroll to detect if at the end to disable the scroll button
+  const handleScroll = (event: any) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const isEnd = contentOffset.x >= contentSize.width - layoutMeasurement.width - 10;
+    setIsAtEnd(isEnd);
+  };
 
   return (
     <View style={styles.card}>
@@ -56,6 +65,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
             xAxisThickness={0}
             yAxisThickness={0}
             showVerticalLines
+            onScroll={handleScroll}
             verticalLinesColor="rgba(0,0,0,0.08)"
             pointerConfig={{
               pointerStripUptoDataPoint: true,
@@ -90,13 +100,11 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
             }}
           />
         </View>
-        <Pressable onPress={() => seeToday()}>
+        <Pressable disabled={isAtEnd} onPress={() => seeToday()}>
           {({ pressed }) => (
-          <View
-            style={[styles.arrowContainer, { opacity: pressed ? 0.6 : 1 }]}
-          >
-            <Ionicons name="chevron-forward" size={32} color="white" />
-          </View>
+            <View style={[styles.arrowContainer, { opacity: pressed ? 0.6 : 1 }, { opacity: isAtEnd ? 0.3 : 1 }]}>
+              <Ionicons name="chevron-forward" size={32} color="white" />
+            </View>
           )}
         </Pressable>
       </View>
@@ -145,8 +153,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', // centers rotated text in this column
     overflow: 'visible',
     width: 30, // Reduced width
-    marginLeft:0,
-    paddingLeft:0,
+    marginLeft: 0,
+    paddingLeft: 0,
   },
   buttonContainer: {
     flexDirection: 'row',

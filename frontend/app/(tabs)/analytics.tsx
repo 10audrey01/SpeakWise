@@ -12,6 +12,9 @@ import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 import AnalyticsChart from '@/components/AnalyticsChart';
 import { Picker } from '@react-native-picker/picker';
+import RNPickerSelect from 'react-native-picker-select';
+import { Icon } from '@/components/ui/icon';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 
 export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
@@ -89,75 +92,82 @@ export default function AnalyticsScreen() {
 
   return (
     <GluestackUIProvider>
-        {loading ? (
-          <CenteredCard centerStyle="flex-1">
-            <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
-            <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
-          </CenteredCard>
-        ) : (
-          // Main content
-          <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
-            <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
-              <View style={styles.circleOne} />
-              <View style={styles.circleTwo} />
-            </View>
-            <Center>
-              <VStack space="sm" className="items-center">
-                <Text className="text-center font-heading text-3xl">Performance</Text>
-                <Text className="text-medium text-center font-heading text-gray-900">
-                  View your performance over time
-                </Text>
-              </VStack>
-              <View
-                className="rounded-xl"
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  marginTop: 10,
-                  backgroundColor: '#F880A1',
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.25,
-                  shadowRadius: 3.84,
-                  elevation: 5,
-                }}
+      {loading ? (
+        <CenteredCard centerStyle="flex-1">
+          <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
+          <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+        </CenteredCard>
+      ) : (
+        // Main content
+        <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
+          <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
+            <View style={styles.circleOne} />
+            <View style={styles.circleTwo} />
+          </View>
+          <Center>
+            <VStack space="sm" className="items-center">
+              <Text className="text-center font-heading text-3xl">Performance</Text>
+              <Text className="text-medium text-center font-heading text-gray-900">
+                View your performance over time
+              </Text>
+            </VStack>
+            <View
+              className="rounded-xl"
+              style={{
+                width: 140,
+                flexDirection: 'row',
+                justifyContent: 'center',
+                marginTop: 10,
+                backgroundColor: '#F880A1',
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+                elevation: 5,
+              }}
+            >
+              <RNPickerSelect
+                onValueChange={(itemValue) => setDateRange(itemValue)}
+                items={[
+                  { label: 'Last 7 Days', value: '7 Days' },
+                  { label: 'Last 14 Days', value: '14 Days' },
+                  { label: 'Last 21 Days', value: '21 Days' },
+                  { label: 'Last 28 Days', value: '28 Days' },
+                ]}
+                itemKey={dateRange}
+                value={dateRange}
+                placeholder={{ label: 'Select Statistic Range', value: dateRange }}
               >
-                <Picker
-                  prompt="Select Statistic Range"
-                  selectedValue={dateRange}
-                  onValueChange={(itemValue) => setDateRange(itemValue)}
-                  style={{ flex: 1, maxWidth: 200}}
-                >
-                  <Picker.Item label="Last 7 Days" value="7 Days" />
-                  <Picker.Item label="Last 14 Days" value="14 Days"  />
-                  <Picker.Item label="Last 21 Days" value="21 Days"  />
-                  <Picker.Item label="Last 28 Days" value="28 Days"  />
-                </Picker>
-              </View>
-            </Center>
-            <AnalyticsChart
-              title={'Average Score vs Day'}
-              data={prepareChartData(dailyStats, 'averageScore')}
-              color={'#512888'}
-              dateRange={dateRange}
-              unit="Percent (%)"
-            ></AnalyticsChart>
-            <AnalyticsChart
-              title={'Average Issues vs Day'}
-              data={prepareChartData(dailyStats, 'averagePotentialIssues')}
-              color={'#F880A1'}
-              dateRange={dateRange}
-              unit="Issues"
-            ></AnalyticsChart>
-            <AnalyticsChart
-              title={'Average Errors vs Day'}
-              data={prepareChartData(dailyStats, 'averagePhonemeErrors')}
-              color={'#FFCC01'}
-              dateRange={dateRange}
-              unit="Errors"
-            ></AnalyticsChart>
-          </ScrollView>
-        )}
+                <View className="w-[120px] flex-row items-center justify-between py-2">
+                  <Text className="text-body ml-2 text-black">Last {dateRange}</Text>
+                  <IconSymbol name={'chevron.down'} size={24} color={'black'} style={{ marginLeft: 8 }} />
+                </View>
+              </RNPickerSelect>
+            </View>
+          </Center>
+          <AnalyticsChart
+            title={'Average Score vs Day'}
+            data={prepareChartData(dailyStats, 'averageScore')}
+            color={'#512888'}
+            dateRange={dateRange}
+            unit="Percent (%)"
+          ></AnalyticsChart>
+          <AnalyticsChart
+            title={'Average Issues vs Day'}
+            data={prepareChartData(dailyStats, 'averagePotentialIssues')}
+            color={'#F880A1'}
+            dateRange={dateRange}
+            unit="Issues"
+          ></AnalyticsChart>
+          <AnalyticsChart
+            title={'Average Errors vs Day'}
+            data={prepareChartData(dailyStats, 'averagePhonemeErrors')}
+            color={'#FFCC01'}
+            dateRange={dateRange}
+            unit="Errors"
+          ></AnalyticsChart>
+        </ScrollView>
+      )}
     </GluestackUIProvider>
   );
 }
