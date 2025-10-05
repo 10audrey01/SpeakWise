@@ -41,7 +41,16 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AuthProvider>
         <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="(tabs)"
+            options={{
+              headerShown: false,
+              // These two lines supply the text used for the iOS back button on subsequent screens
+              title: 'Profile',
+              headerBackTitle: 'Profile',
+            }}
+          />
+          <Stack.Screen name="FeedbackHistoryScreen" />
           <Stack.Screen name="+not-found" />
         </Stack>
         <StatusBar style="auto" />

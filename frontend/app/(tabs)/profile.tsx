@@ -11,11 +11,15 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View, Modal, Sta
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
 
+import { useRouter } from 'expo-router';
+
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
 });
 
 export default function ProfileScreen() {
+  const router = useRouter();
+
   const insets = useSafeAreaInsets();
   const [user, setUser] = useState(auth.currentUser);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -172,10 +176,10 @@ export default function ProfileScreen() {
               />
               <CustomButton
                 text="Feedback History"
-                onPress={() => {}}
+                onPress={() => router.push('/FeedbackHistoryScreen')}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
-                iconName="arrow.counterclockwise"
+                iconName="clock.arrow.trianglehead.counterclockwise.rotate.90"
               />
               <CustomButton
                 text="Log Out"
