@@ -124,7 +124,6 @@ export default function AnalyticsScreen() {
             >
               <RNPickerSelect
                 onValueChange={(itemValue) => setDateRange(itemValue)}
-                disabled={isPickerOpen}
                 onOpen={() => {setIsPickerOpen(true)}}
                 onClose={() => {setIsPickerOpen(false)}}
                 items={[
