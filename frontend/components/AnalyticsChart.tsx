@@ -57,9 +57,8 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
             color={color}
             hideDataPoints
             hideRules
-            rotateLabel
             yAxisLabelSuffix={unit === 'Percent (%)' ? '%' : ''}
-            yAxisLabelWidth={35} // Reduced width
+            yAxisLabelWidth={35} 
             noOfSections={3}
             maxValue={maxValue}
             xAxisThickness={0}
@@ -78,7 +77,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
               pointerLabelWidth: 100,
               pointerLabelHeight: 120,
               pointerLabelComponent: (items: { value: any }[]) => {
-                const v = Math.round(items[0]?.value ?? 0);
+                const v = Number(items[0]?.value?.toFixed(2) ?? 0);
                 const text = `Average ${v}${unit === 'Percent (%)' ? '%' : ''}`;
                 // Calculate approximate width based on text length
                 const textWidth = text.length * 8; // Rough calculation

@@ -53,16 +53,13 @@ export default function AnalyticsScreen() {
     // Normalize date -> yyyy-mm-dd string for consistent comparison
     const toKey = (d: Date) => d.toISOString().slice(0, 10);
 
-    // Index stats by date
-    const sums: Record<string, number> = {};
-    const counts: Record<string, number> = {};
+    // Index stat by date
+    const statMap: Record<string, number | Date> = {};
 
     for (const s of stats) {
       const key = toKey(s.date);
-      const v = Number(s[dataKey] ?? 0);
-      if (!Number.isFinite(v)) continue;
-      sums[key] = (sums[key] ?? 0) + v;
-      counts[key] = (counts[key] ?? 0) + 1;
+      const value = s[dataKey];
+      statMap[key] = value;
     }
 
     // Generate the past 28 days (including today)
@@ -74,10 +71,10 @@ export default function AnalyticsScreen() {
 
       result.push({
         label: i === 0 ? 'Today' : `${d.getDate()}/${d.getMonth() + 1}`,
-        value: counts[key] ? sums[key] / counts[key] : 0,
+        value: statMap[key] ?? 0,
       });
     }
-
+    console.log('Chart Data:', result);
     return result;
   };
 
