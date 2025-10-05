@@ -4,16 +4,14 @@ import { Center } from '@/components/ui/center';
 import { VStack } from '@/components/ui/vstack';
 import useFeedbackHistory from '@/hooks/useFeedbackHistory';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CenteredCard from '@/components/CenteredCard';
 import { calculateDailyFeedbackStats } from '@/utils/AnalyticsUtils';
 import { useCallback, useEffect, useState } from 'react';
 import { DailyFeedbackStats } from '@/types/feedbackHistoryData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 import AnalyticsChart from '@/components/AnalyticsChart';
-import { Picker } from '@react-native-picker/picker';
 import RNPickerSelect from 'react-native-picker-select';
-import { Icon } from '@/components/ui/icon';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
 export default function AnalyticsScreen() {
