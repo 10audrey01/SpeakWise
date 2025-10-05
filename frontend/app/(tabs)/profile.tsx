@@ -1,29 +1,34 @@
+// frontend/app/(tabs)/profile.tsx
 import CustomButton from '@/components/CustomButton';
+import OnboardingTutorial from '@/components/OnboardingTutorial';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut } from 'firebase/auth';
 import { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View, Modal, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
+
+import { useRouter } from 'expo-router';
 
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
 });
 
 export default function ProfileScreen() {
+  const router = useRouter();
+
   const insets = useSafeAreaInsets();
   const [user, setUser] = useState(auth.currentUser);
+  const [showTutorial, setShowTutorial] = useState(false);
 
   // Observe login state
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      if (user) {
-        console.log('✅ User logged in:', user.email);
-      }
+    const unsubscribe = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      if (u) console.log('✅ User logged in:', u.email);
     });
     return unsubscribe;
   }, []);
@@ -33,9 +38,7 @@ export default function ProfileScreen() {
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
       const response = await GoogleSignin.signIn();
       const idToken = response.data?.idToken;
-      if (!idToken) {
-        throw new Error('No idToken returned from Google Sign-In');
-      }
+      if (!idToken) throw new Error('No idToken returned from Google Sign-In');
       const googleCredential = GoogleAuthProvider.credential(idToken);
       await signInWithCredential(auth, googleCredential);
     } catch (error) {
@@ -61,21 +64,15 @@ export default function ProfileScreen() {
 
   const confirmLogOut = () => {
     Alert.alert('Confirm Logout', 'Are you sure you want to log out? You must be signed in to use the app.', [
-      {
-        text: 'Cancel',
-        style: 'cancel',
-      },
-      {
-        text: 'Log Out',
-        style: 'destructive',
-        onPress: handleLogOut,
-      },
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log Out', style: 'destructive', onPress: handleLogOut },
     ]);
   };
 
   if (!user) {
     return (
       <GluestackUIProvider>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
         <ScrollView className="flex-1 bg-white">
           {/* Decorative circles */}
           <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
@@ -139,6 +136,7 @@ export default function ProfileScreen() {
   // Logged in view
   return (
     <GluestackUIProvider>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
         {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
@@ -154,8 +152,12 @@ export default function ProfileScreen() {
                 style={{ width: 100, height: 100, borderRadius: 50 }}
               />
               <VStack space="sm" className="items-center">
-                <Text className="mt-2 text-3xl font-bold" allowFontScaling={true}>{user.displayName}</Text>
-                <Text className="text-base text-gray-600" allowFontScaling={true}>{user.email}</Text>
+                <Text className="mt-2 text-3xl font-bold" allowFontScaling={true}>
+                  {user.displayName}
+                </Text>
+                <Text className="text-base text-gray-600" allowFontScaling={true}>
+                  {user.email}
+                </Text>
               </VStack>
 
               <CustomButton
@@ -167,17 +169,17 @@ export default function ProfileScreen() {
               />
               <CustomButton
                 text="View Tutorial"
-                onPress={() => {}}
+                onPress={() => setShowTutorial(true)}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
                 iconName="lightbulb.fill"
               />
               <CustomButton
                 text="Feedback History"
-                onPress={() => {}}
+                onPress={() => router.push('/FeedbackHistoryScreen')}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
-                iconName="arrow.counterclockwise"
+                iconName="clock.arrow.trianglehead.counterclockwise.rotate.90"
               />
               <CustomButton
                 text="Log Out"
@@ -191,6 +193,17 @@ export default function ProfileScreen() {
           </Center>
         </View>
       </ScrollView>
+
+      {/* Full-screen tutorial */}
+      <Modal
+        animationType="slide"
+        presentationStyle="fullScreen"
+        visible={showTutorial}
+        onRequestClose={() => setShowTutorial(false)}
+        testID="tutorial-modal"
+      >
+        <OnboardingTutorial onFinish={() => setShowTutorial(false)} />
+      </Modal>
     </GluestackUIProvider>
   );
 }
@@ -243,6 +256,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
-    elevation: 5, // Android
+    elevation: 5,
   },
 });

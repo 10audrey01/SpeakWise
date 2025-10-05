@@ -3,12 +3,12 @@ import { collection, getDocs, query, Timestamp, where } from 'firebase/firestore
 import { db } from '../config/firebaseConfig';
 
 /**
- * Gets feedback results for a user from the last `days` days (default 7)
+ * Gets feedback results for a user from the last `days` days
  * @param userId - The user ID
- * @param days - Number of days to look back (default 7)
+ * @param days - Number of days to look back
  * @returns Promise<AnalysisResultEntry[]> - Array of feedback results
  */
-export const getFeedbackHistory = async (userId: string, days: number = 7): Promise<FeedbackResultEntry[]> => {
+export const getFeedbackHistory = async (userId: string, days: number = 28): Promise<FeedbackResultEntry[]> => {
   try {
     const now = new Date();
     const pastDate = new Date();

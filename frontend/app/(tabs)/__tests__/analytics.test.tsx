@@ -2,10 +2,24 @@ import React from 'react';
 import { act, render } from '@testing-library/react-native';
 import TabTwoScreen from '../analytics';
 
-// Mock console.log to avoid error logs in tests
-jest.spyOn(console, 'log').mockImplementation(() => {});
 
 // Mock dependencies
+jest.mock('react-native-gifted-charts', () => ({
+  LineChart: () => null,
+  BarChart: () => null,
+  PieChart: () => null,
+}));
+
+// Capture AnalyticsChart props globally for assertions (affects only added tests)
+const __capturedCharts: any[] = [];
+jest.mock('@/components/AnalyticsChart', () => ({
+  __esModule: true,
+  default: (props: any) => {
+    __capturedCharts.push(props);
+    return null;
+  },
+}));
+
 jest.mock('@/components/ui/gluestack-ui-provider', () => ({ GluestackUIProvider: ({ children }: any) => children }));
 jest.mock('@/services/feedbackHistoryService', () => ({
   getFeedbackHistory: jest.fn(),
@@ -115,3 +129,114 @@ describe('AnalyticsScreen', () => {
     expect(refetch).toHaveBeenCalled();
   });
 });
+
+describe('AnalyticsScreen (additional tests)', () => {
+  // Use the already-declared top-level mockUseFeedbackHistory
+  // and grab the calculator mock via require (safe)
+  const mockCalc = (require('@/utils/AnalyticsUtils').calculateDailyFeedbackStats as jest.Mock);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+ it('renders headers and three AnalyticsChart components with correct titles/colors and averaged weekday data', () => {
+  // Clear captured props from any prior tests
+  __capturedCharts.length = 0;
+
+  // Mock Date constructor specifically for no-args calls (new Date())
+  const originalDate = global.Date;
+  
+  // Create a mock that only intercepts no-argument calls
+  global.Date = jest.fn().mockImplementation((...args: any[]) => {
+    if (args.length === 0) {
+      // Return our mocked date when called with no arguments
+      return new originalDate(2025, 8, 30); // Sept 30, 2025 (Tuesday)
+    } else {
+      // Use original Date constructor for calls with arguments
+      return Reflect.construct(originalDate, args);
+    }
+  }) as any;
+
+  // Dates: Mon (two entries) and Tue (one entry)
+  const mon1 = new Date(2025, 8, 22);
+  const mon2 = new Date(2025, 8, 29);
+  const tue1 = new Date(2025, 8, 23);
+
+  // Ensure hook returns a non-loading, non-error state
+  mockUseFeedbackHistory.mockReturnValue({
+    loading: false,
+    error: null,
+    feedbackData: [],
+    refetch: jest.fn(),
+  });
+
+  // Spy on the calculator AFTER import (affects the already-loaded module)
+  const analyticsUtils = require('@/utils/AnalyticsUtils');
+  jest.spyOn(analyticsUtils, 'calculateDailyFeedbackStats').mockReturnValue([
+    { date: mon1, averageScore: 40, averagePotentialIssues: 2, averagePhonemeErrors: 5 },
+    { date: mon2, averageScore: 60, averagePotentialIssues: 4, averagePhonemeErrors: 3 },
+    { date: tue1, averageScore: 20, averagePotentialIssues: 8, averagePhonemeErrors: 1 },
+  ]);
+
+  // Render
+  const Screen = require('../analytics').default;
+  const { getByText } = render(<Screen />);
+
+  // Headers visible
+  expect(getByText('Performance')).toBeTruthy();
+  expect(getByText(/View your performance over time/i)).toBeTruthy();
+
+  // Three charts rendered (first three renders have intial value of 0)
+  expect(__capturedCharts.length).toBeGreaterThanOrEqual(3);
+
+  const last3 = __capturedCharts.slice(-3);
+  const propsAt = (i: number) => last3[i];
+
+  // Titles & colors
+  expect(propsAt(0).title).toBe('Average Score vs Day');
+  expect(propsAt(0).color).toBe('#512888');
+
+  expect(propsAt(1).title).toBe('Average Issues vs Day');
+  expect(propsAt(1).color).toBe('#F880A1');
+
+  expect(propsAt(2).title).toBe('Average Errors vs Day');
+  expect(propsAt(2).color).toBe('#FFCC01');
+
+
+  for (let i = 0; i < 3; i++) {
+    const data = propsAt(i).data;
+    expect(Array.isArray(data)).toBe(true);
+    expect(data).toHaveLength(28);
+  }
+
+  // Score averages: Mon = (40+60)/2 = 50; Tue = 20; others 0
+  const scoreData = propsAt(0).data;
+  const val = (label: string) => scoreData.find((d: any) => d.label === label)?.value ?? -1;
+  expect(val('Today')).toBe(0);
+  expect(val('29/9')).toBe(60);
+  expect(val('23/9')).toBe(20);
+  expect(val('22/9')).toBe(40);
+
+  // Issues: Mon = (2+4)/2 = 3; Tue = 8
+  const issuesData = propsAt(1).data;
+  const vi = (label: string) => issuesData.find((d: any) => d.label === label)?.value ?? -1;
+  expect(vi('Today')).toBe(0);
+  expect(vi('29/9')).toBe(4);
+  expect(vi('23/9')).toBe(8);
+  expect(vi('22/9')).toBe(2);
+
+  // Errors: Mon = (5+3)/2 = 4; Tue = 1
+  const errorsData = propsAt(2).data;
+  const ve = (label: string) => errorsData.find((d: any) => d.label === label)?.value ?? -1;
+  expect(ve('Today')).toBe(0);
+  expect(ve('29/9')).toBe(3);
+  expect(ve('23/9')).toBe(1);
+  expect(ve('22/9')).toBe(5);
+
+  // Restore original Date constructor
+  global.Date = originalDate;
+});
+
+});
+
+

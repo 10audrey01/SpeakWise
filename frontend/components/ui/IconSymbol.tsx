@@ -18,6 +18,7 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'chevron.down': 'keyboard-arrow-down',
   'square.stack.fill': 'reorder',
   'person.fill': 'person',
   gear: 'settings',
@@ -25,7 +26,8 @@ const MAPPING = {
   'arrow.counterclockwise': 'replay',
   'rectangle.portrait.and.arrow.right': 'logout',
   'xmark.circle': 'highlight-off',
-  'chart.xyaxis.line': 'timeline'
+  'chart.xyaxis.line': 'timeline',
+  'clock.arrow.trianglehead.counterclockwise.rotate.90': 'history',
 } as IconMapping;
 
 /**

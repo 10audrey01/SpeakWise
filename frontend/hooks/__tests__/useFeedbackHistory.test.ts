@@ -115,7 +115,7 @@ describe('useFeedbackHistory', () => {
     });
 
     // Verify the service was called with correct parameters
-    expect(mockGetFeedbackHistory).toHaveBeenCalledWith('test-user-id', 7);
+    expect(mockGetFeedbackHistory).toHaveBeenCalledWith('test-user-id', 28);
     expect(mockGetFeedbackHistory).toHaveBeenCalledTimes(1);
 
     // Verify the returned data
