@@ -26,10 +26,15 @@ export default function FeedbackHistoryScreen() {
   if (error) return <Text>{error}</Text>;
   if (!feedbackData?.length) return <Text>No feedback history found.</Text>;
 
+  // Sort feedbackData by createdAt descending (most recent first)
+  const sortedFeedbackData = [...feedbackData].sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
       <FlatList
-        data={feedbackData}
+        data={sortedFeedbackData}
         keyExtractor={(item) => item.analysisId}
         contentContainerStyle={{ paddingBottom: 100 }}
         ListHeaderComponent={
