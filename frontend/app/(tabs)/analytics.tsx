@@ -19,6 +19,7 @@ export default function AnalyticsScreen() {
   const { feedbackData, loading, error, refetch } = useFeedbackHistory();
   const [dailyStats, setDailyStats] = useState<DailyFeedbackStats[]>([]);
   const [dateRange, setDateRange] = useState('7 Days');
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   // TODO: Implement graphs (dailyStats currently a list of type DailyFeedbackStats)
   useEffect(() => {
@@ -74,7 +75,6 @@ export default function AnalyticsScreen() {
         value: statMap[key] ?? 0,
       });
     }
-    console.log('Chart Data:', result);
     return result;
   };
 
@@ -119,10 +119,14 @@ export default function AnalyticsScreen() {
                 shadowOpacity: 0.25,
                 shadowRadius: 3.84,
                 elevation: 5,
+                opacity: isPickerOpen ? 0.6 : 1,
               }}
             >
               <RNPickerSelect
                 onValueChange={(itemValue) => setDateRange(itemValue)}
+                disabled={isPickerOpen}
+                onOpen={() => {setIsPickerOpen(true)}}
+                onClose={() => {setIsPickerOpen(false)}}
                 items={[
                   { label: 'Last 7 Days', value: '7 Days' },
                   { label: 'Last 14 Days', value: '14 Days' },
