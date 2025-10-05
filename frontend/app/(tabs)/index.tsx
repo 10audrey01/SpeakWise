@@ -4,11 +4,10 @@ import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator, Modal } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 
 import { useAuth } from '@/contexts/AuthContext';
 import OnboardingTutorial from '@/components/OnboardingTutorial';
@@ -16,7 +15,6 @@ import { getHasSeenOnboarding, setHasSeenOnboarding } from '@/utils/OnboardingSt
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
   const { user, isLoading: authLoading } = useAuth();
 
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
@@ -27,18 +25,6 @@ export default function HomeScreen() {
 
   const { promptData, error, loading } = usePrompts();
 
-  useEffect(() => {
-    const parent = (navigation as any)?.getParent?.();
-    if (!parent) return;
-
-    if (user && needsOnboarding) {
-      parent.setOptions({ tabBarStyle: { display: 'none' } });
-    } else {
-      // restore default tabBarStyle (let parent navigator decide)
-      parent.setOptions({ tabBarStyle: undefined });
-    }
-  }, [navigation, user, needsOnboarding]);
-
   // Onboarding gate (runs when auth stabilizes)
   useEffect(() => {
     let mounted = true;
@@ -46,7 +32,6 @@ export default function HomeScreen() {
       if (authLoading) return;
 
       if (!user) {
-        // Not logged in → skip onboarding here (handled by auth screens)
         if (mounted) {
           setNeedsOnboarding(false);
           setCheckingOnboarding(false);
@@ -65,7 +50,7 @@ export default function HomeScreen() {
     };
   }, [user, authLoading]);
 
-  // (Optional) prompt data logging
+  // Optional logging
   useEffect(() => {
     if (promptData) console.log('Categories loaded:', promptData);
     if (error) console.error('Error loading categories:', error);
@@ -92,23 +77,26 @@ export default function HomeScreen() {
     );
   }
 
-  // First-time tutorial for signed-in users
-  if (user && needsOnboarding) {
-    return (
-      <GluestackUIProvider>
+  // Normal Home content + full-screen modal overlay for first-time tutorial
+  return (
+    <GluestackUIProvider>
+      {/* Full-screen tutorial overlay (covers tab bar completely) */}
+      <Modal
+        visible={Boolean(user && needsOnboarding)}
+        presentationStyle="fullScreen"
+        animationType="slide"
+        onRequestClose={() => {}}
+      >
         <OnboardingTutorial
           onFinish={async () => {
-            await setHasSeenOnboarding(user.uid);
+            if (user) {
+              await setHasSeenOnboarding(user.uid);
+            }
             setNeedsOnboarding(false);
           }}
         />
-      </GluestackUIProvider>
-    );
-  }
+      </Modal>
 
-  // Normal Home content
-  return (
-    <GluestackUIProvider>
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
         {/* Decorative circles */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
