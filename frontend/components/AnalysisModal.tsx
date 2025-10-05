@@ -196,6 +196,10 @@ export default function AnalysisModal({
     if (recorderState.isRecording) {
       recorder.stop();
     }
+    setShowNext(false);
+    setSpeechResult(null);
+    setRecordingUri(null);
+    setRecordingCompleted(false);
     setPromptCounter(0);
     onClose();
   };
@@ -211,12 +215,7 @@ export default function AnalysisModal({
 
     if (isLastPrompt) {
       // End session
-      setShowNext(false);
-      setSpeechResult(null);
-      setRecordingUri(null);
-      setRecordingCompleted(false);
-      setPromptCounter(0);
-      onClose();
+      handleConfirmExit();
       return;
     }
 
