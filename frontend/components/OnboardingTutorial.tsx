@@ -4,8 +4,9 @@ import { View, Text, StyleSheet, Dimensions, Platform, Pressable } from 'react-n
 import PagerView from 'react-native-pager-view';
 import { Video, ResizeMode } from 'expo-av';
 import { Button, ButtonText } from '@/components/ui/button';
-import { setHasSeenOnboarding } from '@/utils/OnboardingStorage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
+import { IconSymbol } from './ui/IconSymbol';
 
 const { width } = Dimensions.get('window');
 
@@ -61,9 +62,15 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
   const isLast = page === slides.length - 1;
 
   const handleFinish = async () => {
-    await setHasSeenOnboarding('demo-user-id');
     onFinish();
   };
+
+  const exitConfirmationAlert = () =>
+    createConfirmationAlert({
+      title: 'Are you sure you want to exit?',
+      message: 'If you exit now, you will leave the tutorial.',
+      onConfirm: handleFinish,
+    });
 
   const playOnly = async (idx: number) => {
     for (let i = 0; i < videoRefs.current.length; i++) {
@@ -95,12 +102,16 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
     <View style={styles.container}>
       {/* Exit / Close */}
       <Pressable
-        onPress={handleFinish}
-        accessibilityLabel="Close tutorial"
-        style={{ position: 'absolute', top: insets.top + 12, left: 12, zIndex: 10, padding: 8 }}
-        testID="onboarding-exit"
+        android_ripple={{ color: '#e5e5e5' }}
+        onPress={exitConfirmationAlert}
+       style={{ position: 'absolute', top: insets.top + 12, left: 12, zIndex: 10, padding: 8 }}
+        testID="close-modal"
       >
-        <Text style={{ fontSize: 18 }}>✕</Text>
+        {({ pressed }) => (
+          <View className={pressed ? 'opacity-50' : 'opacity-100'}>
+            <IconSymbol size={44} name="xmark.circle" color="black" />
+          </View>
+        )}
       </Pressable>
 
       <PagerView

@@ -17,11 +17,3 @@ export async function setHasSeenOnboarding(uid: string): Promise<void> {
   } catch {
   }
 }
-
-/** Optional helper if you ever want a “View Tutorial Again” */
-export async function clearHasSeenOnboarding(uid: string): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(keyFor(uid));
-  } catch {
-  }
-}
