@@ -185,6 +185,7 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/FeedbackHistoryScreen')}
                 pressedBg="bg-gray-100"
                 defaultBg="bg-white"
+                iconName="clock.arrow.trianglehead.counterclockwise.rotate.90"
               />
               <CustomButton
                 text="Log Out"

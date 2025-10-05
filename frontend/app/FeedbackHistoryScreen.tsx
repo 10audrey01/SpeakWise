@@ -5,12 +5,27 @@ import { useRouter } from 'expo-router';
 import { useNavigation } from 'expo-router';
 import { useLayoutEffect } from 'react';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { useHeaderHeight } from '@react-navigation/elements';
 
 export default function FeedbackHistoryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const navigation = useNavigation();
   const { feedbackData, loading, error } = useFeedbackHistory();
+  const headerHeight = useHeaderHeight();
+
+  const stateWrapperStyle = {
+    flex: 1,
+    backgroundColor: 'white',
+  };
+
+  const innerCenterStyle = {
+    flex: 1,
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
+    // Shift upward by half the header height to visually center in full screen (including header area)
+    transform: [{ translateY: -headerHeight / 2 }],
+  };
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -22,14 +37,40 @@ export default function FeedbackHistoryScreen() {
     });
   }, [navigation]);
 
-  if (loading) return <ActivityIndicator size="large" />;
-  if (error) return <Text>{error}</Text>;
-  if (!feedbackData?.length) return <Text>No feedback history found.</Text>;
+  if (loading) {
+    return (
+      <View style={stateWrapperStyle}>
+        <View style={innerCenterStyle}>
+          <ActivityIndicator size="large" />
+        </View>
+      </View>
+    );
+  }
+  if (error) {
+    return (
+      <View style={stateWrapperStyle}>
+        <View style={innerCenterStyle}>
+          <Text className="font-bold" style={{ fontSize: 20 }}>
+            {error}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+  if (!feedbackData?.length) {
+    return (
+      <View style={stateWrapperStyle}>
+        <View style={innerCenterStyle}>
+          <Text className="font-bold" style={{ fontSize: 20 }}>
+            No feedback history found.
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   // Sort feedbackData by createdAt descending (most recent first)
-  const sortedFeedbackData = [...feedbackData].sort(
-    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-  );
+  const sortedFeedbackData = [...feedbackData].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>

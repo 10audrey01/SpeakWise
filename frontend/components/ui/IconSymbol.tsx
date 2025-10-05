@@ -26,6 +26,7 @@ const MAPPING = {
   'rectangle.portrait.and.arrow.right': 'logout',
   'xmark.circle': 'highlight-off',
   'chart.xyaxis.line': 'timeline',
+  'clock.arrow.trianglehead.counterclockwise.rotate.90': 'history',
 } as IconMapping;
 
 /**
