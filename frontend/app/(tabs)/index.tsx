@@ -8,6 +8,7 @@ import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator } from 're
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 
 import { useAuth } from '@/contexts/AuthContext';
 import OnboardingTutorial from '@/components/OnboardingTutorial';
@@ -15,6 +16,7 @@ import { getHasSeenOnboarding, setHasSeenOnboarding } from '@/utils/OnboardingSt
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { user, isLoading: authLoading } = useAuth();
 
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
@@ -24,6 +26,18 @@ export default function HomeScreen() {
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
 
   const { promptData, error, loading } = usePrompts();
+
+  useEffect(() => {
+    const parent = (navigation as any)?.getParent?.();
+    if (!parent) return;
+
+    if (user && needsOnboarding) {
+      parent.setOptions({ tabBarStyle: { display: 'none' } });
+    } else {
+      // restore default tabBarStyle (let parent navigator decide)
+      parent.setOptions({ tabBarStyle: undefined });
+    }
+  }, [navigation, user, needsOnboarding]);
 
   // Onboarding gate (runs when auth stabilizes)
   useEffect(() => {
