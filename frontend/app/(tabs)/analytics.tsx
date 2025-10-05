@@ -1,4 +1,4 @@
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Center } from '@/components/ui/center';
 import { VStack } from '@/components/ui/vstack';
@@ -55,12 +55,11 @@ export default function AnalyticsScreen() {
     const toKey = (d: Date) => d.toISOString().slice(0, 10);
 
     // Index stat by date
-    const statMap: Record<string, number | Date> = {};
-
+    const statMap: Record<string, number> = {};
     for (const s of stats) {
       const key = toKey(s.date);
       const value = s[dataKey];
-      statMap[key] = value;
+      statMap[key] = Number(value);
     }
 
     // Generate the past 28 days (including today)
@@ -119,13 +118,17 @@ export default function AnalyticsScreen() {
                 shadowOpacity: 0.25,
                 shadowRadius: 3.84,
                 elevation: 5,
-                opacity: isPickerOpen ? 0.6 : 1,
+                opacity: Platform.OS === 'ios' && isPickerOpen ? 0.6 : 1,
               }}
             >
               <RNPickerSelect
                 onValueChange={(itemValue) => setDateRange(itemValue)}
-                onOpen={() => {setIsPickerOpen(true)}}
-                onClose={() => {setIsPickerOpen(false)}}
+                onOpen={() => {
+                  setIsPickerOpen(true);
+                }}
+                onClose={() => {
+                  setIsPickerOpen(false);
+                }}
                 items={[
                   { label: 'Last 7 Days', value: '7 Days' },
                   { label: 'Last 14 Days', value: '14 Days' },
@@ -156,6 +159,7 @@ export default function AnalyticsScreen() {
             color={'#F880A1'}
             dateRange={dateRange}
             unit="Issues"
+            roundToDigits={1}
           ></AnalyticsChart>
           <AnalyticsChart
             title={'Average Errors vs Day'}
@@ -163,6 +167,7 @@ export default function AnalyticsScreen() {
             color={'#FFCC01'}
             dateRange={dateRange}
             unit="Errors"
+            roundToDigits={1}
           ></AnalyticsChart>
         </ScrollView>
       )}

@@ -9,9 +9,10 @@ interface ScoreVsDayCardProps {
   color?: string;
   dateRange: string;
   unit: string;
+  roundToDigits?: number;
 }
 
-export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: ScoreVsDayCardProps) {
+export default function ScoreVsDayCard({ title, data, color, dateRange, unit, roundToDigits }: ScoreVsDayCardProps) {
   const ref = useRef<any>(null);
   const [isAtEnd, setIsAtEnd] = useState<boolean>(false);
 
@@ -58,7 +59,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
             hideDataPoints
             hideRules
             yAxisLabelSuffix={unit === 'Percent (%)' ? '%' : ''}
-            yAxisLabelWidth={35} 
+            yAxisLabelWidth={35}
             noOfSections={3}
             maxValue={maxValue}
             xAxisThickness={0}
@@ -66,6 +67,8 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit }: 
             showVerticalLines
             onScroll={handleScroll}
             verticalLinesColor="rgba(0,0,0,0.08)"
+            roundToDigits={roundToDigits ?? 0}
+            showFractionalValues={roundToDigits !== undefined && roundToDigits > 0}
             pointerConfig={{
               pointerStripUptoDataPoint: true,
               activatePointersOnLongPress: true,
