@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
  * @param days - Number of days to look back (default 7)
  * @returns Object containing data, loading state, error, and refetch function
  */
-export default function useFeedbackHistory(days: number = 7) {
+export default function useFeedbackHistory(dateRange: number = 28) {
   const [feedbackData, setFeedbackData] = useState<FeedbackResultEntry[] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export default function useFeedbackHistory(days: number = 7) {
 
       if (!user) throw new Error('User not authenticated');
 
-      const result = await getFeedbackHistory(user.uid, days);
+      const result = await getFeedbackHistory(user.uid, dateRange);
       setFeedbackData(result);
     } catch (error) {
       console.error('Error fetching feedback history:', error);

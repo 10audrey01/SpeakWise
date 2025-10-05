@@ -1,29 +1,33 @@
-import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-
+import { fireEvent, render } from '@testing-library/react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import HomeScreen from '../index';
 
-// Mock console.log and console.error to avoid error logs in tests
-jest.spyOn(console, 'error').mockImplementation(() => {});
-jest.spyOn(console, 'log').mockImplementation(() => {});
-
-const mockCategoryName = 'Test Category';
-
-// Mock Firebase modules to avoid ESM parsing errors
-jest.mock('firebase/app', () => ({
-  initializeApp: jest.fn(),
+// ───────── Core app state mocks (before rendering) ─────────
+jest.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { uid: 'mock-uid', email: 'test@example.com' }, isLoading: false }),
 }));
-// Place this at the top of your test file, before importing any code that uses Firebase
+jest.mock('@/utils/OnboardingStorage', () => ({
+  getHasSeenOnboarding: jest.fn(async () => true),
+  setHasSeenOnboarding: jest.fn(async () => undefined),
+}));
+jest.mock(
+  '@react-native-async-storage/async-storage',
+  () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  const { View } = jest.requireActual('react-native');
+  return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
+});
+jest.mock('@/components/OnboardingTutorial', () => () => null);
+
+// Firebase + Expo stubs (quiet)
+jest.mock('firebase/app', () => ({ initializeApp: jest.fn() }));
 jest.mock('firebase/auth', () => ({
-  getAuth: jest.fn(() => ({
-    currentUser: { uid: 'mock-uid', email: 'test@example.com' },
-  })),
-  onAuthStateChanged: jest.fn((auth, callback) => {
-    callback({ uid: 'mock-uid', email: 'test@example.com' }); // immediately call callback with a mock user
-    return jest.fn(); // unsubscribe function
-  }),
+  getAuth: jest.fn(() => ({ currentUser: { uid: 'mock-uid', email: 'test@example.com' } })),
+  onAuthStateChanged: jest.fn(() => jest.fn()),
 }));
 jest.mock('firebase/firestore', () => ({
   getFirestore: jest.fn(),
@@ -32,29 +36,8 @@ jest.mock('firebase/firestore', () => ({
   addDoc: jest.fn(),
   serverTimestamp: jest.fn(),
 }));
-jest.mock('firebase/storage', () => ({
-  getStorage: jest.fn(),
-}));
+jest.mock('firebase/storage', () => ({ getStorage: jest.fn() }));
 
-// Mock the usePrompts hook
-jest.mock('@/hooks/usePrompts', () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    promptData: [
-      {
-        name: mockCategoryName,
-        prompts: ['Test prompt 1', 'Test prompt 2'],
-      },
-    ],
-    loading: false,
-    error: null,
-    refetch: jest.fn(),
-  })),
-}));
-
-const Tab = createBottomTabNavigator();
-
-// Mock expo-av
 jest.mock('expo-av', () => ({
   Audio: {
     Sound: {
@@ -67,8 +50,6 @@ jest.mock('expo-av', () => ({
     setAudioModeAsync: jest.fn(),
   },
 }));
-
-// Mock expo-audio
 jest.mock('expo-audio', () => ({
   __esModule: true,
   useAudioRecorder: jest.fn(() => ({
@@ -88,40 +69,74 @@ jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
 }));
 
-describe('HomeScreen', () => {
+// Prompts hook → default: loaded with one category
+const mockCategoryName = 'Test Category';
+jest.mock('@/hooks/usePrompts', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    promptData: [
+      {
+        name: mockCategoryName,
+        prompts: ['Test prompt 1', 'Test prompt 2'],
+      },
+    ],
+    loading: false,
+    error: null,
+    refetch: jest.fn(),
+  })),
+}));
 
+// Quiet logs
+jest.spyOn(console, 'error').mockImplementation(() => {});
+jest.spyOn(console, 'log').mockImplementation(() => {});
+
+const Tab = createBottomTabNavigator();
+
+describe('HomeScreen', () => {
   beforeEach(() => {
-    // Reset all mocks before each test
     jest.clearAllMocks();
   });
 
-  it('renders category button', () => {
-    const { getByText } = render(
+  it('renders category button', async () => {
+    const { findByText } = render(
       <NavigationContainer>
         <Tab.Navigator>
           <Tab.Screen name="Test" component={HomeScreen} />
         </Tab.Navigator>
       </NavigationContainer>,
     );
-    expect(getByText(new RegExp(mockCategoryName, 'i'))).toBeTruthy();
+
+    // Wait for onboarding effect to complete and main content to mount
+    // (Header text is static in HomeScreen normal state)
+    await findByText(/Choose a category to start practising/i);
+
+    const categoryBtn = await findByText(new RegExp(mockCategoryName, 'i'));
+    expect(categoryBtn).toBeTruthy();
   });
 
-  it('opens modal when category button is pressed', () => {
-    const { getByText, queryByTestId } = render(
+  it('opens modal when category button is pressed', async () => {
+    const { findByText, queryByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
           <Tab.Screen name="Test" component={HomeScreen} />
         </Tab.Navigator>
       </NavigationContainer>,
     );
+
+    await findByText(/Choose a category to start practising/i);
+
+    const categoryBtn = await findByText(new RegExp(mockCategoryName, 'i'));
     expect(queryByTestId('analysis-modal')).toBeNull();
-    fireEvent.press(getByText(new RegExp(mockCategoryName, 'i')));
+
+    fireEvent.press(categoryBtn);
+
+    // AnalysisModal in real component sets testID="analysis-modal" (your modal tests passed)
     expect(queryByTestId('analysis-modal')).toBeTruthy();
   });
 
-  it('shows loading indicator when fetching prompts', () => {
-    // Override the mock for this specific test
-    const usePrompts = require('@/hooks/usePrompts').default;
+  it('shows loading indicator when fetching prompts', async () => {
+    // Override the hook to simulate prompts loading after onboarding resolves
+    const usePrompts = require('@/hooks/usePrompts').default as jest.Mock;
     usePrompts.mockReturnValue({
       promptData: null,
       loading: true,
@@ -129,15 +144,17 @@ describe('HomeScreen', () => {
       refetch: jest.fn(),
     });
 
-    const { getByText, queryByTestId } = render(
+    const { findByText, findByTestId } = render(
       <NavigationContainer>
         <Tab.Navigator>
           <Tab.Screen name="Test" component={HomeScreen} />
         </Tab.Navigator>
       </NavigationContainer>,
     );
-    
-    expect(getByText(/Loading prompt categories.../i)).toBeTruthy();
-    expect(queryByTestId('activity-indicator')).toBeTruthy();
+
+    await findByText(/Choose a category to start practising/i);
+
+    expect(await findByText(/Loading prompt categories\.\.\./i)).toBeTruthy();
+    expect(await findByTestId('activity-indicator')).toBeTruthy();
   });
 });
