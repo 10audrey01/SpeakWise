@@ -6,7 +6,7 @@ import { useNavigation } from 'expo-router';
 import { useLayoutEffect } from 'react';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
-export default function FeedbackHistoryModal() {
+export default function FeedbackHistoryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const navigation = useNavigation();

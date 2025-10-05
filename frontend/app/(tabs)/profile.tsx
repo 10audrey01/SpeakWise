@@ -11,13 +11,13 @@ import { auth } from '../../config/firebaseConfig';
 
 import { useRouter } from 'expo-router';
 
-const router = useRouter();
-
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
 });
 
 export default function ProfileScreen() {
+  const router = useRouter();
+
   const insets = useSafeAreaInsets();
   const [user, setUser] = useState(auth.currentUser);
 
