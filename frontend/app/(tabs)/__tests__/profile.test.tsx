@@ -65,7 +65,7 @@ jest.spyOn(Alert, 'alert');
 import { render, screen } from '@testing-library/react-native';
 import ProfileScreen from '../profile';
 
-describe.skip('ProfileScreen', () => {
+describe('ProfileScreen', () => {
   it('renders sign-in screen when no user', () => {
     render(<ProfileScreen />);
     expect(screen.getByText('Welcome!')).toBeTruthy();
