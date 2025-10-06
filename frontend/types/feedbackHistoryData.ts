@@ -4,6 +4,7 @@ import { AnalysisError, AnalysisResultData, GraphemeAlignment } from './Analysis
 export type FeedbackResultEntry = {
   analysisId: string;
   createdAt?: Date;
+  status: string;
   feedback: AnalysisResultData;
   referenceText: string;
   graphemeAlignment: GraphemeAlignment[];

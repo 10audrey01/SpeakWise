@@ -1,14 +1,13 @@
-import { useRoute, useNavigation } from '@react-navigation/native';
-import { ScrollView, Text, View, StyleSheet, Button } from 'react-native';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
-import { useLayoutEffect } from 'react';
-import { useEffect, useState } from 'react';
 import CenteredCard from '@/components/CenteredCard';
-import SemiCircleProgressBar from '@/components/SemiCircleProgressBar';
-import { HighlightedText } from '@/components/HighlightedText';
 import { CustomCard, CustomCardText } from '@/components/CustomCard';
+import { HighlightedText } from '@/components/HighlightedText';
 import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
+import SemiCircleProgressBar from '@/components/SemiCircleProgressBar';
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type OverviewRouteParams = {
   date: string;
@@ -23,7 +22,7 @@ export default function OverviewScreen() {
   const { date } = route.params as OverviewRouteParams;
 
   const { feedback } = useLocalSearchParams<{ feedback: string }>();
-  const feedbackEntry = feedback ? JSON.parse(feedback) : null;
+  const feedbackEntry: FeedbackResultEntry = feedback ? JSON.parse(feedback) : null;
 
   // Dynamically update the title based on the date
   useLayoutEffect(() => {
@@ -36,27 +35,27 @@ export default function OverviewScreen() {
     });
   }, [navigation, date]);
 
+  const [speechResult, setSpeechResult] = useState<FeedbackResultEntry | null>(null);
+
   useEffect(() => {
     if (feedbackEntry) {
-      setSpeechResult(feedbackEntry.result as AnalysisResultData);
+      setSpeechResult(feedbackEntry as FeedbackResultEntry);
 
       // set navigation title once
       navigation.setOptions({
-        title: `Feedback (${new Date(feedbackEntry.createdAt).toDateString()})`,
+        title: `Feedback (${new Date(feedbackEntry.createdAt ? feedbackEntry.createdAt : '').toDateString()})`,
       });
     }
   }, []); // run only once on mount
 
   if (!feedbackEntry) return <Text>No feedback data found.</Text>;
 
-  const [speechResult, setSpeechResult] = useState<AnalysisResultData | null>(null);
-
   return (
     <ScrollView contentContainerStyle={[styles.content, { backgroundColor: 'white', flexGrow: 1 }]}>
       <View style={{ padding: 16 }}>
         {speechResult && (
           <>
-            {speechResult.isCorrect ? (
+            {speechResult.feedback.isCorrect ? (
               // Success (perfect pronunciation)
               <>
                 <CenteredCard>
@@ -65,7 +64,7 @@ export default function OverviewScreen() {
                   </Text>
                   <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
 
-                  <SemiCircleProgressBar score={speechResult.overallScore} size={220} strokeWidth={14} />
+                  <SemiCircleProgressBar score={speechResult.feedback.overallScore} size={220} strokeWidth={14} />
 
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
                 </CenteredCard>
@@ -78,25 +77,25 @@ export default function OverviewScreen() {
                     Your feedback:
                   </Text>
 
-                  <SemiCircleProgressBar score={speechResult.overallScore} size={200} strokeWidth={14} />
+                  <SemiCircleProgressBar score={speechResult.feedback.overallScore} size={200} strokeWidth={14} />
 
                   <HighlightedText
                     className="text-center font-heading text-3xl"
                     text={speechResult.referenceText}
-                    phonemeTranscription={speechResult.phonemeTranscription}
-                    errors={speechResult.phonemeErrors}
+                    errors={speechResult.errors}
+                    graphemeAlignment={speechResult.graphemeAlignment}
                     mode="target"
                   />
                 </CenteredCard>
 
                 <CenteredCard>
                   <CustomCard title="Potential Issues">
-                    {speechResult.potentialIssues.map((issue, index) => (
+                    {speechResult.feedback.potentialIssues.map((issue, index) => (
                       <CustomCardText key={index} text={`\u2022 ${issue}`} />
                     ))}
                   </CustomCard>
 
-                  <PhonemeErrorsCard analysisResultData={speechResult} />
+                  <PhonemeErrorsCard analysis={{ ...speechResult, result: speechResult.feedback }} />
                 </CenteredCard>
               </>
             )}

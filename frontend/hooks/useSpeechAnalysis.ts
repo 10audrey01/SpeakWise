@@ -48,6 +48,7 @@ export default function useSpeechAnalysis() {
 
       const feedbackResult: FeedbackResultEntry = {
         analysisId,
+        status: response.status,
         feedback: response.result,
         referenceText,
         graphemeAlignment: response.graphemeAlignment,

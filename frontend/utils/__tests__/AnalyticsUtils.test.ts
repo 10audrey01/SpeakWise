@@ -27,6 +27,7 @@ describe('calculateDailyFeedbackStats', () => {
     analysisId = 'id1',
   ): FeedbackResultEntry => ({
     analysisId,
+    status: 'completed',
     createdAt: date ? new Date(date) : undefined,
     feedback: {
       isCorrect: true,

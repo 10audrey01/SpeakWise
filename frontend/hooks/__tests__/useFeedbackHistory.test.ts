@@ -28,6 +28,7 @@ describe('useFeedbackHistory', () => {
   const mockFeedbackData: FeedbackResultEntry[] = [
     {
       analysisId: 'analysis-1',
+      status: 'completed',
       createdAt: new Date('2025-09-20'),
       referenceText: 'Hello world',
       feedback: {
@@ -42,6 +43,7 @@ describe('useFeedbackHistory', () => {
     {
       analysisId: 'analysis-2',
       createdAt: new Date('2025-09-21'),
+      status: 'completed',
       referenceText: 'Good morning',
       feedback: {
         isCorrect: true,

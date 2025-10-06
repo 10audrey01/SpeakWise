@@ -1,6 +1,9 @@
 // components/__tests__/OnboardingTutorial.test.tsx
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+
+// Import AFTER mocks
+import OnboardingTutorial from '@/components/OnboardingTutorial';
 
 // --- Safe Area mock ---
 jest.mock('react-native-safe-area-context', () => {
@@ -14,9 +17,8 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 // --- AsyncStorage mock ---
-jest.mock(
-  '@react-native-async-storage/async-storage',
-  () => require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
 // --- OnboardingStorage mock ---
@@ -30,7 +32,9 @@ jest.mock('@/utils/OnboardingStorage', () => ({
 jest.mock('react-native-pager-view', () => {
   const React = require('react');
   const { View } = require('react-native');
-  return ({ children, testID = 'pager' }: any) => <View testID={testID}>{children}</View>;
+  const PagerViewMock = ({ children, testID = 'pager' }: any) => <View testID={testID}>{children}</View>;
+  PagerViewMock.displayName = 'PagerView';
+  return PagerViewMock;
 });
 
 // --- expo-av Video mock with imperative ref ---
@@ -39,13 +43,17 @@ jest.mock('expo-av', () => {
   const { View } = require('react-native');
   return {
     ResizeMode: { CONTAIN: 'contain' },
-    Video: React.forwardRef((props: any, ref: any) => {
-      React.useImperativeHandle(ref, () => ({
-        playAsync: jest.fn(),
-        pauseAsync: jest.fn(),
-      }));
-      return <View testID="video" {...props} />;
-    }),
+    Video: (() => {
+      const VideoMock = React.forwardRef((props: any, ref: any) => {
+        React.useImperativeHandle(ref, () => ({
+          playAsync: jest.fn(),
+          pauseAsync: jest.fn(),
+        }));
+        return <View testID="video" {...props} />;
+      });
+      VideoMock.displayName = 'Video';
+      return VideoMock;
+    })(),
   };
 });
 
@@ -62,9 +70,6 @@ jest.mock('@/components/ui/button', () => {
     ButtonText: ({ children }: any) => <Text>{children}</Text>,
   };
 });
-
-// Import AFTER mocks
-import OnboardingTutorial from '@/components/OnboardingTutorial';
 
 describe('OnboardingTutorial', () => {
   it('renders the first slide', () => {
