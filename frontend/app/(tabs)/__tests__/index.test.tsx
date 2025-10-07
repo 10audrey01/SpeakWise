@@ -27,6 +27,8 @@ jest.mock('@/components/OnboardingTutorial', () => () => null);
 jest.mock('firebase/app', () => ({ initializeApp: jest.fn() }));
 jest.mock('firebase/auth', () => ({
   getAuth: jest.fn(() => ({ currentUser: { uid: 'mock-uid', email: 'test@example.com' } })),
+  initializeAuth: jest.fn(() => ({ currentUser: { uid: 'mock-uid', email: 'test@example.com' } })),
+  getReactNativePersistence: jest.fn((storage) => storage),
   onAuthStateChanged: jest.fn(() => jest.fn()),
 }));
 jest.mock('firebase/firestore', () => ({
