@@ -1,18 +1,17 @@
+import { useAuth } from '@/contexts/AuthContext';
+import { getFeedbackHistory } from '@/services/feedbackHistoryService';
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import useFeedbackHistory from '../useFeedbackHistory';
-import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
-import { AnalysisResultData, PhonemeError } from '@/types/AnalysisResultData';
 
 // Mock dependencies
 jest.mock('@/contexts/AuthContext', () => ({
   useAuth: jest.fn(),
 }));
-import { useAuth } from '@/contexts/AuthContext';
 
 jest.mock('@/services/feedbackHistoryService', () => ({
   getFeedbackHistory: jest.fn(),
 }));
-import { getFeedbackHistory } from '@/services/feedbackHistoryService';
 
 const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 const mockGetFeedbackHistory = getFeedbackHistory as jest.MockedFunction<typeof getFeedbackHistory>;
@@ -29,31 +28,63 @@ describe('useFeedbackHistory', () => {
   const mockFeedbackData: FeedbackResultEntry[] = [
     {
       analysisId: 'analysis-1',
+      status: 'completed',
       createdAt: new Date('2025-09-20'),
-      result: {
+      referenceText: 'Hello world',
+      feedback: {
         isCorrect: false,
-        referenceText: 'Hello world',
         overallScore: 85,
         potentialIssues: ['Issue 1'],
-        phonemeErrors: [],
-      } as AnalysisResultData,
+        words: [],
+      },
+      graphemeAlignment: [],
+      errors: [],
     },
     {
       analysisId: 'analysis-2',
       createdAt: new Date('2025-09-21'),
-      result: {
+      status: 'completed',
+      referenceText: 'Good morning',
+      feedback: {
         isCorrect: true,
-        referenceText: 'Good morning',
         overallScore: 90,
         potentialIssues: [],
-        phonemeErrors: [
+        words: [
           {
-            intended: 'æ',
-            given: 'ə',
-            position: 1,
-          } as PhonemeError,
+            word: 'Good',
+            isCorrect: true,
+            startCharIndex: 0,
+            endCharIndex: 3,
+            phonemes: [],
+          },
+          {
+            word: 'morning',
+            isCorrect: false,
+            startCharIndex: 5,
+            endCharIndex: 11,
+            phonemes: [
+              {
+                phoneme: 'æ',
+                isCorrect: false,
+                given: 'ə',
+                startCharIndex: 5,
+                endCharIndex: 6,
+              },
+            ],
+          },
         ],
-      } as AnalysisResultData,
+      },
+      graphemeAlignment: [],
+      errors: [
+        {
+          type: 'phoneme_mispronunciation',
+          wordIndex: 1,
+          phonemeIndex: 0,
+          expected: 'æ',
+          observed: 'ə',
+          charRange: [5, 6],
+        },
+      ],
     },
   ];
 

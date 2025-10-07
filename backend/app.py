@@ -1,128 +1,78 @@
+"""Main FastAPI application for pronunciation analysis mock service.
+
+Restored after refactor: includes job queuing, background worker, alignment enrichment
+and precise per-phoneme character highlighting.
+"""
+
 import asyncio
 import uuid
 from contextlib import asynccontextmanager
-from typing import List
+from typing import List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware  # Import the CORS middleware
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-# Import the analysis function from our separate processing script
 from processing import analyze_speech
 
-# --- Pydantic Models for OpenAPI/Swagger Documentation ---
-# These models define the structure and provide examples for the API documentation.
+# ---------------------------
+# Pydantic models (minimal)
+# ---------------------------
 
-class PhonemeError(BaseModel):
-    intended: str = Field(..., example="sh")
-    given: str = Field(..., example="s")
-    position: int = Field(..., example=1)
+class JobStatusResponse(BaseModel):
+    analysisId: str = Field(..., example="uuid")
+    status: str = Field(..., example="queued")
+    message: str
 
-class AnalysisResultData(BaseModel):
-    isCorrect: bool = Field(..., example=False)
-    referenceText: str = Field(..., example="She sells seashells by the seashore.")
-    phonemeTranscription: List[str] = Field(..., example=['sh', 'ē', 's', 'e', 'l', 'z'])
-    overallScore: float = Field(..., example=85.3)
-    potentialIssues: List[str] = Field(..., example=["Imprecise consonants", "Slow rate"])
-    phonemeErrors: List[PhonemeError]
-
-class CompletedResponse(BaseModel):
-    analysisId: str = Field(..., example="a1b2c3d4-e5f6-7890-1234-567890abcdef")
-    status: str = Field("completed", example="completed")
-    referenceText: str = Field(..., example="She sells seashells")
-    result: AnalysisResultData
-
-class CompletedResponse(BaseModel):
+class CompletedResponseModel(BaseModel):
     analysisId: str
     status: str
     referenceText: str
-    result: AnalysisResultData
-
-    class Config:
-        schema_extra = {
-            "example": {
-                "analysisId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-                "status": "completed",
-                "referenceText": "She sells seashells",
-                "result": {
-                    "isCorrect": False,
-                    "referenceText": "She sells seashells by the seashore.",
-                    "phonemeTranscription": ['sh', 'ē', 's', 'e', 'l', 'z', 's', 'ē', 'sh', 'e', 'l', 'z', 'b', 'ī', 'th_v', 'e', 's', 'ē', 'sh', 'or'],
-                    "overallScore": 85.3,
-                    "potentialIssues": [
-                        "Imprecise consonants",
-                        "Slow rate"
-                    ],
-                    "phonemeErrors": [
-                        {
-                            "intended": "sh",
-                            "given": "s",
-                            "position": 1
-                        },
-                        {
-                            "intended": "ē",
-                            "given": "e",
-                            "position": 8
-                        }
-                    ]
-                }
-            }
-        }
+    result: dict
+    graphemeAlignment: List[dict]
+    errors: List[dict]
 
 
-class JobStatusResponse(BaseModel):
-    analysisId: str = Field(..., example="a1b2c3d4-e5f6-7890-1234-567890abcdef")
-    status: str = Field(..., example="queued")
-    message: str = Field(..., example="Your request is in the queue. Position: 1")
-
-
-
-# --- In-memory "database" and Queue Setup ---
+# ---------------------------
+# In-memory store & queue
+# ---------------------------
 jobs = {}
 analysis_queue = asyncio.Queue()
 
+
 async def analysis_worker():
-    """
-    A background worker that pulls jobs from the queue and processes them.
-    """
+    """Background worker that processes queued analysis jobs."""
     print("Analysis worker started.")
     while True:
         analysis_id = await analysis_queue.get()
-        print(f"Worker picked up job: {analysis_id}")
-        
-        jobs[analysis_id]["status"] = "processing"
-        
+        job = jobs.get(analysis_id)
+        if not job:
+            analysis_queue.task_done()
+            continue
+        job["status"] = "processing"
         loop = asyncio.get_event_loop()
         result = await loop.run_in_executor(
-            None, 
-            analyze_speech, 
-            jobs[analysis_id]["reference_text"], # Reference text (intended transcription)
-            jobs[analysis_id]["audio_data"] # Audio data (user pronounced)
+            None,
+            analyze_speech,
+            job["reference_text"],
+            job["audio_data"],
         )
-
-        
-        jobs[analysis_id]["status"] = "completed"
-        jobs[analysis_id]["result"] = result
-        
+        job["result"] = result
+        job["status"] = "completed"
         analysis_queue.task_done()
         print(f"Worker finished job: {analysis_id}")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # This code runs on startup
     asyncio.create_task(analysis_worker())
     yield
-
-    # This code runs on shutdown
-    print("Analysis worker shutting down.")
+    print("Shutdown: background worker will terminate with event loop.")
 
 
 app = FastAPI(lifespan=lifespan)
 
-# --- CORS Middleware Setup ---
-# The "*" allows requests from any origin, which is fine for local development.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -132,77 +82,140 @@ app.add_middleware(
 )
 
 
+# ---------------------------
+# Alignment & error helpers
+# ---------------------------
+
+def build_grapheme_alignment(reference_text: str, result_payload: dict):
+    """Construct alignment list using detailed 'words' structure (preferred)."""
+    alignments = []
+    words = result_payload.get("words")
+    if isinstance(words, list):
+        for w_idx, w in enumerate(words):
+            phonemes = w.get("phonemes") or []
+            for p_idx, p in enumerate(phonemes):
+                start_i = p.get("startCharIndex")
+                end_i = p.get("endCharIndex")
+                grapheme_slice = None
+                if (
+                    isinstance(start_i, int)
+                    and isinstance(end_i, int)
+                    and 0 <= start_i <= end_i < len(reference_text)
+                ):
+                    grapheme_slice = reference_text[start_i : end_i + 1]
+                alignments.append(
+                    {
+                        "wordIndex": w_idx,
+                        "phonemeIndex": p_idx,
+                        "phoneme": p.get("phoneme"),
+                        "isCorrect": p.get("isCorrect"),
+                        "given": p.get("given"),
+                        "charRange": [start_i, end_i]
+                        if grapheme_slice is not None
+                        else None,
+                        "graphemes": grapheme_slice,
+                    }
+                )
+        return alignments
+    # Fallback legacy path
+    return []
+
+
+def build_error_list(result_payload: dict):
+    errors_out = []
+    for w_idx, w in enumerate(result_payload.get("words", [])):
+        for p_idx, p in enumerate(w.get("phonemes", [])):
+            if not p.get("isCorrect"):
+                start_i = p.get("startCharIndex")
+                end_i = p.get("endCharIndex")
+                errors_out.append(
+                    {
+                        "type": "phoneme_mispronunciation",
+                        "wordIndex": w_idx,
+                        "phonemeIndex": p_idx,
+                        "expected": p.get("phoneme"),
+                        "observed": p.get("given"),
+                        "charRange": [start_i, end_i]
+                        if isinstance(start_i, int) and isinstance(end_i, int)
+                        else None,
+                    }
+                )
+    return errors_out
+
+
+# ---------------------------
+# Routes
+# ---------------------------
+
 @app.post("/analysis", response_model=JobStatusResponse, status_code=202)
 async def start_analysis(referenceText: str = Form(...), audioData: UploadFile = File(None)):
-    """
-    Accepts a new analysis request and adds it to the processing queue.
-    """
     analysis_id = str(uuid.uuid4())
     queue_position = analysis_queue.qsize() + 1
-    
-    #read the file content
-    audio_bytes = await audioData.read()
-
-    # Store initial job info
+    audio_bytes = await audioData.read() if audioData else b""
     jobs[analysis_id] = {
         "status": "queued",
         "reference_text": referenceText,
         "queue_position": queue_position,
-        "audio_data": audio_bytes 
+        "audio_data": audio_bytes,
     }
-
-
     await analysis_queue.put(analysis_id)
-    
-    print(f"Queued job: {analysis_id} at position {queue_position}")
-    
     return JSONResponse(
         status_code=202,
         content={
             "analysisId": analysis_id,
             "status": "queued",
-            "message": f"Your request is in the queue. Position: {queue_position}"
-        }
+            "message": f"Your request is in the queue. Position: {queue_position}",
+        },
     )
 
-@app.get("/analysis/{analysisId}", response_model=CompletedResponse,
-         responses={202: {"model": JobStatusResponse, "description": "Analysis is in progress."}})
+
+@app.get(
+    "/analysis/{analysisId}",
+    responses={
+        202: {"model": JobStatusResponse, "description": "Analysis is in progress."},
+        200: {"model": CompletedResponseModel},
+    },
+)
 async def get_analysis_results(analysisId: str):
-    """
-    Checks the status of a job and returns the result if completed.
-    """
     job = jobs.get(analysisId)
     if not job:
         raise HTTPException(status_code=404, detail="Analysis ID not found")
 
     status = job["status"]
-    
     if status == "queued":
         return JSONResponse(
             status_code=202,
             content={
                 "analysisId": analysisId,
                 "status": "queued",
-                "message": "Request is still in the queue. Please check back shortly."
-            }
+                "message": "Request is still in the queue. Please check back shortly.",
+            },
         )
-    elif status == "processing":
+    if status == "processing":
         return JSONResponse(
             status_code=202,
             content={
                 "analysisId": analysisId,
                 "status": "processing",
-                "message": "Your request is currently being processed."
-            }
+                "message": "Your request is currently being processed.",
+            },
         )
-    elif status == "completed":
-        return {
-            "analysisId": analysisId,
-            "status": "completed",
-            "referenceText": job.get("reference_text"),
-            "result": job.get("result")
-        }
+    # Completed
+    reference_text = job.get("reference_text", "")
+    result_payload = job.get("result", {})
+    grapheme_alignment = build_grapheme_alignment(reference_text, result_payload)
+    errors = build_error_list(result_payload)
+    return {
+        "analysisId": analysisId,
+        "status": "completed",
+        "referenceText": reference_text,
+        "result": result_payload,
+        "graphemeAlignment": grapheme_alignment,
+        "errors": errors,
+    }
+
 
 @app.get("/")
 async def root():
     return {"message": "Pronunciation Analysis API is running."}
+

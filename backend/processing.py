@@ -1,21 +1,45 @@
-import random
 import time
+import random
 
-# A comprehensive list of the 44 English phonemes
-PHONEMES = [
-    # Consonants & Consonant Digraphs. Note: th (unvoiced) th_v (voiced)
-    'b', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'y', 'z',
-    'ch', 'sh', 'th' , 'th_v' , 'zh', 'ng', 'wh',
-    
-    # Short Vowels
-    'a', 'e', 'i', 'o', 'u',
-    # Long Vowels
-    'ā', 'ē', 'ī', 'ō', 'ū',
-    # Other Vowels & Diphthongs
-    'oo', 'o͝o', 'oi', 'ou', 'aw', 'ar', 'er', 'or', 'ur'
-]
+# --- MOCK G2P (Grapheme-to-Phoneme) and ALIGNMENT DATA ---
+# In a real system, this would be the output of a G2P model and a forced aligner.
+# It maps words to phonemes and phonemes to character indices in the word.
+MOCK_ALIGNMENT_DATA = {
+    # "She sells seashells by the seashore."
+    "She": [{"phoneme": "sh", "start": 0, "end": 1}, {"phoneme": "ē", "start": 2, "end": 2}],
+    "sells": [{"phoneme": "s", "start": 0, "end": 0}, {"phoneme": "e", "start": 1, "end": 1}, {"phoneme": "l", "start": 2, "end": 3}, {"phoneme": "z", "start": 4, "end": 4}],
+    "seashells": [{"phoneme": "s", "start": 0, "end": 0}, {"phoneme": "ē", "start": 1, "end": 2}, {"phoneme": "sh", "start": 3, "end": 4}, {"phoneme": "e", "start": 5, "end": 5}, {"phoneme": "l", "start": 6, "end": 7}, {"phoneme": "z", "start": 8, "end": 8}],
+    "by": [{"phoneme": "b", "start": 0, "end": 0}, {"phoneme": "ī", "start": 1, "end": 1}],
+    "the": [{"phoneme": "th_v", "start": 0, "end": 1}, {"phoneme": "e", "start": 2, "end": 2}],
+    "seashore": [{"phoneme": "s", "start": 0, "end": 0}, {"phoneme": "ē", "start": 1, "end": 2}, {"phoneme": "sh", "start": 3, "end": 4}, {"phoneme": "or", "start": 5, "end": 7}],
+    # "The quick brown fox jumps over the lazy dog."
+    "The": [{"phoneme": "th_v", "start": 0, "end": 1}, {"phoneme": "e", "start": 2, "end": 2}],
+    "quick": [{"phoneme": "k", "start": 0, "end": 0}, {"phoneme": "w", "start": 1, "end": 1}, {"phoneme": "i", "start": 2, "end": 2}, {"phoneme": "k", "start": 3, "end": 4}],
+    "brown": [{"phoneme": "b", "start": 0, "end": 0}, {"phoneme": "r", "start": 1, "end": 1}, {"phoneme": "ou", "start": 2, "end": 3}, {"phoneme": "n", "start": 4, "end": 4}],
+    "fox": [{"phoneme": "f", "start": 0, "end": 0}, {"phoneme": "o", "start": 1, "end": 1}, {"phoneme": "k", "start": 2, "end": 2}, {"phoneme": "s", "start": 2, "end": 2}],
+    "jumps": [{"phoneme": "j", "start": 0, "end": 0}, {"phoneme": "u", "start": 1, "end": 1}, {"phoneme": "m", "start": 2, "end": 2}, {"phoneme": "p", "start": 3, "end": 3}, {"phoneme": "s", "start": 4, "end": 4}],
+    "over": [{"phoneme": "ō", "start": 0, "end": 0}, {"phoneme": "v", "start": 1, "end": 1}, {"phoneme": "er", "start": 2, "end": 3}],
+    "lazy": [{"phoneme": "l", "start": 0, "end": 0}, {"phoneme": "ā", "start": 1, "end": 1}, {"phoneme": "z", "start": 2, "end": 2}, {"phoneme": "ē", "start": 3, "end": 3}],
+    "dog": [{"phoneme": "d", "start": 0, "end": 0}, {"phoneme": "o", "start": 1, "end": 1}, {"phoneme": "g", "start": 2, "end": 2}],
+    # "How much wood would a woodchuck chuck."
+    "How": [{"phoneme": "h", "start": 0, "end": 0}, {"phoneme": "ou", "start": 1, "end": 2}],
+    "much": [{"phoneme": "m", "start": 0, "end": 0}, {"phoneme": "u", "start": 1, "end": 1}, {"phoneme": "ch", "start": 2, "end": 3}],
+    "wood": [{"phoneme": "w", "start": 0, "end": 0}, {"phoneme": "o͝o", "start": 1, "end": 2}, {"phoneme": "d", "start": 3, "end": 3}],
+    "would": [{"phoneme": "w", "start": 0, "end": 0}, {"phoneme": "o͝o", "start": 1, "end": 3}, {"phoneme": "d", "start": 4, "end": 4}],
+    "a": [{"phoneme": "a", "start": 0, "end": 0}],
+    "woodchuck": [{"phoneme": "w", "start": 0, "end": 0}, {"phoneme": "o͝o", "start": 1, "end": 2}, {"phoneme": "d", "start": 3, "end": 3}, {"phoneme": "ch", "start": 4, "end": 5}, {"phoneme": "u", "start": 6, "end": 6}, {"phoneme": "k", "start": 7, "end": 8}],
+    "chuck": [{"phoneme": "ch", "start": 0, "end": 1}, {"phoneme": "u", "start": 2, "end": 2}, {"phoneme": "k", "start": 3, "end": 4}],
+    # "Peter Piper picked a peck of pickled peppers."
+    "Peter": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "ē", "start": 1, "end": 1}, {"phoneme": "t", "start": 2, "end": 2}, {"phoneme": "er", "start": 3, "end": 4}],
+    "Piper": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "ī", "start": 1, "end": 1}, {"phoneme": "p", "start": 2, "end": 2}, {"phoneme": "er", "start": 3, "end": 4}],
+    "picked": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "i", "start": 1, "end": 1}, {"phoneme": "k", "start": 2, "end": 3}, {"phoneme": "t", "start": 4, "end": 5}],
+    "peck": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "e", "start": 1, "end": 1}, {"phoneme": "k", "start": 2, "end": 3}],
+    "of": [{"phoneme": "o", "start": 0, "end": 0}, {"phoneme": "v", "start": 1, "end": 1}],
+    "pickled": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "i", "start": 1, "end": 1}, {"phoneme": "k", "start": 2, "end": 3}, {"phoneme": "l", "start": 4, "end": 4}, {"phoneme": "d", "start": 5, "end": 6}],
+    "peppers": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "e", "start": 1, "end": 1}, {"phoneme": "p", "start": 2, "end": 3}, {"phoneme": "er", "start": 4, "end": 5}, {"phoneme": "z", "start": 6, "end": 6}]}
 
-# A list of potential speech issues from clinician perspective.
+PHONEMES = list(set([p['phoneme'] for word in MOCK_ALIGNMENT_DATA.values() for p in word]))
+
 POTENTIAL_ISSUES = [
     "Atypical prosody", "Atypical resonance", "Audible inspiration", "Breathiness", 
     "Breathy voice (continuous)", "Breathy voice (transient)", "Distorted vowels", 
@@ -33,74 +57,108 @@ POTENTIAL_ISSUES = [
 ]
 
 
-# A dictionary of example sentences and their phonetic transcriptions using the new standard.
-# This is a mock dataset for demonstration purposes.
-SENTENCE_TRANSCRIPTIONS = {
-    "The quick brown fox jumps over the lazy dog.": ['th_v', 'e', 'k', 'w', 'i', 'k', 'b', 'r', 'ou', 'n', 'f', 'o', 'k', 's', 'j', 'u', 'm', 'p', 's', 'ō', 'v', 'er', 'th_v', 'e', 'l', 'ā', 'z', 'ē', 'd', 'o', 'g'],
-    "How much wood would a woodchuck chuck.": ['h', 'ou', 'm', 'u', 'ch', 'w', 'o͝o', 'd', 'w', 'o͝o', 'd', 'a', 'w', 'o͝o', 'd', 'ch', 'u', 'k', 'ch', 'u', 'k'],
-    "She sells seashells by the seashore.": ['sh', 'ē', 's', 'e', 'l', 'z', 's', 'ē', 'sh', 'e', 'l', 'z', 'b', 'ī', 'th_v', 'e', 's', 'ē', 'sh', 'or'],
-    "Peter Piper picked a peck of pickled peppers.": ['p', 'ē', 't', 'er', 'p', 'ī', 'p', 'er', 'p', 'i', 'k', 't', 'a', 'p', 'e', 'k', 'o', 'v', 'p', 'i', 'k', 'l', 'd', 'p', 'e', 'p', 'er', 'z']
-}
-
 def analyze_speech(reference_text: str, audio_data: bytes):
     """
-    Simulates a comprehensive speech analysis, including a "perfect pronunciation" scenario.
+    Simulates an advanced analysis that returns a structured result
+    with character indices for highlighting errors.
     """
-    print(f"--- Starting analysis for: '{reference_text}' ---")
-    print(f"--- 'Received' audio data of size: {len(audio_data)} bytes ---")
+    print(f"--- Starting advanced analysis for: '{reference_text}' ---")
 
-    # Simulate a long processing time
-    time.sleep(random.randint(3, 7))
 
-    # --- NEW LOGIC: Add a third path for a "perfect" score ---
-    
-    # 25% chance of a perfect score
-    if random.random() < 0.25: 
-        print("--- Generating a 'perfect pronunciation' response. ---")
-        is_correct = True
-        transcription = [] # Empty list for phoneme transcription (unnecessary)
-        phoneme_errors = [] # Empty list for no errors
-        potential_issues = [] # Empty list for no issues
-        overall_score = round(random.uniform(98, 100), 1)
-        sentence = reference_text
-    else:
-        # 75% chance of generating a response with errors
-        print("--- Generating a response with pronunciation errors. ---")
-        is_correct = False
-        
-        # Now, decide between a predefined or random sentence for the error report
-        if random.random() > 0.5:
-            sentence, transcription = random.choice(list(SENTENCE_TRANSCRIPTIONS.items()))
-            print(f"--- Using mock data for predefined sentence: '{sentence}' ---")
-        else:
-            sentence = "A randomly generated phonetic sequence."
-            transcription_length = random.randint(15, 30)
-            transcription = random.choices(PHONEMES, k=transcription_length)
-            print(f"--- Generating a random phonetic sequence of length {transcription_length} ---")
+    # 20% chance: treat the entire utterance as perfectly correct and short-circuit.
+    if random.random() < 0.20:
+        words_in_text = reference_text.split()
+        word_results = []
+        current_char_index = 0
+        for word in words_in_text:
+            clean_word = word.strip(".,?!")
+            if clean_word not in MOCK_ALIGNMENT_DATA:
+                current_char_index += len(word) + 1
+                continue
+            phonemes = MOCK_ALIGNMENT_DATA[clean_word]
+            phoneme_results = []
+            for p_info in phonemes:
+                phoneme_results.append({
+                    "phoneme": p_info["phoneme"],
+                    "isCorrect": True,
+                    "given": p_info["phoneme"],
+                    "startCharIndex": current_char_index + p_info["start"],
+                    "endCharIndex": current_char_index + p_info["end"]
+                })
+            word_results.append({
+                "word": word,
+                "isCorrect": True,
+                "startCharIndex": current_char_index,
+                "endCharIndex": current_char_index + len(word) - 1,
+                "phonemes": phoneme_results
+            })
+            current_char_index += len(word) + 1
+        mock_result = {
+            "isCorrect": True,
+            "overallScore": round(random.uniform(92, 99), 1),
+            "potentialIssues": [],
+            "words": word_results
+        }
+        print("--- Early success path (all correct). ---")
+        return mock_result
 
-        # Generate errors based on the chosen transcription
-        num_errors = random.randint(1, 5)
-        phoneme_errors = []
-        error_indices = random.sample(range(len(transcription)), k=min(num_errors, len(transcription)))
-        for index in error_indices:
-            intended_phoneme = transcription[index]
-            possible_given = [p for p in PHONEMES if p != intended_phoneme]
-            given_phoneme = random.choice(possible_given)
-            phoneme_errors.append({"intended": intended_phoneme, "given": given_phoneme, "position": index + 1})
-        
-        phoneme_errors.sort(key=lambda x: x["position"])
-        potential_issues = random.sample(POTENTIAL_ISSUES, k=random.randint(1, 3))
-        overall_score = round(random.uniform(50, 95), 1)
+    # Normal (non-short-circuit) path simulates heavier processing delay
+    time.sleep(random.randint(2, 5))
 
-    # Assemble the final mock result
+    words_in_text = reference_text.split()
+    word_results = []
+    current_char_index = 0
+    overall_correct = True
+
+    for word in words_in_text:
+        # Use .strip() to handle punctuation attached to words, though our mock data is simple
+        clean_word = word.strip(".,?!")
+        if clean_word not in MOCK_ALIGNMENT_DATA:
+            # Skip words not in our simple mock dictionary
+            current_char_index += len(word) + 1
+            continue
+
+        phonemes = MOCK_ALIGNMENT_DATA[clean_word]
+        phoneme_results = []
+        word_is_correct = True
+
+        for p_info in phonemes:
+            phoneme = p_info["phoneme"]
+            is_correct = random.random() > 0.2  # 80% chance each phoneme is correct
+            given_phoneme = phoneme
+            
+            if not is_correct:
+                word_is_correct = False
+                overall_correct = False
+                possible_given = [p for p in PHONEMES if p != phoneme]
+                given_phoneme = random.choice(possible_given) if possible_given else phoneme
+
+            phoneme_results.append({
+                "phoneme": phoneme,
+                "isCorrect": is_correct,
+                "given": given_phoneme,
+                "startCharIndex": current_char_index + p_info["start"],
+                "endCharIndex": current_char_index + p_info["end"]
+            })
+            
+        word_results.append({
+            "word": word,
+            "isCorrect": word_is_correct,
+            "startCharIndex": current_char_index,
+            "endCharIndex": current_char_index + len(word) - 1,
+            "phonemes": phoneme_results
+        })
+        current_char_index += len(word) + 1 # Move to the start of the next word
+
     mock_result = {
-        "isCorrect": is_correct,
-        "referenceText": sentence,
-        "phonemeTranscription": transcription,
-        "overallScore": overall_score,
-        "potentialIssues": potential_issues,
-        "phonemeErrors": phoneme_errors
+        "isCorrect": overall_correct,
+        "overallScore": round(random.uniform(70, 98), 1) if overall_correct else round(random.uniform(50, 85), 1),
+        "potentialIssues": [] if overall_correct else random.sample(POTENTIAL_ISSUES, k=random.randint(1, 4)),
+        "words": word_results
     }
-
-    print(f"--- Analysis complete. isCorrect: {is_correct} ---")
+    
+    print("--- Analysis complete. ---")
     return mock_result
+
+
+

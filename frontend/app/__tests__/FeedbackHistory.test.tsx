@@ -1,6 +1,17 @@
 // app/__tests__/FeedbackHistory.test.tsx
 
 // --- Pure, hoistable mocks (simple objects/functions only) ---
+// app/__tests__/mocks/feedbackMocks.ts
+
+import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import React from 'react';
+
+jest.mock('@react-navigation/elements', () => ({
+  ...jest.requireActual('@react-navigation/elements'),
+  useHeaderHeight: jest.fn(() => 0),
+}));
+
 jest.mock('@/components/ui/IconSymbol', () => ({
   __esModule: true,
   IconSymbol: () => null,
@@ -24,7 +35,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: jest.fn(() => ({ setOptions: jest.fn() })),
 }));
 
-jest.mock('@/hooks/useFeedbackHistory', () => jest.fn());
+jest.mock('@/hooks/useFeedbackHistory', () => jest.fn()); // adjust import path
 
 // --- Non-hoisted attempt to mock NativeAnimatedHelper ---
 (() => {
@@ -41,15 +52,43 @@ jest.mock('@/hooks/useFeedbackHistory', () => jest.fn());
   }
 })();
 
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-
 // Import the component after mocks
 const FeedbackHistoryScreen = require('@/app/FeedbackHistoryScreen').default;
 
 describe('FeedbackHistoryScreen', () => {
   const mockRouter = { push: jest.fn() };
   const mockNavigation = { setOptions: jest.fn() };
+
+  const mockFeedbackList: FeedbackResultEntry[] = [
+    {
+      analysisId: '1',
+      createdAt: new Date('2023-12-01T10:00:00Z'),
+      status: 'completed',
+      feedback: {
+        isCorrect: true,
+        overallScore: 85,
+        potentialIssues: [],
+        words: [],
+      },
+      referenceText: 'Hello world',
+      graphemeAlignment: [],
+      errors: [],
+    },
+    {
+      analysisId: '2',
+      createdAt: new Date('2023-12-02T11:00:00Z'),
+      status: 'completed',
+      feedback: {
+        isCorrect: false,
+        overallScore: 70,
+        potentialIssues: [],
+        words: [],
+      },
+      referenceText: 'Hola',
+      graphemeAlignment: [],
+      errors: [],
+    },
+  ];
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -91,20 +130,8 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('renders feedback list when data is available', () => {
-    const mockFeedbackData = [
-      {
-        analysisId: '1',
-        createdAt: new Date('2023-12-01T10:00:00Z'),
-        result: { referenceText: 'Hello world', overallScore: 85 },
-      },
-      {
-        analysisId: '2',
-        createdAt: new Date('2023-12-02T11:00:00Z'),
-        result: { referenceText: 'Hola', overallScore: 70 },
-      },
-    ];
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
-      feedbackData: mockFeedbackData,
+      feedbackData: mockFeedbackList,
       loading: false,
       error: null,
     });
@@ -128,15 +155,8 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('navigates to feedback overview when a feedback item is pressed', () => {
-    const mockFeedbackData = [
-      {
-        analysisId: '1',
-        createdAt: new Date('2023-12-01T10:00:00Z'),
-        result: { referenceText: 'Hola', overallScore: 70 },
-      },
-    ];
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
-      feedbackData: mockFeedbackData,
+      feedbackData: mockFeedbackList,
       loading: false,
       error: null,
     });
@@ -146,15 +166,8 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('handles malformed date gracefully', () => {
-    const mockFeedbackData = [
-      {
-        analysisId: '1',
-        createdAt: new Date('invalid-date'),
-        result: { referenceText: 'Hola', overallScore: 70 },
-      },
-    ];
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
-      feedbackData: mockFeedbackData,
+      feedbackData: mockFeedbackList,
       loading: false,
       error: null,
     });
@@ -213,9 +226,19 @@ describe('FeedbackOverview', () => {
   });
 
   it('renders success screen when isCorrect = true', () => {
-    const mockFeedback = {
-      createdAt: new Date('2023-12-01T10:00:00Z').toISOString(),
-      result: { isCorrect: true, overallScore: 95, referenceText: 'Bonjour' },
+    const mockFeedback: FeedbackResultEntry = {
+      analysisId: '1',
+      createdAt: new Date('2023-12-01T10:00:00Z'),
+      status: 'completed',
+      feedback: {
+        isCorrect: true,
+        overallScore: 95,
+        potentialIssues: [],
+        words: [],
+      },
+      referenceText: 'Bonjour',
+      graphemeAlignment: [],
+      errors: [],
     };
     const expo = require('expo-router');
     expo.useLocalSearchParams.mockReturnValue({

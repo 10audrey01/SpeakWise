@@ -1,15 +1,34 @@
 // app/(tabs)/__tests__/profile.test.tsx
 
+// --- Quiet logs & Alert spy ---
+import { Alert } from 'react-native';
+
+// --- Actual test code (kept but skipped) ---
+import { render, screen } from '@testing-library/react-native';
+import ProfileScreen from '../profile';
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+  }),
+}));
+jest.mock('expo-linking', () => ({
+  makeUrl: jest.fn(() => 'mock://url'),
+}));
+
 // --- Native/Expo shims (must be first) ---
 jest.mock('expo-symbols', () => ({
   SymbolView: () => null,
   SymbolWeight: {},
 }));
+
 jest.mock('expo-av', () => ({
   Audio: {
     Sound: {
       createAsync: jest.fn(() =>
-        Promise.resolve({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() } })
+        Promise.resolve({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() } }),
       ),
     },
     setAudioModeAsync: jest.fn(),
@@ -54,16 +73,9 @@ jest.mock('firebase/auth', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
-
-// --- Quiet logs & Alert spy ---
-import { Alert } from 'react-native';
 jest.spyOn(console, 'error').mockImplementation(() => {});
 jest.spyOn(console, 'log').mockImplementation(() => {});
 jest.spyOn(Alert, 'alert');
-
-// --- Actual test code (kept but skipped) ---
-import { render, screen } from '@testing-library/react-native';
-import ProfileScreen from '../profile';
 
 describe('ProfileScreen', () => {
   it('renders sign-in screen when no user', () => {

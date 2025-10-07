@@ -1,5 +1,5 @@
 import AnalysisModal from '@/components/AnalysisModal';
-import { AnalysisResultData } from '@/types/AnalysisResultData';
+import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
 import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
@@ -33,17 +33,23 @@ jest.mock('react-native-safe-area-context', () => {
 jest.mock('@expo/vector-icons/FontAwesome', () => {
   const React = require('react');
   const { Text } = require('react-native');
-  return (props: any) => <Text {...props}>FA</Text>;
+  const MockFontAwesome = (props: any) => <Text {...props}>FA</Text>;
+  MockFontAwesome.displayName = 'MockFontAwesome';
+  return MockFontAwesome;
 });
 jest.mock('@expo/vector-icons/FontAwesome5', () => {
   const React = require('react');
   const { Text } = require('react-native');
-  return (props: any) => <Text {...props}>FA5</Text>;
+  const MockFontAwesome5 = (props: any) => <Text {...props}>FA5</Text>;
+  MockFontAwesome5.displayName = 'MockFontAwesome5';
+  return MockFontAwesome5;
 });
 jest.mock('@expo/vector-icons/MaterialIcons', () => {
   const React = require('react');
   const { Text } = require('react-native');
-  return (props: any) => <Text {...props}>MI</Text>;
+  const MockMaterialIcons = (props: any) => <Text {...props}>MI</Text>;
+  MockMaterialIcons.displayName = 'MockMaterialIcons';
+  return MockMaterialIcons;
 });
 
 // Suppress act warnings for this test file only (SemiCircleProgressBar animations)
@@ -137,42 +143,285 @@ jest.mock('react-native', () => {
 const mockAnalyseSpeech = jest.fn();
 const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 
-const mockAnalysisResult: AnalysisResultData = {
-  isCorrect: false,
-  referenceText: 'She sells seashells by the seashore.',
-  phonemeTranscription: [
-    'sh',
-    'e',
-    's',
-    'e',
-    'l',
-    'z',
-    's',
-    'i',
-    'sh',
-    'e',
-    'l',
-    'z',
-    'b',
-    'aɪ',
-    'ð',
-    'ə',
-    's',
-    'i',
-    'ʃ',
-    'ɔr',
+const mockAnalysisResult: AnalysisCompletedResponse = {
+  analysisId: '3e9aa2f3-e3c1-4749-bd1e-91f30f40b70e',
+  status: 'completed',
+  referenceText: 'She sells seashells by the seashore',
+  result: {
+    isCorrect: false,
+    overallScore: 85,
+    potentialIssues: ['Imprecise consonants', 'Slow rate'],
+    words: [
+      {
+        word: 'She',
+        isCorrect: true,
+        startCharIndex: 0,
+        endCharIndex: 2,
+        phonemes: [
+          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 0, endCharIndex: 1 },
+          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 2, endCharIndex: 2 },
+        ],
+      },
+      {
+        word: 'sells',
+        isCorrect: true,
+        startCharIndex: 4,
+        endCharIndex: 8,
+        phonemes: [
+          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 4, endCharIndex: 4 },
+          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 5, endCharIndex: 5 },
+          { phoneme: 'l', isCorrect: true, given: 'l', startCharIndex: 6, endCharIndex: 7 },
+          { phoneme: 'z', isCorrect: true, given: 'z', startCharIndex: 8, endCharIndex: 8 },
+        ],
+      },
+      {
+        word: 'seashells',
+        isCorrect: false,
+        startCharIndex: 10,
+        endCharIndex: 18,
+        phonemes: [
+          { phoneme: 's', isCorrect: false, given: 'sh', startCharIndex: 10, endCharIndex: 10 },
+          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 11, endCharIndex: 12 },
+          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 13, endCharIndex: 14 },
+          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 15, endCharIndex: 15 },
+          { phoneme: 'l', isCorrect: true, given: 'l', startCharIndex: 16, endCharIndex: 17 },
+          { phoneme: 'z', isCorrect: true, given: 'z', startCharIndex: 18, endCharIndex: 18 },
+        ],
+      },
+      {
+        word: 'by',
+        isCorrect: true,
+        startCharIndex: 20,
+        endCharIndex: 21,
+        phonemes: [
+          { phoneme: 'b', isCorrect: true, given: 'b', startCharIndex: 20, endCharIndex: 20 },
+          { phoneme: 'ī', isCorrect: true, given: 'ī', startCharIndex: 21, endCharIndex: 21 },
+        ],
+      },
+      {
+        word: 'the',
+        isCorrect: true,
+        startCharIndex: 23,
+        endCharIndex: 25,
+        phonemes: [
+          { phoneme: 'th_v', isCorrect: true, given: 'th_v', startCharIndex: 23, endCharIndex: 24 },
+          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 25, endCharIndex: 25 },
+        ],
+      },
+      {
+        word: 'seashore',
+        isCorrect: true,
+        startCharIndex: 27,
+        endCharIndex: 34,
+        phonemes: [
+          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 27, endCharIndex: 27 },
+          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 28, endCharIndex: 29 },
+          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 30, endCharIndex: 31 },
+          { phoneme: 'or', isCorrect: true, given: 'or', startCharIndex: 32, endCharIndex: 34 },
+        ],
+      },
+    ],
+  },
+  graphemeAlignment: [
+    { wordIndex: 0, phonemeIndex: 0, phoneme: 'sh', isCorrect: true, given: 'sh', charRange: [0, 1], graphemes: 'Sh' },
+    { wordIndex: 0, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [2, 2], graphemes: 'e' },
+    { wordIndex: 1, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [4, 4], graphemes: 's' },
+    { wordIndex: 1, phonemeIndex: 1, phoneme: 'e', isCorrect: true, given: 'e', charRange: [5, 5], graphemes: 'e' },
+    { wordIndex: 1, phonemeIndex: 2, phoneme: 'l', isCorrect: true, given: 'l', charRange: [6, 7], graphemes: 'll' },
+    { wordIndex: 1, phonemeIndex: 3, phoneme: 'z', isCorrect: true, given: 'z', charRange: [8, 8], graphemes: 's' },
+    { wordIndex: 2, phonemeIndex: 0, phoneme: 's', isCorrect: false, given: 'sh', charRange: [10, 10], graphemes: 's' },
+    { wordIndex: 2, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [11, 12], graphemes: 'ea' },
+    {
+      wordIndex: 2,
+      phonemeIndex: 2,
+      phoneme: 'sh',
+      isCorrect: true,
+      given: 'sh',
+      charRange: [13, 14],
+      graphemes: 'sh',
+    },
+    { wordIndex: 2, phonemeIndex: 3, phoneme: 'e', isCorrect: true, given: 'e', charRange: [15, 15], graphemes: 'e' },
+    { wordIndex: 2, phonemeIndex: 4, phoneme: 'l', isCorrect: true, given: 'l', charRange: [16, 17], graphemes: 'll' },
+    { wordIndex: 2, phonemeIndex: 5, phoneme: 'z', isCorrect: true, given: 'z', charRange: [18, 18], graphemes: 's' },
+    { wordIndex: 3, phonemeIndex: 0, phoneme: 'b', isCorrect: true, given: 'b', charRange: [20, 20], graphemes: 'b' },
+    { wordIndex: 3, phonemeIndex: 1, phoneme: 'ī', isCorrect: true, given: 'ī', charRange: [21, 21], graphemes: 'y' },
+    {
+      wordIndex: 4,
+      phonemeIndex: 0,
+      phoneme: 'th_v',
+      isCorrect: true,
+      given: 'th_v',
+      charRange: [23, 24],
+      graphemes: 'th',
+    },
+    { wordIndex: 4, phonemeIndex: 1, phoneme: 'e', isCorrect: true, given: 'e', charRange: [25, 25], graphemes: 'e' },
+    { wordIndex: 5, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [27, 27], graphemes: 's' },
+    { wordIndex: 5, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [28, 29], graphemes: 'ea' },
+    {
+      wordIndex: 5,
+      phonemeIndex: 2,
+      phoneme: 'sh',
+      isCorrect: true,
+      given: 'sh',
+      charRange: [30, 31],
+      graphemes: 'sh',
+    },
+    {
+      wordIndex: 5,
+      phonemeIndex: 3,
+      phoneme: 'or',
+      isCorrect: true,
+      given: 'or',
+      charRange: [32, 34],
+      graphemes: 'ore',
+    },
   ],
-  overallScore: 75,
-  potentialIssues: ['Slow rate', 'Imprecise consonants'],
-  phonemeErrors: [{ intended: 'sh', given: 's', position: 5 }],
+  errors: [
+    {
+      type: 'phoneme_mispronunciation',
+      wordIndex: 2,
+      phonemeIndex: 0,
+      expected: 's',
+      observed: 'sh',
+      charRange: [10, 10],
+    },
+  ],
 };
 
-const mockAnalysisNoErrorsResult: AnalysisResultData = {
-  isCorrect: true,
-  referenceText: 'She sells seashells by the seashore.',
-  overallScore: 100,
-  potentialIssues: [],
-  phonemeErrors: [],
+const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
+  analysisId: 'c0a55b81-58b5-4a1f-8ed0-eb6349f51031',
+  status: 'completed',
+  referenceText: 'She sells seashells by the seashore',
+  result: {
+    isCorrect: true,
+    overallScore: 100,
+    potentialIssues: [],
+    words: [
+      {
+        word: 'She',
+        isCorrect: true,
+        startCharIndex: 0,
+        endCharIndex: 2,
+        phonemes: [
+          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 0, endCharIndex: 1 },
+          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 2, endCharIndex: 2 },
+        ],
+      },
+      {
+        word: 'sells',
+        isCorrect: true,
+        startCharIndex: 4,
+        endCharIndex: 8,
+        phonemes: [
+          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 4, endCharIndex: 4 },
+          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 5, endCharIndex: 5 },
+          { phoneme: 'l', isCorrect: true, given: 'l', startCharIndex: 6, endCharIndex: 7 },
+          { phoneme: 'z', isCorrect: true, given: 'z', startCharIndex: 8, endCharIndex: 8 },
+        ],
+      },
+      {
+        word: 'seashells',
+        isCorrect: true,
+        startCharIndex: 10,
+        endCharIndex: 18,
+        phonemes: [
+          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 10, endCharIndex: 10 },
+          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 11, endCharIndex: 12 },
+          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 13, endCharIndex: 14 },
+          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 15, endCharIndex: 15 },
+          { phoneme: 'l', isCorrect: true, given: 'l', startCharIndex: 16, endCharIndex: 17 },
+          { phoneme: 'z', isCorrect: true, given: 'z', startCharIndex: 18, endCharIndex: 18 },
+        ],
+      },
+      {
+        word: 'by',
+        isCorrect: true,
+        startCharIndex: 20,
+        endCharIndex: 21,
+        phonemes: [
+          { phoneme: 'b', isCorrect: true, given: 'b', startCharIndex: 20, endCharIndex: 20 },
+          { phoneme: 'ī', isCorrect: true, given: 'ī', startCharIndex: 21, endCharIndex: 21 },
+        ],
+      },
+      {
+        word: 'the',
+        isCorrect: true,
+        startCharIndex: 23,
+        endCharIndex: 25,
+        phonemes: [
+          { phoneme: 'th_v', isCorrect: true, given: 'th_v', startCharIndex: 23, endCharIndex: 24 },
+          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 25, endCharIndex: 25 },
+        ],
+      },
+      {
+        word: 'seashore',
+        isCorrect: true,
+        startCharIndex: 27,
+        endCharIndex: 34,
+        phonemes: [
+          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 27, endCharIndex: 27 },
+          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 28, endCharIndex: 29 },
+          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 30, endCharIndex: 31 },
+          { phoneme: 'or', isCorrect: true, given: 'or', startCharIndex: 32, endCharIndex: 34 },
+        ],
+      },
+    ],
+  },
+  graphemeAlignment: [
+    { wordIndex: 0, phonemeIndex: 0, phoneme: 'sh', isCorrect: true, given: 'sh', charRange: [0, 1], graphemes: 'Sh' },
+    { wordIndex: 0, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [2, 2], graphemes: 'e' },
+    { wordIndex: 1, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [4, 4], graphemes: 's' },
+    { wordIndex: 1, phonemeIndex: 1, phoneme: 'e', isCorrect: true, given: 'e', charRange: [5, 5], graphemes: 'e' },
+    { wordIndex: 1, phonemeIndex: 2, phoneme: 'l', isCorrect: true, given: 'l', charRange: [6, 7], graphemes: 'll' },
+    { wordIndex: 1, phonemeIndex: 3, phoneme: 'z', isCorrect: true, given: 'z', charRange: [8, 8], graphemes: 's' },
+    { wordIndex: 2, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [10, 10], graphemes: 's' },
+    { wordIndex: 2, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [11, 12], graphemes: 'ea' },
+    {
+      wordIndex: 2,
+      phonemeIndex: 2,
+      phoneme: 'sh',
+      isCorrect: true,
+      given: 'sh',
+      charRange: [13, 14],
+      graphemes: 'sh',
+    },
+    { wordIndex: 2, phonemeIndex: 3, phoneme: 'e', isCorrect: true, given: 'e', charRange: [15, 15], graphemes: 'e' },
+    { wordIndex: 2, phonemeIndex: 4, phoneme: 'l', isCorrect: true, given: 'l', charRange: [16, 17], graphemes: 'll' },
+    { wordIndex: 2, phonemeIndex: 5, phoneme: 'z', isCorrect: true, given: 'z', charRange: [18, 18], graphemes: 's' },
+    { wordIndex: 3, phonemeIndex: 0, phoneme: 'b', isCorrect: true, given: 'b', charRange: [20, 20], graphemes: 'b' },
+    { wordIndex: 3, phonemeIndex: 1, phoneme: 'ī', isCorrect: true, given: 'ī', charRange: [21, 21], graphemes: 'y' },
+    {
+      wordIndex: 4,
+      phonemeIndex: 0,
+      phoneme: 'th_v',
+      isCorrect: true,
+      given: 'th_v',
+      charRange: [23, 24],
+      graphemes: 'th',
+    },
+    { wordIndex: 4, phonemeIndex: 1, phoneme: 'e', isCorrect: true, given: 'e', charRange: [25, 25], graphemes: 'e' },
+    { wordIndex: 5, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [27, 27], graphemes: 's' },
+    { wordIndex: 5, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [28, 29], graphemes: 'ea' },
+    {
+      wordIndex: 5,
+      phonemeIndex: 2,
+      phoneme: 'sh',
+      isCorrect: true,
+      given: 'sh',
+      charRange: [30, 31],
+      graphemes: 'sh',
+    },
+    {
+      wordIndex: 5,
+      phonemeIndex: 3,
+      phoneme: 'or',
+      isCorrect: true,
+      given: 'or',
+      charRange: [32, 34],
+      graphemes: 'ore',
+    },
+  ],
+  errors: [],
 };
 
 // Mock console.log to avoid logs in tests
@@ -203,12 +452,12 @@ describe('Analysis modal', () => {
   it('renders the correct prompt when provided', () => {
     const { getByText } = render(
       <AnalysisModal
-        prompts={['She sells seashells by the seashore.', 'Another prompt']}
+        prompts={['She sells seashells by the seashore', 'Another prompt']}
         visible={true}
         onClose={jest.fn()}
       />,
     );
-    expect(getByText('"She sells seashells by the seashore."')).toBeTruthy();
+    expect(getByText('"She sells seashells by the seashore"')).toBeTruthy();
   });
 
   it('does not render when visible is false', () => {
@@ -230,7 +479,7 @@ describe('Analysis modal', () => {
   it('records, stops, and confirms audio for analysis', async () => {
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
     const { getByTestId, getByText, findByText, rerender } = render(
-      <AnalysisModal prompts={['She sells seashells by the seashore.']} visible={true} onClose={jest.fn()} />,
+      <AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />,
     );
     const mockedAudio = require('expo-audio');
 
@@ -239,7 +488,7 @@ describe('Analysis modal', () => {
     });
     mockedAudio.__setIsRecording(true);
     // Rerender to reflect the updated isRecording state
-    rerender(<AnalysisModal prompts={['She sells seashells by the seashore.']} visible={true} onClose={jest.fn()} />);
+    rerender(<AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />);
     await findByText(/Stop/i);
 
     await act(async () => {
@@ -249,7 +498,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Confirm & get feedback/i));
     });
 
-    expect(mockAnalyseSpeech).toHaveBeenCalledWith('She sells seashells by the seashore.', {
+    expect(mockAnalyseSpeech).toHaveBeenCalledWith('She sells seashells by the seashore', {
       uri: 'file:///mock.wav',
       name: 'user-recording.wav',
       type: 'audio/wav',
@@ -321,7 +570,7 @@ describe('Analysis modal', () => {
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(getByText(/You pronounced that perfectly/i)).toBeTruthy();
-    expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
+    expect(getByText(/"She sells seashells by the seashore"/)).toBeTruthy();
     expect(getByText(/Next Prompt/i)).toBeTruthy(); // multi-prompt -> Next Prompt
 
     expect(queryByTestId('potential-issues-card')).toBeNull();
@@ -413,7 +662,7 @@ describe('Analysis modal', () => {
       tryAgainButton.onPress();
     });
 
-    await findByTestId('analysis-complete'); 
+    await findByTestId('analysis-complete');
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(mockAnalyseSpeech).toHaveBeenCalledTimes(2);
@@ -421,14 +670,12 @@ describe('Analysis modal', () => {
 
   it('opens exit dialog when close button is pressed', async () => {
     const mockAlert = require('react-native').Alert;
-    const { getByTestId, findByText } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />,
-    );
+    const { getByTestId, findByText } = render(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
     await act(async () => {
       fireEvent.press(getByTestId('close-modal'));
     });
 
-     expect(mockAlert.alert).toHaveBeenCalledWith(
+    expect(mockAlert.alert).toHaveBeenCalledWith(
       'Are you sure you want to exit?',
       'If you exit now, you might miss feedback from the remaining prompts.',
       [
@@ -452,7 +699,7 @@ describe('Analysis modal', () => {
     await act(async () => {
       fireEvent.press(getByTestId('close-modal'));
     });
-    
+
     const alertCall = mockAlert.alert.mock.calls[0];
     const confirmButton = alertCall[2].find((button: any) => button.text === 'Ok');
 
@@ -525,14 +772,14 @@ describe('Analysis modal', () => {
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
 
     const { getByTestId, getByText, findByText, findByTestId, queryByTestId, rerender } = render(
-      <AnalysisModal prompts={['She sells seashells by the seashore.']} visible={true} onClose={jest.fn()} />,
+      <AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />,
     );
 
     const mockedAudio = require('expo-audio');
 
     await act(async () => fireEvent.press(getByTestId('record-button')));
     mockedAudio.__setIsRecording(true);
-    rerender(<AnalysisModal prompts={['She sells seashells by the seashore.']} visible={true} onClose={jest.fn()} />);
+    rerender(<AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />);
     await act(async () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
@@ -542,7 +789,7 @@ describe('Analysis modal', () => {
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
     expect(getByText(/You pronounced that perfectly/i)).toBeTruthy();
-    expect(getByText(/"She sells seashells by the seashore."/)).toBeTruthy();
+    expect(getByText(/"She sells seashells by the seashore"/)).toBeTruthy();
     expect(getByText(/Finish Practising/i)).toBeTruthy();
 
     expect(queryByTestId('potential-issues-card')).toBeNull();
@@ -580,9 +827,9 @@ describe('Analysis modal', () => {
   it('calls exitConfirmationAlert when modal onRequestClose is triggered', async () => {
     const mockAlert = require('react-native').Alert;
     const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-    
+
     const modal = getByTestId('analysis-modal');
-    
+
     // Simulate the system calling onRequestClose (e.g., back button press, swipe gesture)
     await act(async () => {
       if (modal.props.onRequestClose) {
@@ -611,9 +858,9 @@ describe('Analysis modal', () => {
     const mockAlert = require('react-native').Alert;
     const handleClose = jest.fn();
     const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={handleClose} />);
-    
+
     const modal = getByTestId('analysis-modal');
-    
+
     // Trigger onRequestClose
     await act(async () => {
       if (modal.props.onRequestClose) {
@@ -622,7 +869,7 @@ describe('Analysis modal', () => {
     });
 
     expect(mockAlert.alert).toHaveBeenCalled();
-    
+
     // Get the confirm button from the alert and press it
     const alertCall = mockAlert.alert.mock.calls[0];
     const confirmButton = alertCall[2].find((button: any) => button.text === 'Ok');
@@ -638,9 +885,9 @@ describe('Analysis modal', () => {
     const mockAlert = require('react-native').Alert;
     const handleClose = jest.fn();
     const { getByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={handleClose} />);
-    
+
     const modal = getByTestId('analysis-modal');
-    
+
     // Trigger onRequestClose
     await act(async () => {
       if (modal.props.onRequestClose) {
@@ -649,7 +896,7 @@ describe('Analysis modal', () => {
     });
 
     expect(mockAlert.alert).toHaveBeenCalled();
-    
+
     // Get the cancel button from the alert and press it
     const alertCall = mockAlert.alert.mock.calls[0];
     const cancelButton = alertCall[2].find((button: any) => button.text === 'Cancel');

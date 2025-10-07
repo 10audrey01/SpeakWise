@@ -1,4 +1,4 @@
-import { FeedbackResultEntry, DailyFeedbackStats } from '@/types/feedbackHistoryData';
+import { DailyFeedbackStats, FeedbackResultEntry } from '@/types/feedbackHistoryData';
 
 /**
  * Calculates feedback statistics from an array of feedback result entries.
@@ -11,7 +11,7 @@ export function calculateDailyFeedbackStats(feedbackData: FeedbackResultEntry[])
   // Group by date (ignoring time)
   const grouped: Record<string, FeedbackResultEntry[]> = feedbackData.reduce(
     (acc, entry) => {
-      const dateKey = entry.createdAt.toISOString().split('T')[0]; // 'YYYY-MM-DD'
+      const dateKey = entry.createdAt ? entry.createdAt.toISOString().split('T')[0] : 'Invalid Date'; // 'YYYY-MM-DD'
       if (!acc[dateKey]) acc[dateKey] = [];
       acc[dateKey].push(entry);
       return acc;
@@ -22,9 +22,9 @@ export function calculateDailyFeedbackStats(feedbackData: FeedbackResultEntry[])
   // Compute averages per day
   const dailyStats: DailyFeedbackStats[] = Object.entries(grouped).map(([dateStr, entries]) => {
     const count = entries.length;
-    const totalScore = entries.reduce((sum, e) => sum + e.result.overallScore, 0);
-    const totalPotentialIssues = entries.reduce((sum, e) => sum + e.result.potentialIssues.length, 0);
-    const totalPhonemeErrors = entries.reduce((sum, e) => sum + e.result.phonemeErrors.length, 0);
+    const totalScore = entries.reduce((sum, e) => sum + e.feedback.overallScore, 0);
+    const totalPotentialIssues = entries.reduce((sum, e) => sum + e.feedback.potentialIssues.length, 0);
+    const totalPhonemeErrors = entries.reduce((sum, e) => sum + e.errors.length, 0);
 
     return {
       date: new Date(dateStr),

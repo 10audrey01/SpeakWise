@@ -1,14 +1,20 @@
-import { AnalysisCompletedResponse, AnalysisJobStatusResponse, AnalysisResultData } from '@/types/AnalysisResultData';
+import { AudioFileObject } from '@/services/analysisService';
 import { act, renderHook } from '@testing-library/react-native';
 import useSpeechAnalysis from '../useSpeechAnalysis';
-import { AudioFileObject } from '@/services/analysisService';
+
+// --- Firebase mocks ---
+import { auth } from '@/config/firebaseConfig';
+import {
+  AnalysisCompletedResponse,
+  AnalysisError,
+  AnalysisJobStatusResponse,
+  AnalysisResultData,
+  GraphemeAlignment,
+} from '@/types/AnalysisResultData';
+import { onAuthStateChanged } from 'firebase/auth';
 
 // Mock console.error to avoid error logs in tests
 jest.spyOn(console, 'error').mockImplementation(() => {});
-
-// --- Firebase mocks (same style as ProfileScreen tests) ---
-import { auth } from '@/config/firebaseConfig';
-import { onAuthStateChanged } from 'firebase/auth';
 
 // Mock the analysis service
 jest.mock('@/services/analysisService');
@@ -37,14 +43,18 @@ jest.mock('firebase/firestore', () => ({
 // --- Mock Data ---
 const mockAnalysisResult: AnalysisResultData = {
   isCorrect: false,
-  referenceText: 'She sells seashells by the seashore.',
   overallScore: 75,
   potentialIssues: ['Slow rate', 'Imprecise consonants'],
-  phonemeErrors: [
+  words: [
     {
-      intended: 'sh',
-      given: 's',
-      position: 5,
+      word: 'She',
+      isCorrect: false,
+      startCharIndex: 0,
+      endCharIndex: 2,
+      phonemes: [
+        { phoneme: 'sh', isCorrect: false, given: 's', startCharIndex: 0, endCharIndex: 1 },
+        { phoneme: 'iː', isCorrect: true, given: 'iː', startCharIndex: 1, endCharIndex: 2 },
+      ],
     },
   ],
 };
@@ -60,6 +70,17 @@ const mockCompletedResponse: AnalysisCompletedResponse = {
   status: 'completed',
   referenceText: 'She sells seashells by the seashore.',
   result: mockAnalysisResult,
+  graphemeAlignment: [] as GraphemeAlignment[],
+  errors: [
+    {
+      type: 'phoneme_mispronunciation',
+      wordIndex: 0,
+      phonemeIndex: 0,
+      expected: 'sh',
+      observed: 's',
+      charRange: [0, 1],
+    } as AnalysisError,
+  ],
 };
 
 const mockAudioFile: AudioFileObject = {
@@ -92,7 +113,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
     let analysisResult: AnalysisResultData | null = null;
 
     await act(async () => {
-      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      const completedResponse = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(analysisResult).toBe(null);
@@ -114,7 +136,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
 
     let analysisResult: AnalysisResultData | null = null;
     await act(async () => {
-      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      const completedResponse = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
@@ -137,7 +160,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
 
     let analysisResult: AnalysisResultData | null = null;
     await act(async () => {
-      analysisResult = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      const completedResponse = await result.current.analyseSpeech(referenceText, mockAudioFile);
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockSubmitAnalysis).toHaveBeenCalledWith(referenceText, mockAudioFile);
@@ -173,7 +197,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
       for (let i = 0; i < 4; i++) {
         await jest.advanceTimersByTimeAsync(1000);
       }
-      analysisResult = await promise;
+      const completedResponse = await promise;
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockGetAnalysisResult).toHaveBeenCalledTimes(5);
@@ -201,7 +226,8 @@ describe('custom useSpeechAnalysis hook (with Firebase users)', () => {
 
       // Fast-forward through all 30 polling attempts (30 seconds)
       await jest.advanceTimersByTimeAsync(30000);
-      analysisResult = await promise;
+      const completedResponse = await promise;
+      analysisResult = completedResponse?.result || null;
     });
 
     expect(mockGetAnalysisResult).toHaveBeenCalledTimes(30); // MAX_POLL_ATTEMPTS

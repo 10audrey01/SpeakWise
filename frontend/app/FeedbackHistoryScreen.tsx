@@ -1,11 +1,10 @@
-import { View, Text, StyleSheet, ActivityIndicator, Pressable, FlatList } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import useFeedbackHistory from '@/hooks/useFeedbackHistory';
-import { useRouter } from 'expo-router';
-import { useNavigation } from 'expo-router';
-import { useLayoutEffect } from 'react';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import useFeedbackHistory from '@/hooks/useFeedbackHistory';
 import { useHeaderHeight } from '@react-navigation/elements';
+import { useNavigation, useRouter } from 'expo-router';
+import { useLayoutEffect } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function FeedbackHistoryScreen() {
   const insets = useSafeAreaInsets();
@@ -70,7 +69,9 @@ export default function FeedbackHistoryScreen() {
   }
 
   // Sort feedbackData by createdAt descending (most recent first)
-  const sortedFeedbackData = [...feedbackData].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const sortedFeedbackData = [...feedbackData].sort(
+    (a, b) => (b.createdAt?.getTime?.() ?? 0) - (a.createdAt?.getTime?.() ?? 0),
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
@@ -110,9 +111,9 @@ export default function FeedbackHistoryScreen() {
               }}
             >
               <View>
-                <Text className="font-medium">Date: {item.createdAt.toDateString()}</Text>
-                <Text className="font-body">{item.result.referenceText}</Text>
-                <Text className="font-body">Score: {item.result.overallScore}</Text>
+                <Text className="font-medium">Date: {item.createdAt?.toDateString()}</Text>
+                <Text className="font-body">{item.referenceText}</Text>
+                <Text className="font-body">Score: {item.feedback.overallScore}</Text>
               </View>
               <IconSymbol name="chevron.right" size={24} color="#888" />
             </View>

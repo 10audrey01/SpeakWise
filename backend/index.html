@@ -11,10 +11,13 @@
         label { display: block; margin-bottom: 8px; font-weight: bold; }
         input[type="text"], input[type="file"] { width: 100%; padding: 8px; margin-bottom: 20px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
         button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-        button:hover { background-color: #0056b3; }
         #status-container { margin-top: 20px; background: #e9ecef; padding: 15px; border-radius: 8px; }
-        pre { background-color: #333; color: #f4f4f4; padding: 15px; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; }
-        .correct { background-color: #28a745; color: white; }
+        #result-display { background-color: white; padding: 15px; border-radius: 4px; min-height: 50px; }
+        #highlighted-text { font-size: 1.5em; margin-bottom: 15px; line-height: 1.8; }
+        .error { background-color: #ffdddd; color: #dc3545; padding: 2px 4px; border-radius: 3px; }
+        .correct-text { font-size: 1.5em; color: #28a745; font-weight: bold; }
+        ul { list-style-type: '⚠️'; padding-left: 20px; }
+        li { margin-bottom: 5px; }
     </style>
 </head>
 <body>
@@ -23,7 +26,7 @@
     <form id="analysis-form">
         <div>
             <label for="referenceText">Reference Text:</label>
-            <input type="text" id="referenceText" name="referenceText" value="Hello world" required>
+            <input type="text" id="referenceText" name="referenceText" value="She sells seashells by the seashore" required>
         </div>
         <div>
             <label for="audioData">Audio File:</label>
@@ -36,16 +39,62 @@
         <h2>Status</h2>
         <p id="status-message">Waiting for submission...</p>
         <h2>Result</h2>
-        <pre id="result-output">No result yet.</pre>
+        <div id="result-display">
+             <div id="highlighted-text">No result yet.</div>
+             <div id="details"></div>
+        </div>
     </div>
 
     <script>
         const API_BASE_URL = "http://localhost:8000";
         const form = document.getElementById('analysis-form');
         const statusMessage = document.getElementById('status-message');
-        const resultOutput = document.getElementById('result-output');
+        const highlightedText = document.getElementById('highlighted-text');
+        const details = document.getElementById('details');
 
-        const pollForResult = async (analysisId) => {
+        // --- UPDATED: Function to render the rich result with deeper detail ---
+        const renderResult = (result, originalText) => {
+            if (result.isCorrect) {
+                highlightedText.innerHTML = `<span class="correct-text">✅ Perfect Pronunciation!</span>`;
+                details.innerHTML = `<strong>Overall Score:</strong> ${result.overallScore}`;
+                return;
+            }
+
+            let htmlContent = '';
+            let detailsContent = `<strong>Overall Score:</strong> ${result.overallScore}<br/>`;
+            if(result.potentialIssues && result.potentialIssues.length > 0) {
+                 detailsContent += `<strong>Potential Issues:</strong> ${result.potentialIssues.join(', ')}<br/>`;
+            }
+            detailsContent += '<h3>Error Details:</h3><ul>';
+
+            let lastIndex = 0;
+            
+            result.words.forEach(word => {
+                // Add spaces and punctuation between words from the original text
+                htmlContent += originalText.substring(lastIndex, word.startCharIndex);
+                
+                let wordText = originalText.substring(word.startCharIndex, word.endCharIndex + 1);
+                
+                if (word.isCorrect) {
+                    htmlContent += wordText;
+                } else {
+                    htmlContent += `<span class="error">${wordText}</span>`;
+                    // Add deeper details for incorrect words
+                    word.phonemes.forEach(p => {
+                        if (!p.isCorrect) {
+                            detailsContent += `<li>In "<strong>${word.word}</strong>", the intended '<strong>${p.phoneme}</strong>' sound was pronounced as '<strong>${p.given}</strong>'.</li>`;
+                        }
+                    });
+                }
+                lastIndex = word.endCharIndex + 1;
+            });
+            
+            highlightedText.innerHTML = htmlContent;
+            details.innerHTML = detailsContent + '</ul>';
+        };
+
+
+        const pollForResult = async (analysisId, originalText) => {
             statusMessage.textContent = `Polling for results for ID: ${analysisId}...`;
             const intervalId = setInterval(async () => {
                 try {
@@ -58,30 +107,23 @@
                     if (data.status === 'completed') {
                         clearInterval(intervalId);
                         statusMessage.textContent = `Status: ${data.status}. Analysis complete!`;
-                        
-                        // --- NEW: Check for the isCorrect flag ---
-                        if (data.result.isCorrect) {
-                            resultOutput.classList.add('correct');
-                            resultOutput.textContent = `✅ Correctly Pronounced!\n\nOverall Score: ${data.result.overallScore}`;
-                        } else {
-                            resultOutput.classList.remove('correct');
-                            resultOutput.textContent = JSON.stringify(data.result, null, 2);
-                        }
+                        renderResult(data.result, originalText);
                     }
                 } catch (error) {
-                    console.error('Polling error:', error);
                     statusMessage.textContent = `Error polling for results: ${error.message}`;
                     clearInterval(intervalId);
                 }
-            }, 3000);
+            }, 2000);
         };
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             statusMessage.textContent = 'Submitting request...';
-            resultOutput.textContent = 'No result yet.';
-            resultOutput.classList.remove('correct');
+            highlightedText.textContent = 'No result yet.';
+            details.innerHTML = '';
+            
             const formData = new FormData(form);
+            const originalText = formData.get('referenceText');
 
             try {
                 const response = await fetch(`${API_BASE_URL}/analysis`, { method: 'POST', body: formData });
@@ -89,10 +131,10 @@
                 
                 const data = await response.json();
                 statusMessage.textContent = `Status: ${data.status}. ${data.message}`;
-                if (data.analysisId) pollForResult(data.analysisId);
-
+                if (data.analysisId) {
+                    pollForResult(data.analysisId, originalText);
+                }
             } catch (error) {
-                console.error('Submission error:', error);
                 statusMessage.textContent = `Error submitting request: ${error.message}`;
             }
         });
@@ -100,3 +142,4 @@
 
 </body>
 </html>
+
