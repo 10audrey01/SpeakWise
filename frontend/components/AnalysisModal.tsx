@@ -411,8 +411,8 @@ export default function AnalysisModal({
                       {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
-                  <Progress value={progressValue} size="sm" orientation="horizontal"> 
-                    <ProgressFilledTrack className="bg-[#F880A1]" /> 
+                  <Progress value={progressValue} size="sm" orientation="horizontal" testID='prompt-progress'> 
+                    <ProgressFilledTrack className="bg-[#512888]" /> 
                   </Progress>
 
                 </CenteredCard>
@@ -456,8 +456,8 @@ export default function AnalysisModal({
                       {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
-                  <Progress value={progressValue} size="sm" orientation="horizontal"> 
-                    <ProgressFilledTrack className="bg-[#F880A1]"/> 
+                  <Progress value={progressValue} size="sm" orientation="horizontal" testID='prompt-progress'> 
+                    <ProgressFilledTrack className="bg-[#512888]"/> 
                   </Progress>
                 </CenteredCard>
               </>
