@@ -937,12 +937,12 @@ describe('Analysis modal', () => {
   // Results screen visible
   await findByTestId('analysis-complete');
 
-  // Progress bar exists and text shows 1 left (we're on prompt #1 of 2)
+  // Progress bar exists
   const progress = getByTestId('prompt-progress');
   expect(progress).toBeTruthy();
 
   // 1 prompts left (50%)
-  const promptCounter = 0; // First (and only) prompt
+  const promptCounter = 0; 
   const progressValue = ((promptCounter + 1) / prompts.length) * 100
   expect(progressValue).toBe(50);
 });
@@ -976,10 +976,11 @@ it('renders progress bar completion text on last prompt (single prompt)', async 
   // Results screen visible
   await findByTestId('analysis-complete');
 
-  // Progress bar exists and shows "All prompts completed (1/1)"
+  // Progress bar exists 
   const progress = getByTestId('prompt-progress');
   expect(progress).toBeTruthy();
-  const promptCounter = 0; // First (and only) prompt
+  // No prompts left, 100%
+  const promptCounter = 0; 
   const progressValue = ((promptCounter + 1) / prompts.length) * 100
   expect(progressValue).toBe(100);
 });
