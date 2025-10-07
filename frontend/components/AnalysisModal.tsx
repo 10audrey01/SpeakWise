@@ -18,6 +18,8 @@ import ChatBubble from './ChatBubble';
 import { CustomCard, CustomCardText } from './CustomCard';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
+import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
+
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -205,6 +207,7 @@ export default function AnalysisModal({
   };
 
   const isLastPrompt = promptCounter >= (prompts.length ? prompts.length - 1 : 0);
+  const progressValue = prompts.length > 0 ? ((promptCounter + 1) / prompts.length) * 100 : 0;
   const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt';
 
   const handleNextOrFinish = async () => {
@@ -408,6 +411,10 @@ export default function AnalysisModal({
                       {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
+                  <Progress value={progressValue} size="sm" orientation="horizontal"> 
+                    <ProgressFilledTrack className="bg-[#F880A1]" /> 
+                  </Progress>
+
                 </CenteredCard>
               </>
             ) : (
@@ -449,6 +456,9 @@ export default function AnalysisModal({
                       {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
+                  <Progress value={progressValue} size="sm" orientation="horizontal"> 
+                    <ProgressFilledTrack className="bg-[#F880A1]"/> 
+                  </Progress>
                 </CenteredCard>
               </>
             )}
