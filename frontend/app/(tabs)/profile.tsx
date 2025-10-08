@@ -161,13 +161,6 @@ export default function ProfileScreen() {
               </VStack>
 
               <CustomButton
-                text="Settings and Preferences"
-                onPress={() => {}}
-                pressedBg="bg-gray-100"
-                defaultBg="bg-white"
-                iconName="gear"
-              />
-              <CustomButton
                 text="View Tutorial"
                 onPress={() => setShowTutorial(true)}
                 pressedBg="bg-gray-100"
