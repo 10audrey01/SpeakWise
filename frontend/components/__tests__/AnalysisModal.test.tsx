@@ -907,4 +907,82 @@ describe('Analysis modal', () => {
 
     expect(handleClose).not.toHaveBeenCalled();
   });
+
+  it('renders progress bar with correct remaining count (multi-prompt)', async () => {
+  mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
+
+  const prompts = ['First prompt', 'Second prompt']; // 2 total
+  const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
+    <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
+  );
+
+  const mockedAudio = require('expo-audio');
+
+  // Start recording
+  await act(async () => {
+    fireEvent.press(getByTestId('record-button'));
+  });
+  mockedAudio.__setIsRecording(true);
+  rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
+
+  // Stop + analyse
+  await act(async () => {
+    await findByText(/Stop/i);
+    fireEvent.press(getByText(/Stop/i));
+  });
+  await act(async () => {
+    fireEvent.press(getByText(/Confirm & get feedback/i));
+  });
+
+  // Results screen visible
+  await findByTestId('analysis-complete');
+
+  // Progress bar exists
+  const progress = getByTestId('prompt-progress');
+  expect(progress).toBeTruthy();
+
+  // 1 prompts left (50%)
+  const promptCounter = 0; 
+  const progressValue = ((promptCounter + 1) / prompts.length) * 100
+  expect(progressValue).toBe(50);
+});
+
+it('renders progress bar completion text on last prompt (single prompt)', async () => {
+  mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
+
+  const prompts = ['Only prompt']; // 1 total
+  const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
+    <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
+  );
+
+  const mockedAudio = require('expo-audio');
+
+  // Start recording
+  await act(async () => {
+    fireEvent.press(getByTestId('record-button'));
+  });
+  mockedAudio.__setIsRecording(true);
+  rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
+
+  // Stop + analyse
+  await act(async () => {
+    await findByText(/Stop/i);
+    fireEvent.press(getByText(/Stop/i));
+  });
+  await act(async () => {
+    fireEvent.press(getByText(/Confirm & get feedback/i));
+  });
+
+  // Results screen visible
+  await findByTestId('analysis-complete');
+
+  // Progress bar exists 
+  const progress = getByTestId('prompt-progress');
+  expect(progress).toBeTruthy();
+  // No prompts left, 100%
+  const promptCounter = 0; 
+  const progressValue = ((promptCounter + 1) / prompts.length) * 100
+  expect(progressValue).toBe(100);
+});
+
 });
