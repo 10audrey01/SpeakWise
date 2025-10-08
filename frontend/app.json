@@ -30,7 +30,7 @@
     },
     "plugins": [
       "expo-router",
-      ["react-native-bootsplash", { "assetsDir": "assets/bootsplash" }],
+      ["react-native-bootsplash", { "assetsDir": "assets/bootsplash", "android": {"parentTheme": "EdgeToEdge"} }],
       "expo-audio",
       "expo-font",
       "expo-web-browser",

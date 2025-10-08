@@ -721,6 +721,8 @@ web-build/
 expo-env.d.ts
 ios/
 android/
+!frontend/assets/bootsplash/ios/
+!frontend/assets/bootsplash/android/
 GoogleService-Info.plist
 
 # Native

@@ -21,10 +21,8 @@ function RootNavigator() {
 
   useEffect(() => {
     const hideBootSplash = async () => {
-      console.log(isLoading)
       if (!isLoading && loaded) {
-        await BootSplash.hide({fade: true});
-        console.log("Hid bootsplash")
+        await BootSplash.hide({fade: false});
       }
     };
     
