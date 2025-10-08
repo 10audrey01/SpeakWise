@@ -32,6 +32,7 @@ const MAPPING = {
   'stop.fill': 'stop',
   'play.fill': 'play-arrow',
   'arrow.forward': 'arrow-forward',
+  'speaker.wave.2': 'volume-up',
 } as IconMapping;
 
 /**

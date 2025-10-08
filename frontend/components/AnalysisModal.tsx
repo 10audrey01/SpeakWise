@@ -1,51 +1,25 @@
 import CenteredCard from '@/components/CenteredCard';
-import { HighlightedText } from '@/components/HighlightedText';
-import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
-import { Button, ButtonText } from '@/components/ui/button';
 import useSpeechAnalysis from '@/hooks/useSpeechAnalysis';
 import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import { Audio } from 'expo-av';
-import * as Speech from 'expo-speech';
+import { RecordingPresets, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatBubble from './ChatBubble';
-import { CustomCard, CustomCardText } from './CustomCard';
-import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
-import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
-import { Background } from '@react-navigation/elements';
 import BackgroundCircles from './BackgroundCircles';
-import CustomButton from './CustomButton';
+import RecordingControls from './RecordingControls';
+import AnalysisResultView from './AnalysisResultView';
+import PlaybackControls from './PlaybackControls.tsx';
 
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
   prompts: string[];
-
-  // Optional overrides – if not provided we use TTS fallback
-  onPressCoach?: () => void;
-  onPressYou?: () => void;
-
-  // Optional disables (in addition to internal loading state)
-  coachDisabled?: boolean;
-  youDisabled?: boolean;
 };
 
-export default function AnalysisModal({
-  visible,
-  onClose,
-  prompts,
-  onPressCoach,
-  onPressYou,
-  coachDisabled,
-  youDisabled,
-}: AnalysisModalProps) {
+export default function AnalysisModal({ visible, onClose, prompts }: AnalysisModalProps) {
   const insets = useSafeAreaInsets();
   const { analyseSpeech, isLoading, error } = useSpeechAnalysis();
   const [showNext, setShowNext] = useState<boolean>(false);
@@ -108,58 +82,6 @@ export default function AnalysisModal({
       setCurrentPrompt('');
     }
   }, [promptCounter, prompts]);
-
-  // Setup audio
-  const setupAudio = async () => {
-    const { granted } = await AudioModule.requestRecordingPermissionsAsync();
-    if (!granted) {
-      return false;
-    }
-    await setAudioModeAsync({
-      allowsRecording: true,
-      playsInSilentMode: true,
-    });
-    return true;
-  };
-
-  // Start recording
-  const handleRecord = async () => {
-    await stopPlayback();
-    const ok = await setupAudio();
-    if (!ok) {
-      console.log('Permission to access microphone denied');
-      return;
-    }
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    setRecordingCompleted(false);
-  };
-
-  // Stop recording
-  const handleStopRecording = async () => {
-    try {
-      setRecordingUri(recorder.uri);
-      recorder.stop();
-
-      setRecordingCompleted(true);
-    } catch (err) {
-      console.log('Failed to stop recording', err);
-    }
-  };
-
-  const handlePlay = async () => {
-    if (recordingUri) {
-      if (soundObj) {
-        await soundObj.unloadAsync();
-        setSoundObj(null);
-      }
-      const { sound } = await Audio.Sound.createAsync({ uri: recordingUri });
-      setSoundObj(sound);
-      await sound.playAsync();
-    } else {
-      console.log('No recording available to play');
-    }
-  };
 
   // Utility to stop playback if user does other actions
   const stopPlayback = async () => {
@@ -232,34 +154,6 @@ export default function AnalysisModal({
     setPromptCounter((c) => Math.min(c + 1, prompts.length - 1));
   };
 
-  // ---- TTS helpers / fallbacks ----
-  const speakText = (text?: string) => {
-    const toSpeak = (text ?? '').trim();
-    if (!toSpeak) return;
-    try {
-      Speech.stop();
-      Speech.speak(toSpeak, { language: 'en-US', pitch: 1.0, rate: 1.0 });
-    } catch {
-      // noop
-    }
-  };
-
-  const defaultCoachPress = () => speakText(speechResult?.referenceText ?? '');
-
-  const defaultYouPress = () => {
-    if (recordingUri) {
-      handlePlay();
-    } else {
-      console.log('No recording available');
-    }
-  };
-
-  const handleCoachPress = onPressCoach ?? defaultCoachPress;
-  const handleYouPress = onPressYou ?? defaultYouPress;
-
-  const coachIsDisabled = !!coachDisabled || isLoading;
-  const youIsDisabled = !!youDisabled || isLoading;
-
   // Helper function to change the content padding of the ScrollView based on loading state
   const getContentPadding = () => {
     if (isLoading) {
@@ -324,52 +218,15 @@ export default function AnalysisModal({
 
             {/* Buttons */}
             <CenteredCard>
-              <View className="mt-4 flex w-[100%] self-center">
-                {recorderState.isRecording ? (
-                  <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
-                ) : recordingCompleted ? (
-                  <View className="mb-2 flex-row items-center justify-center">
-                    <MaterialIcons name="check-circle" size={24} color="#F880A1" style={{ marginRight: 4 }} />
-                    <Text className="font-body text-sm">Listening Completed</Text>
-                  </View>
-                ) : (
-                  <Text className="mb-2 text-center font-body text-sm"></Text>
-                )}
-                <View className="flex-row">
-                  <CustomButton
-                    text={recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
-                    textClassName="mr-2 flex-shrink font-medium text-xl text-black"
-                    onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
-                    pressedBg="bg-tertiary-600"
-                    defaultBg="bg-tertiary-500"
-                    iconName={recorderState.isRecording ? 'stop.fill' : 'microphone.fill'}
-                    className="mr-4 flex-1"
-                    testID="record-button"
-                  />
-                  <CustomButton
-                    text="Play"
-                    textClassName="mr-2 font-medium text-xl text-black"
-                    onPress={handlePlay}
-                    className={`flex-1 ${recordingUri && recordingCompleted ? '' : 'opacity-60'}`}
-                    pressedBg="bg-tertiary-600"
-                    defaultBg="bg-tertiary-500"
-                    iconName="play.fill"
-                    disabled={!(recordingUri && recordingCompleted)}
-                  />
-                </View>
-                <View className="flex-shrink flex-row justify-center">
-                  <CustomButton
-                    text="Get Feedback"
-                    textClassName="mr-2 font-medium text-xl text-black"
-                    onPress={handleAnalyseSpeech}
-                    className={`mt-4 flex-1 ${recordingUri && recordingCompleted ? '' : 'opacity-60'}`}
-                    pressedBg="bg-tertiary-600"
-                    defaultBg="bg-tertiary-500"
-                    iconName="arrow.forward"
-                    disabled={!(recordingUri && recordingCompleted)}
-                  />
-                </View>
-              </View>
+              <RecordingControls
+                onAnalyse={handleAnalyseSpeech}
+                recorder={recorder}
+                recorderState={recorderState}
+                recordingUri={recordingUri}
+                setRecordingUri={setRecordingUri}
+                recordingCompleted={recordingCompleted}
+                setRecordingCompleted={setRecordingCompleted}
+              />
             </CenteredCard>
           </View>
         )}
@@ -385,137 +242,26 @@ export default function AnalysisModal({
         {/* Results */}
         {showNext && speechResult && (
           <>
-            {speechResult.result.isCorrect ? (
-              // Success (perfect pronunciation)
-              <>
-                <CenteredCard>
-                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Well Done!
-                  </Text>
-                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
-
-                  <SemiCircleProgressBar score={speechResult.result.overallScore} size={220} strokeWidth={14} />
-
-                  <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-                  <Button
-                    size="md"
-                    variant="solid"
-                    className="mt-4 h-auto rounded-2xl bg-tertiary-500 p-4"
-                    onPress={handleNextOrFinish}
-                    testID="next-cta"
-                  >
-                    <ButtonText className="text-black">
-                      {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
-                    </ButtonText>
-                  </Button>
-                  <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
-                    <ProgressFilledTrack className="bg-[#512888]" />
-                  </Progress>
-                </CenteredCard>
-              </>
-            ) : (
-              // Feedback with accordions
-              <>
-                <CenteredCard>
-                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Your feedback:
-                  </Text>
-
-                  <SemiCircleProgressBar score={speechResult.result.overallScore} size={200} strokeWidth={14} />
-
-                  <HighlightedText
-                    className="text-center font-heading text-3xl"
-                    text={speechResult.referenceText}
-                    errors={speechResult.errors}
-                    graphemeAlignment={speechResult.graphemeAlignment}
-                    mode="target"
-                  />
-                </CenteredCard>
-
-                <CenteredCard>
-                  <CustomCard title="Potential Issues">
-                    {speechResult.result.potentialIssues.map((issue, index) => (
-                      <CustomCardText key={index} text={`\u2022 ${issue}`} />
-                    ))}
-                  </CustomCard>
-
-                  <PhonemeErrorsCard analysis={speechResult} />
-
-                  <Button
-                    size="md"
-                    variant="solid"
-                    className="mt-4 h-auto rounded-2xl bg-tertiary-500 p-4"
-                    onPress={handleNextOrFinish}
-                    testID="next-cta"
-                  >
-                    <ButtonText className="text-black">
-                      {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
-                    </ButtonText>
-                  </Button>
-                  <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
-                    <ProgressFilledTrack className="bg-[#512888]" />
-                  </Progress>
-                </CenteredCard>
-              </>
-            )}
+            <CenteredCard>
+              <AnalysisResultView
+                speechResult={speechResult}
+                progressValue={progressValue}
+                onNext={handleNextOrFinish}
+                nextLabel={nextCtaLabel}
+              />
+            </CenteredCard>
           </>
         )}
       </ScrollView>
 
       {/* Coach / You bottom bar */}
       {showNext && speechResult && (
-        <View
-          style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
-          testID="analysis-bottom-bar"
-          className="p"
-        >
-          <View className="flex-row gap-12">
-            <Button
-              action="primary"
-              size="lg"
-              onPress={handleCoachPress}
-              disabled={coachIsDisabled}
-              className="flex-1 items-center justify-center rounded-2xl bg-[#512888]"
-              testID="btn-coach"
-            >
-              <ButtonText size="md" className="font-semibold text-white">
-                Coach
-              </ButtonText>
-              <FontAwesome name="volume-up" size={20} color="white" />
-            </Button>
-
-            <Button
-              action="primary"
-              size="lg"
-              onPress={handleYouPress}
-              disabled={youIsDisabled}
-              className="flex-1 items-center justify-center rounded-2xl bg-[#512888]"
-              testID="btn-you"
-            >
-              <ButtonText size="md" className="font-semibold text-white">
-                You
-              </ButtonText>
-              <FontAwesome name="volume-up" size={20} color="white" />
-            </Button>
-          </View>
-        </View>
+        <PlaybackControls
+          referenceText={speechResult?.referenceText}
+          recordingUri={recordingUri}
+          bottomInset={insets.bottom}
+        />
       )}
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  bottomBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'white',
-    paddingTop: 12,
-    paddingLeft: 16,
-    paddingRight: 16,
-    elevation: 6,
-    borderTopWidth: 1, // simulate a top drophadow since android doesn't support flipping shadow direction
-    borderTopColor: 'rgba(0,0,0,0.1)',
-  },
-});

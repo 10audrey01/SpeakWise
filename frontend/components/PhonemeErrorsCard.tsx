@@ -7,6 +7,9 @@ import { phonemeAudios } from '../utils/PhonemeUtils';
 import { CustomCard, CustomCardText } from './CustomCard';
 import { HighlightedText } from './HighlightedText';
 import { Button, ButtonText } from './ui/button';
+import CustomButton from './CustomButton';
+import { Icon } from './ui/icon';
+import { IconSymbol } from './ui/IconSymbol';
 
 /**
  * Filter out duplicate errors based on expected and observed values.
@@ -70,9 +73,7 @@ export default function PhonemeErrorsCard({ analysis }: { analysis: AnalysisComp
             <View className="items-center justify-center">
               <ButtonText className="text-base font-semibold text-white">{`"${error.expected}"`}</ButtonText>
             </View>
-            <View className="ml-2">
-              <FontAwesome name="volume-up" size={15} color="white" />
-            </View>
+            <IconSymbol name="speaker.wave.2" size={16} color="white" />
           </Button>
         </View>
       ))}

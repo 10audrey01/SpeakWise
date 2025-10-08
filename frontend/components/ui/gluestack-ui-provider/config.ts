@@ -24,7 +24,7 @@ export const config = {
     '--color-secondary-300': '237 237 237',
     '--color-secondary-400': '230 230 231',
     '--color-secondary-500': '81 40 136', // purple
-    '--color-secondary-600': '198 199 199',
+    '--color-secondary-600': '65 32 109', // darker purple
     '--color-secondary-700': '189 189 189',
     '--color-secondary-800': '177 177 177',
     '--color-secondary-900': '165 164 164',

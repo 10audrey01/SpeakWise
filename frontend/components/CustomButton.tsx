@@ -12,6 +12,7 @@ type CustomButtonProps = {
   defaultBg: string;
   textClassName?: string;
   iconName?: SFSymbol;
+  iconSize?: number;
   className?: string;
   disabled?: boolean;
   testID?: string;
@@ -31,6 +32,7 @@ export default function CustomButton({
   defaultBg,
   textClassName = 'font-medium text-lg text-gray-700',
   iconName,
+  iconSize = 28,
   className,
   disabled = false,
   testID,
@@ -64,7 +66,7 @@ export default function CustomButton({
           <Text className={textClassName} allowFontScaling={true} style={{ flex: 1 }}>
             {label}
           </Text>
-          {iconName && <IconSymbol name={iconName} size={28} color={color} style={{ marginLeft: 8 }} />}
+          {iconName && <IconSymbol name={iconName} size={iconSize} color={color} style={{ marginLeft: 8 }} />}
         </View>
       )}
     </Pressable>
