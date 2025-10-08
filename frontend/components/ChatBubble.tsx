@@ -5,7 +5,7 @@ import { moderateScale } from 'react-native-size-matters';
 
 interface ChatBubbleProps {
   children: React.ReactNode;
-  bubbleColour: string;
+  bubbleColour?: string;
   textStyle?: string;
   style?: ViewStyle;
   maxWidth?: number;
@@ -17,7 +17,7 @@ interface ChatBubbleProps {
 
  * @returns a JSX element representing the chat bubble.
  */
-export default function ChatBubble({ children, bubbleColour, style, maxWidth }: ChatBubbleProps) {
+export default function ChatBubble({ children, bubbleColour = '#FFCC0166', style, maxWidth }: ChatBubbleProps) {
   // Combine default and custom styles
   const bubbleStyle = [
     styles.bubble,

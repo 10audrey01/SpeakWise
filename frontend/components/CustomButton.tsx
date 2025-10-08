@@ -13,6 +13,8 @@ type CustomButtonProps = {
   textClassName?: string;
   iconName?: SFSymbol;
   className?: string;
+  disabled?: boolean;
+  testID?: string;
 };
 
 function getTextColorFromClass(className: string) {
@@ -30,6 +32,8 @@ export default function CustomButton({
   textClassName = 'font-medium text-lg text-gray-700',
   iconName,
   className,
+  disabled = false,
+  testID,
 }: CustomButtonProps) {
   const label = text ?? title ?? '';
   const color = getTextColorFromClass(textClassName);
@@ -46,6 +50,8 @@ export default function CustomButton({
         shadowRadius: 3.84,
         elevation: 5,
       }}
+      disabled={disabled}
+      testID={testID}
     >
       {({ pressed }) => (
         <View

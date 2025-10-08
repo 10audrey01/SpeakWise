@@ -495,7 +495,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
 
     expect(mockAnalyseSpeech).toHaveBeenCalledWith('She sells seashells by the seashore', {
@@ -527,7 +527,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
     await findByTestId('analysis-complete');
 
@@ -564,7 +564,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
     await findByTestId('analysis-complete');
 
@@ -604,7 +604,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
 
     expect(mockAlert.alert).toHaveBeenCalledWith(
@@ -652,7 +652,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
 
     const alertCall = mockAlert.alert.mock.calls[0];
@@ -727,7 +727,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
     await findByTestId('analysis-complete');
 
@@ -758,7 +758,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
 
     const youBtn = await findByTestId('btn-you');
@@ -784,7 +784,7 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-    await act(async () => fireEvent.press(getByText(/Confirm & get feedback/i)));
+    await act(async () => fireEvent.press(getByText(/Get Feedback/i)));
     await findByTestId('analysis-complete');
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
@@ -814,7 +814,7 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-    await act(async () => fireEvent.press(getByText(/Confirm & get feedback/i)));
+    await act(async () => fireEvent.press(getByText(/Get Feedback/i)));
     await findByTestId('analysis-complete');
 
     await act(async () => fireEvent.press(getByText(/Next Prompt/i)));
@@ -909,80 +909,79 @@ describe('Analysis modal', () => {
   });
 
   it('renders progress bar with correct remaining count (multi-prompt)', async () => {
-  mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
 
-  const prompts = ['First prompt', 'Second prompt']; // 2 total
-  const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-    <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
-  );
+    const prompts = ['First prompt', 'Second prompt']; // 2 total
+    const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
+      <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
+    );
 
-  const mockedAudio = require('expo-audio');
+    const mockedAudio = require('expo-audio');
 
-  // Start recording
-  await act(async () => {
-    fireEvent.press(getByTestId('record-button'));
-  });
-  mockedAudio.__setIsRecording(true);
-  rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
+    // Start recording
+    await act(async () => {
+      fireEvent.press(getByTestId('record-button'));
+    });
+    mockedAudio.__setIsRecording(true);
+    rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
 
-  // Stop + analyse
-  await act(async () => {
-    await findByText(/Stop/i);
-    fireEvent.press(getByText(/Stop/i));
-  });
-  await act(async () => {
-    fireEvent.press(getByText(/Confirm & get feedback/i));
-  });
+    // Stop + analyse
+    await act(async () => {
+      await findByText(/Stop/i);
+      fireEvent.press(getByText(/Stop/i));
+    });
+    await act(async () => {
+      fireEvent.press(getByText(/Get Feedback/i));
+    });
 
-  // Results screen visible
-  await findByTestId('analysis-complete');
+    // Results screen visible
+    await findByTestId('analysis-complete');
 
-  // Progress bar exists
-  const progress = getByTestId('prompt-progress');
-  expect(progress).toBeTruthy();
+    // Progress bar exists
+    const progress = getByTestId('prompt-progress');
+    expect(progress).toBeTruthy();
 
-  // 1 prompts left (50%)
-  const promptCounter = 0; 
-  const progressValue = ((promptCounter + 1) / prompts.length) * 100
-  expect(progressValue).toBe(50);
-});
-
-it('renders progress bar completion text on last prompt (single prompt)', async () => {
-  mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
-
-  const prompts = ['Only prompt']; // 1 total
-  const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-    <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
-  );
-
-  const mockedAudio = require('expo-audio');
-
-  // Start recording
-  await act(async () => {
-    fireEvent.press(getByTestId('record-button'));
-  });
-  mockedAudio.__setIsRecording(true);
-  rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
-
-  // Stop + analyse
-  await act(async () => {
-    await findByText(/Stop/i);
-    fireEvent.press(getByText(/Stop/i));
-  });
-  await act(async () => {
-    fireEvent.press(getByText(/Confirm & get feedback/i));
+    // 1 prompts left (50%)
+    const promptCounter = 0;
+    const progressValue = ((promptCounter + 1) / prompts.length) * 100;
+    expect(progressValue).toBe(50);
   });
 
-  // Results screen visible
-  await findByTestId('analysis-complete');
+  it('renders progress bar completion text on last prompt (single prompt)', async () => {
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
 
-  // Progress bar exists 
-  const progress = getByTestId('prompt-progress');
-  expect(progress).toBeTruthy();
-  // No prompts left, 100%
-  const promptCounter = 0; 
-  const progressValue = ((promptCounter + 1) / prompts.length) * 100
-  expect(progressValue).toBe(100);
-});
+    const prompts = ['Only prompt']; // 1 total
+    const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
+      <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
+    );
 
+    const mockedAudio = require('expo-audio');
+
+    // Start recording
+    await act(async () => {
+      fireEvent.press(getByTestId('record-button'));
+    });
+    mockedAudio.__setIsRecording(true);
+    rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
+
+    // Stop + analyse
+    await act(async () => {
+      await findByText(/Stop/i);
+      fireEvent.press(getByText(/Stop/i));
+    });
+    await act(async () => {
+      fireEvent.press(getByText(/Get Feedback/i));
+    });
+
+    // Results screen visible
+    await findByTestId('analysis-complete');
+
+    // Progress bar exists
+    const progress = getByTestId('prompt-progress');
+    expect(progress).toBeTruthy();
+    // No prompts left, 100%
+    const promptCounter = 0;
+    const progressValue = ((promptCounter + 1) / prompts.length) * 100;
+    expect(progressValue).toBe(100);
+  });
 });

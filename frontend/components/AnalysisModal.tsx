@@ -21,6 +21,7 @@ import { IconSymbol } from './ui/IconSymbol';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 import { Background } from '@react-navigation/elements';
 import BackgroundCircles from './BackgroundCircles';
+import CustomButton from './CustomButton';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -311,7 +312,7 @@ export default function AnalysisModal({
           <View className="h-full w-full flex-1 justify-between">
             {/* Instruction */}
             <CenteredCard>
-              <ChatBubble bubbleColour="#FFCC0166" style={{ width: '100%' }}>
+              <ChatBubble style={{ width: '100%' }}>
                 <Text className="text-center font-medium text-2xl">Record yourself saying:</Text>
               </ChatBubble>
             </CenteredCard>
@@ -334,46 +335,39 @@ export default function AnalysisModal({
                 ) : (
                   <Text className="mb-2 text-center font-body text-sm"></Text>
                 )}
-                <View className="w-full flex-row justify-center gap-6 self-center">
-                  <Button
-                    variant="solid"
-                    className="h-auto min-h-[64px] flex-1 rounded-2xl bg-tertiary-500 p-4"
+                <View className="flex-row">
+                  <CustomButton
+                    text={recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
+                    textClassName="mr-2 flex-shrink font-medium text-xl text-black"
                     onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
+                    pressedBg="bg-tertiary-600"
+                    defaultBg="bg-tertiary-500"
+                    iconName={recorderState.isRecording ? 'stop.fill' : 'microphone.fill'}
+                    className="mr-4 flex-1"
                     testID="record-button"
-                  >
-                    <ButtonText className="mr-2 flex-shrink font-medium text-xl text-black">
-                      {recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
-                    </ButtonText>
-                    <FontAwesome name={recorderState.isRecording ? 'stop' : 'microphone'} size={24} color="black" />
-                  </Button>
-                  <Button
-                    variant="solid"
-                    className={
-                      'h-auto min-h-[64px] flex-1 flex-shrink rounded-2xl bg-tertiary-500 p-4' +
-                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
-                    }
+                  />
+                  <CustomButton
+                    text="Play"
+                    textClassName="mr-2 font-medium text-xl text-black"
                     onPress={handlePlay}
+                    className={`flex-1 ${recordingUri && recordingCompleted ? '' : 'opacity-60'}`}
+                    pressedBg="bg-tertiary-600"
+                    defaultBg="bg-tertiary-500"
+                    iconName="play.fill"
                     disabled={!(recordingUri && recordingCompleted)}
-                  >
-                    <ButtonText className="mr-2 font-medium text-xl text-black">Play</ButtonText>
-                    <FontAwesome name="play" size={24} color="black" />
-                  </Button>
+                  />
                 </View>
                 <View className="flex-shrink flex-row justify-center">
-                  <Button
-                    variant="solid"
-                    className={
-                      'mt-8 h-auto min-h-[64px] w-full self-center rounded-2xl bg-tertiary-500 p-4' +
-                      (recordingUri && recordingCompleted ? '' : ' opacity-50')
-                    }
+                  <CustomButton
+                    text="Get Feedback"
+                    textClassName="mr-2 font-medium text-xl text-black"
                     onPress={handleAnalyseSpeech}
+                    className={`mt-4 flex-1 ${recordingUri && recordingCompleted ? '' : 'opacity-60'}`}
+                    pressedBg="bg-tertiary-600"
+                    defaultBg="bg-tertiary-500"
+                    iconName="arrow.forward"
                     disabled={!(recordingUri && recordingCompleted)}
-                  >
-                    <ButtonText className="flex-shrink font-medium text-xl text-black">
-                      Confirm & get feedback
-                    </ButtonText>
-                    <FontAwesome5 name="check-double" size={24} color="black" />
-                  </Button>
+                  />
                 </View>
               </View>
             </CenteredCard>

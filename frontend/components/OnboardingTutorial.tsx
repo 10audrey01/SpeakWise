@@ -33,7 +33,7 @@ const slides = [
   },
   {
     title: 'Send for feedback',
-    description: 'Tap "Confirm & get feedback" to receive feedback.',
+    description: 'Tap "Get feedback" to receive feedback.',
     video: require('@/assets/videos/placeholder.mp4'),
   },
   {
@@ -100,20 +100,6 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
 
   return (
     <View className="flex-1 bg-white">
-      {/* Exit / Close */}
-      <Pressable
-        android_ripple={{ color: '#e5e5e5' }}
-        onPress={exitConfirmationAlert}
-        style={{ position: 'absolute', top: insets.top + 12, left: 12, zIndex: 10, padding: 8 }}
-        testID="close-modal"
-      >
-        {({ pressed }) => (
-          <View className={pressed ? 'opacity-50' : 'opacity-100'}>
-            <IconSymbol size={44} name="xmark.circle" color="black" />
-          </View>
-        )}
-      </Pressable>
-
       <PagerView
         ref={pagerRef}
         style={{ flex: 1 }}
@@ -158,7 +144,7 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
           </ButtonText>
         </Button>
         {!isLast && (
-          <Pressable onPress={handleFinish} style={{ marginTop: 12, alignSelf: 'center' }}>
+          <Pressable onPress={exitConfirmationAlert} style={{ marginTop: 12, alignSelf: 'center' }}>
             <Text style={{ textDecorationLine: 'underline' }}>Skip tutorial</Text>
           </Pressable>
         )}

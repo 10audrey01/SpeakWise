@@ -94,12 +94,12 @@ describe('ChatBubble', () => {
     const polygon = getByTestId('chat-bubble-polygon');
 
     expect(messageText).toBeTruthy();
-    expect(bubbleContainer).toHaveStyle({ backgroundColor: '#1084ff' });
+    expect(bubbleContainer).toHaveStyle({ backgroundColor: '#FFCC0166' });
     expect(svg).toBeTruthy();
     expect(polygon).toBeTruthy();
     expect(svg).toHaveProp('height', '25');
     expect(svg).toHaveProp('width', '25');
-    expect(polygon).toHaveProp('fill', '#1084ff');
+    expect(polygon).toHaveProp('fill', '#FFCC0166');
     expect(polygon).toHaveProp('points', '0,0 25,0 12.5,15');
   });
 
