@@ -20,7 +20,6 @@ import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 
-
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -411,10 +410,9 @@ export default function AnalysisModal({
                       {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
-                  <Progress value={progressValue} size="sm" orientation="horizontal" testID='prompt-progress'> 
-                    <ProgressFilledTrack className="bg-[#512888]" /> 
+                  <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
+                    <ProgressFilledTrack className="bg-[#512888]" />
                   </Progress>
-
                 </CenteredCard>
               </>
             ) : (
@@ -456,8 +454,8 @@ export default function AnalysisModal({
                       {nextCtaLabel} <Text style={{ fontSize: 17 }}>➔</Text>
                     </ButtonText>
                   </Button>
-                  <Progress value={progressValue} size="sm" orientation="horizontal" testID='prompt-progress'> 
-                    <ProgressFilledTrack className="bg-[#512888]"/> 
+                  <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
+                    <ProgressFilledTrack className="bg-[#512888]" />
                   </Progress>
                 </CenteredCard>
               </>
@@ -471,8 +469,9 @@ export default function AnalysisModal({
         <View
           style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
           testID="analysis-bottom-bar"
+          className="p"
         >
-          <View style={styles.bottomButtons}>
+          <View className="flex-row gap-12">
             <Button
               action="primary"
               size="lg"
@@ -544,9 +543,5 @@ const styles = StyleSheet.create({
     elevation: 6,
     borderTopWidth: 1, // simulate a top drophadow since android doesn't support flipping shadow direction
     borderTopColor: 'rgba(0,0,0,0.1)',
-  },
-  bottomButtons: {
-    flexDirection: 'row',
-    gap: 12,
   },
 });

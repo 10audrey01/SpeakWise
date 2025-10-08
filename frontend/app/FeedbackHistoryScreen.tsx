@@ -125,47 +125,6 @@ export default function FeedbackHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  content: {
-    padding: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#222',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#555',
-    marginBottom: 24,
-  },
-  card: {
-    backgroundColor: '#f9fafb',
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 6,
-  },
-  cardText: {
-    fontSize: 16,
-    marginBottom: 4,
-  },
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
   circlesContainer: {
     position: 'absolute',
     zIndex: -1,
@@ -189,28 +148,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -280,
     right: -45,
-  },
-  bottomBar: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 12,
-    backgroundColor: 'white',
-    paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 6,
-  },
-  bottomButtons: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  heading: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#222',
-    marginBottom: 24,
   },
 });

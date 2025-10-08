@@ -21,7 +21,7 @@ export default function SemiCircleProgressBar({ score, size = 200, strokeWidth =
   };
 
   return (
-    <View style={[styles.container, { height: size / 2 + 15, justifyContent: 'flex-start', alignItems: 'center' }]}>
+    <View className="items-center justify-start" style={{ height: size / 2 + 15 }}>
       <AnimatedCircularProgress
         size={size}
         width={strokeWidth}
@@ -34,35 +34,12 @@ export default function SemiCircleProgressBar({ score, size = 200, strokeWidth =
         duration={1000}
       >
         {() => (
-          <View style={[styles.scoreContainer, { top: size * 0.15 }]}>
-            <Text style={styles.scoreText}>{clampedScore.toFixed(1)} %</Text>
-            <Text style={styles.label}>Overall Score</Text>
+          <View className="absolute items-center justify-center" style={{ top: size * 0.15 }}>
+            <Text className="font-heading text-3xl">{clampedScore.toFixed(1)} %</Text>
+            <Text className="mt-2 font-body text-lg text-gray-600">Overall Score</Text>
           </View>
         )}
       </AnimatedCircularProgress>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  scoreContainer: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scoreText: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#222',
-  },
-  label: {
-    fontSize: 16,
-    color: '#666',
-    marginTop: 4,
-  },
-});

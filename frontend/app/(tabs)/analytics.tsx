@@ -176,10 +176,6 @@ export default function AnalyticsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
   circlesContainer: {
     position: 'absolute',
     zIndex: 1,

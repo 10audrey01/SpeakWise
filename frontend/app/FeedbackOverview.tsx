@@ -7,7 +7,7 @@ import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 type OverviewRouteParams = {
   date: string;
@@ -51,7 +51,7 @@ export default function OverviewScreen() {
   if (!feedbackEntry) return <Text>No feedback data found.</Text>;
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { backgroundColor: 'white', flexGrow: 1 }]}>
+    <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: 'white', flexGrow: 1 }}>
       <View style={{ padding: 16 }}>
         {speechResult && (
           <>
@@ -105,43 +105,3 @@ export default function OverviewScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  content: {
-    padding: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#222',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#555',
-    marginBottom: 24,
-  },
-  card: {
-    backgroundColor: '#f9fafb',
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 6,
-  },
-  cardText: {
-    fontSize: 16,
-    marginBottom: 4,
-  },
-});

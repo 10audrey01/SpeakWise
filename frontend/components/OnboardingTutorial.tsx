@@ -99,12 +99,12 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
   };
 
   return (
-    <View style={styles.container}>
+    <View className="flex-1 bg-white">
       {/* Exit / Close */}
       <Pressable
         android_ripple={{ color: '#e5e5e5' }}
         onPress={exitConfirmationAlert}
-       style={{ position: 'absolute', top: insets.top + 12, left: 12, zIndex: 10, padding: 8 }}
+        style={{ position: 'absolute', top: insets.top + 12, left: 12, zIndex: 10, padding: 8 }}
         testID="close-modal"
       >
         {({ pressed }) => (
@@ -116,12 +116,12 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
 
       <PagerView
         ref={pagerRef}
-        style={styles.pager}
+        style={{ flex: 1 }}
         initialPage={0}
         onPageSelected={(e) => handlePageSelected(e.nativeEvent.position)}
       >
         {slides.map((slide, index) => (
-          <View key={index} style={styles.slide}>
+          <View key={index} className="flex-1 items-center justify-center p-5">
             <Video
               ref={(ref) => {
                 videoRefs.current[index] = ref;
@@ -133,27 +133,27 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
               useNativeControls
               isMuted={Platform.OS === 'android'}
             />
-            <Text style={styles.title}>{slide.title}</Text>
-            <Text style={styles.description}>{slide.description}</Text>
+            <Text className="font-heading text-3xl">{slide.title}</Text>
+            <Text className="text-md font-body text-gray-600">{slide.description}</Text>
           </View>
         ))}
       </PagerView>
 
       {/* Dots indicator */}
-      <View style={styles.dots}>
+      <View className="mb-8 flex flex-row justify-center">
         {slides.map((_, i) => (
           <View key={i} style={[styles.dot, page === i ? styles.activeDot : null]} />
         ))}
       </View>
 
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 16 }]}>
+      <View className="bg-white px-8 pt-4" style={{ paddingBottom: insets.bottom + 16 }}>
         <Button
           variant="solid"
           className="h-auto min-h-[56px] w-full rounded-2xl bg-tertiary-500 p-4"
           onPress={isLast ? handleFinish : handleNext}
           testID={isLast ? 'start-practising-cta' : 'next-cta'}
         >
-          <ButtonText className="text-center text-lg font-medium text-black">
+          <ButtonText className="text-center font-medium text-lg text-black">
             {isLast ? 'Start Practising' : 'Next'}
           </ButtonText>
         </Button>
@@ -168,18 +168,7 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: 'white' },
-  pager: { flex: 1 },
-  slide: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
   video: { width: width * 0.86, height: 300, marginBottom: 20 },
-  title: { fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 10 },
-  description: { fontSize: 16, textAlign: 'center', color: 'gray' },
-  dots: { flexDirection: 'row', justifyContent: 'center', marginVertical: 10 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#ccc', marginHorizontal: 4 },
   activeDot: { backgroundColor: '#000' },
-  bottomBar: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    backgroundColor: 'white',
-  },
 });

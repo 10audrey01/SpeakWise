@@ -110,9 +110,7 @@ export default function HomeScreen() {
         {/* Header */}
         <Center>
           <VStack space="sm" className="items-center">
-            <Text className="text-center font-heading text-4xl">
-              Speak and get{'\n'}feedback!
-            </Text>
+            <Text className="text-center font-heading text-4xl">Speak and get{'\n'}feedback!</Text>
             <Text className="text-medium text-center font-heading text-xl text-gray-900">
               Choose a category to start practising
             </Text>
@@ -152,7 +150,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'white' },
   circlesContainer: {
     position: 'absolute',
     zIndex: -1,
@@ -179,18 +176,4 @@ const styles = StyleSheet.create({
     top: -243,
     right: -35,
   },
-  bottomBar: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 12,
-    backgroundColor: 'white',
-    paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 6,
-  },
-  bottomButtons: { flexDirection: 'row', gap: 12 },
 });

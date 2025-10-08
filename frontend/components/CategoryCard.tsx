@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, PixelRatio } from 'react-native';
-import { Ionicons } from '@expo/vector-icons'; 
+import { Ionicons } from '@expo/vector-icons';
 import { PromptGroup } from '@/types/promptData';
 
 interface CategoryCardProps {
@@ -16,15 +16,24 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   const examplePrompts = category.prompts.slice(0, 2);
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
-      <View style={styles.cardContent}>
-        <View style={styles.textContent}>
-          <Text style={styles.title} allowFontScaling={true}>{category.name}</Text>
+    <TouchableOpacity
+      className="mx-2 my-2 rounded-2xl border border-gray-200 bg-white p-6"
+      style={styles.card}
+      onPress={onPress}
+      activeOpacity={0.85}
+    >
+      <View className="flex-row items-center justify-between">
+        <View className="flex-1 pr-8">
+          <Text className="mb-4 font-heading text-3xl" allowFontScaling={true}>
+            {category.name}
+          </Text>
 
-          <View style={styles.exampleSection}>
-            <Text style={styles.exampleLabel} allowFontScaling={true}>Example prompts:</Text>
-            <Text style={styles.exampleText} allowFontScaling={true}>
-              {examplePrompts.map(prompt => `"${prompt}"`).join(', ')}
+          <View>
+            <Text className="mb-2 font-medium text-xl" allowFontScaling={true}>
+              Example prompts:
+            </Text>
+            <Text className="font-body text-lg text-gray-600" allowFontScaling={true}>
+              {examplePrompts.map((prompt) => `"${prompt}"`).join(', ')}
             </Text>
           </View>
         </View>
@@ -39,50 +48,11 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 24,
-    marginVertical: 10,
-    marginHorizontal: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
     shadowRadius: 16,
     elevation: 8,
-    borderWidth: 1,
-    borderColor: '#F3F4F6',
-  },
-  cardContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  textContent: {
-    flex: 1,
-    paddingRight: 20,
-  },
-  title: {
-    fontSize: getAccessibleFontSize(28),
-    fontWeight: '700',
-    color: '#1F2937',
-    marginBottom: 16,
-    letterSpacing: -0.5,
-    // Removed fixed lineHeight to allow natural scaling
-  },
-  exampleSection: {
-    marginTop: 4,
-  },
-  exampleLabel: {
-    fontSize: getAccessibleFontSize(18),
-    fontWeight: '700',
-    color: '#1F2937',
-    marginBottom: 12,
-    letterSpacing: -0.2,
-  },
-  exampleText: {
-    fontSize: getAccessibleFontSize(16),
-    color: '#4B5563',
-    fontWeight: '400',
   },
   arrowContainer: {
     width: 56,

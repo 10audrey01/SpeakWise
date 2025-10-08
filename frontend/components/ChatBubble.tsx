@@ -5,7 +5,7 @@ import { moderateScale } from 'react-native-size-matters';
 
 interface ChatBubbleProps {
   children: React.ReactNode;
-  bubbleColour?: string;
+  bubbleColour: string;
   textStyle?: string;
   style?: ViewStyle;
   maxWidth?: number;
@@ -22,7 +22,7 @@ export default function ChatBubble({ children, bubbleColour, style, maxWidth }: 
   const bubbleStyle = [
     styles.bubble,
     {
-      backgroundColor: bubbleColour ? bubbleColour : '#1084ff',
+      backgroundColor: bubbleColour,
       // Moderate scale helps make the UI responsive across different screen sizes
       maxWidth: moderateScale(maxWidth || 300, 2),
     },
@@ -30,13 +30,13 @@ export default function ChatBubble({ children, bubbleColour, style, maxWidth }: 
   ];
 
   return (
-    <View style={styles.container}>
+    <View className="my-2 flex flex-col items-center">
       {/* Bubble */}
-      <View testID="chat-bubble-container" style={bubbleStyle}>
+      <View testID="chat-bubble-container" className="items-center justify-center rounded-2xl" style={bubbleStyle}>
         {typeof children === 'string' ? <Text className="text-body text-center text-black">{children}</Text> : children}
       </View>
       {/* Bubble Tail */}
-      <View style={styles.tailContainer}>
+      <View className="items-center">
         <Svg height="25" width="25">
           <Polygon points="0,0 25,0 12.5,15" fill={bubbleColour ? bubbleColour : '#1084ff'} />
         </Svg>
@@ -46,19 +46,7 @@ export default function ChatBubble({ children, bubbleColour, style, maxWidth }: 
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    marginVertical: 4,
-  },
   bubble: {
-    justifyContent: 'center',
-    alignItems: 'center',
     padding: moderateScale(20, 2),
-    borderRadius: 20,
-  },
-  text: {},
-  tailContainer: {
-    alignItems: 'center',
   },
 });
