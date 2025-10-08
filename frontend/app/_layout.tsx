@@ -1,18 +1,14 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 import '../global.css';
-
+import BootSplash from "react-native-bootsplash";
 import { useColorScheme } from '@/hooks/useColorScheme';
 import ProfileScreen from './(tabs)/profile';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
-
-// Keep the splash screen visible while we fetch resources
-SplashScreen.preventAutoHideAsync();
 
 function RootNavigator() {
   const colorScheme = useColorScheme();
@@ -24,13 +20,20 @@ function RootNavigator() {
   });
 
   useEffect(() => {
-    if (loaded && !isLoading) {
-      // Hide the splash screen after the fonts have loaded and auth state is determined
-      SplashScreen.hideAsync();
-    }
-  }, [loaded, isLoading]);
+    const hideBootSplash = async () => {
+      console.log(isLoading)
+      if (!isLoading && loaded) {
+        await BootSplash.hide({fade: true});
+        console.log("Hid bootsplash")
+      }
+    };
+    
+    hideBootSplash();
+  }, [isLoading, loaded]);
 
-  // Keep splash screen visible while loading
+
+
+  // Keep showing splash screen while loading
   if (!loaded || isLoading) {
     return null;
   }
