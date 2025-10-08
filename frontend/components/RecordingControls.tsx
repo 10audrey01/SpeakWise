@@ -89,6 +89,7 @@ export default function RecordingControls({
           defaultBg="bg-tertiary-500"
           iconName={recorderState.isRecording ? 'stop.fill' : 'microphone.fill'}
           className="mr-4 flex-1"
+          testID="record-button"
         />
         <CustomButton
           text="Play"

@@ -26,7 +26,7 @@ export default function AnalysisResultView({
   return (
     <>
       {isCorrect ? (
-        <View>
+        <View testID="analysis-complete">
           <Text className="text-center font-heading text-3xl">Well Done!</Text>
           <Text className="mb-4 text-center font-medium text-lg">You pronounced that perfectly.</Text>
           <SemiCircleProgressBar score={result.result.overallScore} size={220} strokeWidth={14} />
@@ -42,7 +42,7 @@ export default function AnalysisResultView({
             iconName="arrow.forward"
           />
 
-          <Progress value={progressValue} size="sm" orientation="horizontal">
+          <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
             <ProgressFilledTrack className="bg-[#512888]" />
           </Progress>
         </View>
@@ -76,7 +76,7 @@ export default function AnalysisResultView({
             iconName="arrow.forward"
           />
 
-          <Progress value={progressValue} size="sm" orientation="horizontal">
+          <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
             <ProgressFilledTrack className="bg-[#512888]" />
           </Progress>
         </View>

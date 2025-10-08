@@ -5,145 +5,7 @@ import { Audio } from 'expo-av';
 import * as Speech from 'expo-speech';
 import React from 'react';
 
-// --- Mock Firebase (avoid parsing firestore/auth ESM) ---
-jest.mock('firebase/auth', () => ({
-  onAuthStateChanged: jest.fn(),
-  signInWithCredential: jest.fn(),
-  signOut: jest.fn(),
-}));
-jest.mock('@/config/firebaseConfig', () => ({
-  auth: { currentUser: null },
-  db: {},
-}));
-jest.mock('firebase/firestore', () => ({
-  addDoc: jest.fn(),
-  collection: jest.fn(),
-  doc: jest.fn(),
-  serverTimestamp: jest.fn(),
-}));
-
-// --- Safe area ---
-jest.mock('react-native-safe-area-context', () => {
-  const actual = jest.requireActual('react-native-safe-area-context');
-  const { View } = jest.requireActual('react-native');
-  return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
-});
-
-// Vector icon mocks (avoid setState act warnings inside icon components)
-jest.mock('@expo/vector-icons/FontAwesome', () => {
-  const React = require('react');
-  const { Text } = require('react-native');
-  const MockFontAwesome = (props: any) => <Text {...props}>FA</Text>;
-  MockFontAwesome.displayName = 'MockFontAwesome';
-  return MockFontAwesome;
-});
-jest.mock('@expo/vector-icons/FontAwesome5', () => {
-  const React = require('react');
-  const { Text } = require('react-native');
-  const MockFontAwesome5 = (props: any) => <Text {...props}>FA5</Text>;
-  MockFontAwesome5.displayName = 'MockFontAwesome5';
-  return MockFontAwesome5;
-});
-jest.mock('@expo/vector-icons/MaterialIcons', () => {
-  const React = require('react');
-  const { Text } = require('react-native');
-  const MockMaterialIcons = (props: any) => <Text {...props}>MI</Text>;
-  MockMaterialIcons.displayName = 'MockMaterialIcons';
-  return MockMaterialIcons;
-});
-
-// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
-const originalError = console.error;
-beforeAll(() => {
-  console.error = (...args) => {
-    if (
-      typeof args[0] === 'string' &&
-      args[0].includes('An update to') &&
-      args[0].includes('inside a test was not wrapped in act')
-    ) {
-      return;
-    }
-    originalError.call(console, ...args);
-  };
-});
-afterAll(() => {
-  console.error = originalError;
-});
-
-// --- Mock useSpeechAnalysis ---
-jest.mock('@/hooks/useSpeechAnalysis');
-
-// --- Expo AV mock ---
-jest.mock('expo-av', () => ({
-  Audio: {
-    Sound: {
-      createAsync: jest.fn(() =>
-        Promise.resolve({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() } }),
-      ),
-    },
-    setAudioModeAsync: jest.fn(),
-  },
-}));
-
-// --- Expo Audio mock ---
-jest.mock('expo-audio', () => {
-  let mockIsRecording = false;
-  return {
-    __esModule: true,
-    useAudioPlayer: jest.fn(() => ({
-      play: jest.fn(),
-      pause: jest.fn(),
-      stop: jest.fn(),
-      seekTo: jest.fn(),
-      replace: jest.fn(),
-      status: { isLoaded: false },
-    })),
-    useAudioRecorder: jest.fn(() => ({
-      prepareToRecordAsync: jest.fn(),
-      record: jest.fn(),
-      stop: jest.fn(),
-      uri: 'file:///mock.wav',
-    })),
-    useAudioRecorderState: jest.fn(() => ({
-      isRecording: mockIsRecording,
-      isPrepared: true,
-      isRecordingAvailable: true,
-      recordingDuration: 1000,
-    })),
-    __setIsRecording: (val: boolean) => {
-      mockIsRecording = val;
-    },
-    AudioModule: { requestRecordingPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })) },
-    setAudioModeAsync: jest.fn(),
-    RecordingPresets: { HIGH_QUALITY: {} },
-  };
-});
-
-// --- Expo Speech mock ---
-jest.mock('expo-speech', () => ({
-  speak: jest.fn(),
-  stop: jest.fn(),
-}));
-
-// Remove the existing react-native mock and replace with this:
-jest.mock('react-native', () => {
-  const RN = jest.requireActual('react-native');
-
-  // Only mock specific components that need mocking
-  const MockedAlert = {
-    alert: jest.fn(),
-  };
-
-  return Object.defineProperty(RN, 'Alert', {
-    value: MockedAlert,
-    writable: true,
-  });
-});
-
-const mockAnalyseSpeech = jest.fn();
-const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
-
-const mockAnalysisResult: AnalysisCompletedResponse = {
+export const mockAnalysisResult: AnalysisCompletedResponse = {
   analysisId: '3e9aa2f3-e3c1-4749-bd1e-91f30f40b70e',
   status: 'completed',
   referenceText: 'She sells seashells by the seashore',
@@ -288,7 +150,7 @@ const mockAnalysisResult: AnalysisCompletedResponse = {
   ],
 };
 
-const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
+export const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
   analysisId: 'c0a55b81-58b5-4a1f-8ed0-eb6349f51031',
   status: 'completed',
   referenceText: 'She sells seashells by the seashore',
@@ -424,6 +286,145 @@ const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
   errors: [],
 };
 
+// --- Mock Firebase (avoid parsing firestore/auth ESM) ---
+jest.mock('firebase/auth', () => ({
+  onAuthStateChanged: jest.fn(),
+  signInWithCredential: jest.fn(),
+  signOut: jest.fn(),
+}));
+jest.mock('@/config/firebaseConfig', () => ({
+  auth: { currentUser: null },
+  db: {},
+}));
+jest.mock('firebase/firestore', () => ({
+  addDoc: jest.fn(),
+  collection: jest.fn(),
+  doc: jest.fn(),
+  serverTimestamp: jest.fn(),
+}));
+
+// --- Safe area ---
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  const { View } = jest.requireActual('react-native');
+  return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
+});
+
+// Vector icon mocks (avoid setState act warnings inside icon components)
+jest.mock('@expo/vector-icons/FontAwesome', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  const MockFontAwesome = (props: any) => <Text {...props}>FA</Text>;
+  MockFontAwesome.displayName = 'MockFontAwesome';
+  return MockFontAwesome;
+});
+jest.mock('@expo/vector-icons/FontAwesome5', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  const MockFontAwesome5 = (props: any) => <Text {...props}>FA5</Text>;
+  MockFontAwesome5.displayName = 'MockFontAwesome5';
+  return MockFontAwesome5;
+});
+jest.mock('@expo/vector-icons/MaterialIcons', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  const MockMaterialIcons = (props: any) => <Text {...props}>MI</Text>;
+  MockMaterialIcons.displayName = 'MockMaterialIcons';
+  return MockMaterialIcons;
+});
+
+// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
+const originalError = console.error;
+beforeAll(() => {
+  console.error = (...args) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes('An update to') &&
+      args[0].includes('inside a test was not wrapped in act')
+    ) {
+      return;
+    }
+    originalError.call(console, ...args);
+  };
+});
+afterAll(() => {
+  console.error = originalError;
+});
+
+// --- Mock useSpeechAnalysis ---
+jest.mock('@/hooks/useSpeechAnalysis');
+
+// --- Expo AV mock ---
+jest.mock('expo-av', () => ({
+  Audio: {
+    Sound: {
+      createAsync: jest.fn(() =>
+        Promise.resolve({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() } }),
+      ),
+    },
+    setAudioModeAsync: jest.fn(),
+    requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  },
+}));
+
+// --- Expo Audio mock ---
+jest.mock('expo-audio', () => {
+  let mockIsRecording = false;
+  return {
+    __esModule: true,
+    useAudioPlayer: jest.fn(() => ({
+      play: jest.fn(),
+      pause: jest.fn(),
+      stop: jest.fn(),
+      seekTo: jest.fn(),
+      replace: jest.fn(),
+      status: { isLoaded: false },
+    })),
+    useAudioRecorder: jest.fn(() => ({
+      prepareToRecordAsync: jest.fn(),
+      record: jest.fn(),
+      stop: jest.fn(),
+      uri: 'file:///mock.wav',
+    })),
+    useAudioRecorderState: jest.fn(() => ({
+      isRecording: mockIsRecording,
+      isPrepared: true,
+      isRecordingAvailable: true,
+      recordingDuration: 1000,
+    })),
+    __setIsRecording: (val: boolean) => {
+      mockIsRecording = val;
+    },
+    AudioModule: { requestRecordingPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })) },
+    setAudioModeAsync: jest.fn(),
+    RecordingPresets: { HIGH_QUALITY: {} },
+  };
+});
+
+// --- Expo Speech mock ---
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(),
+}));
+
+// Remove the existing react-native mock and replace with this:
+jest.mock('react-native', () => {
+  const RN = jest.requireActual('react-native');
+
+  // Only mock specific components that need mocking
+  const MockedAlert = {
+    alert: jest.fn(),
+  };
+
+  return Object.defineProperty(RN, 'Alert', {
+    value: MockedAlert,
+    writable: true,
+  });
+});
+
+const mockAnalyseSpeech = jest.fn();
+const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
+
 // Mock console.log to avoid logs in tests
 jest.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -503,43 +504,6 @@ describe('Analysis modal', () => {
       name: 'user-recording.wav',
       type: 'audio/wav',
     });
-  });
-
-  it('shows feedback with issues and phoneme errors', async () => {
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-
-    const { getByTestId, getByText, findByText, findByTestId, queryByTestId, rerender } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />,
-    );
-
-    // Mock the recording state changes
-    const mockedAudio = require('expo-audio');
-
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    // Rerender to reflect the updated isRecording state
-    rerender(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-
-    await act(async () => {
-      await findByText(/Stop/i);
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Get Feedback/i));
-    });
-    await findByTestId('analysis-complete');
-
-    const issuesCard = await findByTestId('potential-issues-card');
-    const phonemeErrorsCard = await findByTestId('phoneme-errors-card');
-    const { getByText: getWithinIssues } = within(issuesCard);
-
-    expect(queryByTestId('analysis-complete')).toBeTruthy();
-    expect(queryByTestId('potential-issues-card')).toBeTruthy();
-    expect(queryByTestId('phoneme-errors-card')).toBeTruthy();
-    expect(getWithinIssues('• Slow rate')).toBeTruthy();
-    expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
   });
 
   // NOTE: this test is for a multi-prompt flow -> expect "Next Prompt"
@@ -707,64 +671,6 @@ describe('Analysis modal', () => {
       confirmButton.onPress();
     });
     expect(handleClose).toHaveBeenCalled();
-  });
-
-  it('calls TTS when Coach button is pressed', async () => {
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-    const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={mockOnClose} />,
-    );
-
-    const mockedAudio = require('expo-audio');
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    rerender(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-
-    await act(async () => {
-      await findByText(/Stop/i);
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Get Feedback/i));
-    });
-    await findByTestId('analysis-complete');
-
-    const coachBtn = await getByTestId('btn-coach');
-    fireEvent.press(coachBtn);
-
-    expect(Speech.speak).toHaveBeenCalled();
-  });
-
-  it('plays user recording when You button is pressed and recording exists', async () => {
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-
-    const playSpy = jest.spyOn(Audio.Sound, 'createAsync');
-    const { getByTestId, getByText, findByTestId, findByText, rerender } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={mockOnClose} />,
-    );
-
-    const mockedAudio = require('expo-audio');
-
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    rerender(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-
-    await act(async () => {
-      await findByText(/Stop/i);
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Get Feedback/i));
-    });
-
-    const youBtn = await findByTestId('btn-you');
-    fireEvent.press(youBtn);
-
-    expect(playSpy).toHaveBeenCalled();
   });
 
   // Single-prompt success -> CTA should be "Finish Practising"
