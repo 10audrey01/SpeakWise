@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
+import ArrowButton from './ArrowButton';
 
 interface ScoreVsDayCardProps {
   title: string;
@@ -101,11 +102,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
           />
         </View>
         <Pressable disabled={isAtEnd} onPress={() => seeToday()}>
-          {({ pressed }) => (
-            <View style={[styles.arrowContainer, { opacity: pressed ? 0.6 : 1 }, { opacity: isAtEnd ? 0.3 : 1 }]}>
-              <Ionicons name="chevron-forward" size={32} color="white" />
-            </View>
-          )}
+          {({ pressed }) => <ArrowButton pressed={pressed} isAtEnd={isAtEnd} onPress={() => seeToday()} />}
         </Pressable>
       </View>
       <Text className="text-1xl mt-4 text-center font-body text-gray-500">Day</Text>
@@ -122,20 +119,5 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     // Android elevation
     elevation: 4,
-  },
-  arrowContainer: {
-    width: 56,
-    minHeight: 56,
-    borderRadius: 28,
-    backgroundColor: '#F080A1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 });

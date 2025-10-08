@@ -1,16 +1,12 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, PixelRatio } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { PromptGroup } from '@/types/promptData';
+import ArrowButton from './ArrowButton';
 
 interface CategoryCardProps {
   category: PromptGroup;
   onPress: () => void;
 }
-
-const getAccessibleFontSize = (baseSize: number) => {
-  return baseSize * PixelRatio.getFontScale();
-};
 
 export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   const examplePrompts = category.prompts.slice(0, 2);
@@ -37,10 +33,7 @@ export default function CategoryCard({ category, onPress }: CategoryCardProps) {
             </Text>
           </View>
         </View>
-
-        <View style={styles.arrowContainer}>
-          <Ionicons name="chevron-forward" size={32} color="white" />
-        </View>
+        <ArrowButton onPress={onPress} />
       </View>
     </TouchableOpacity>
   );
@@ -53,20 +46,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 16,
     elevation: 8,
-  },
-  arrowContainer: {
-    width: 56,
-    minHeight: 56,
-    borderRadius: 28,
-    backgroundColor: '#F080A1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 });
