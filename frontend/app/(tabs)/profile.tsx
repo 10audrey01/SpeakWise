@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../../config/firebaseConfig';
 
 import { useRouter } from 'expo-router';
+import BackgroundCircles from '@/components/BackgroundCircles';
 
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID!,
@@ -75,10 +76,11 @@ export default function ProfileScreen() {
         <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
         <ScrollView className="flex-1 bg-white">
           {/* Decorative circles */}
-          <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-            <View style={styles.circleOne} />
-            <View style={styles.circleTwo} />
-          </View>
+          <BackgroundCircles
+            style={{ top: insets.top + 75, right: insets.right }}
+            circleOnePosition={{ top: -205, left: -450 }}
+            circleTwoPosition={{ top: -125, left: -500 }}
+          />
 
           <View className="h-64" />
 
@@ -139,10 +141,11 @@ export default function ProfileScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
         {/* Decorative circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-          <View style={styles.circleOneLoggedIn} />
-          <View style={styles.circleTwoLoggedIn} />
-        </View>
+        <BackgroundCircles
+          style={{ top: insets.top + 75, right: insets.right }}
+          circleOnePosition={{ top: -220, right: -140 }}
+          circleTwoPosition={{ top: -280, right: -45 }}
+        />
 
         <View style={{ padding: 40, paddingTop: insets.top + 20 }}>
           <Center>
@@ -209,48 +212,6 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  circlesContainer: {
-    position: 'absolute',
-    zIndex: 2,
-  },
-  circleOne: {
-    width: 160,
-    height: 160,
-    borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
-    position: 'absolute',
-    top: -205,
-    left: -410,
-    opacity: 0.9,
-  },
-  circleTwo: {
-    width: 160,
-    height: 160,
-    borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
-    position: 'absolute',
-    top: -125,
-    left: -460,
-    opacity: 0.8,
-  },
-  circleOneLoggedIn: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
-    position: 'absolute',
-    top: -220,
-    right: -140,
-  },
-  circleTwoLoggedIn: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
-    position: 'absolute',
-    top: -280,
-    right: -45,
-  },
   shadow: {
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },

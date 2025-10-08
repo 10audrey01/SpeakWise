@@ -19,6 +19,8 @@ import { CustomCard, CustomCardText } from './CustomCard';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { IconSymbol } from './ui/IconSymbol';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
+import { Background } from '@react-navigation/elements';
+import BackgroundCircles from './BackgroundCircles';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -276,10 +278,12 @@ export default function AnalysisModal({
     >
       <ScrollView className="flex-1" contentContainerStyle={getContentPadding()} style={{ backgroundColor: 'white' }}>
         {/* Decorative circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
-        </View>
+        <BackgroundCircles
+          style={{ top: insets.top + 75, right: insets.right, zIndex: 1 }}
+          circleColor="#512888B3"
+          circleOnePosition={{ top: -115, right: -100 }}
+          circleTwoPosition={{ top: -210, right: -35 }}
+        />
 
         {/* Close button */}
         <Pressable
@@ -289,7 +293,7 @@ export default function AnalysisModal({
             position: 'absolute',
             top: Platform.OS === 'ios' ? insets.top - 40 : insets.top + 10,
             left: insets.left + 16,
-            zIndex: 1,
+            zIndex: 2,
             backgroundColor: 'transparent',
             height: 70,
           }}
@@ -507,30 +511,6 @@ export default function AnalysisModal({
 }
 
 const styles = StyleSheet.create({
-  circlesContainer: {
-    position: 'absolute',
-    zIndex: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circleOne: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#512888B3',
-    position: 'absolute',
-    top: -115,
-    right: -100,
-  },
-  circleTwo: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#512888B3',
-    position: 'absolute',
-    top: -210,
-    right: -35,
-  },
   bottomBar: {
     position: 'absolute',
     left: 0,

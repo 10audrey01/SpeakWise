@@ -1,9 +1,10 @@
+import BackgroundCircles from '@/components/BackgroundCircles';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import useFeedbackHistory from '@/hooks/useFeedbackHistory';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useNavigation, useRouter } from 'expo-router';
 import { useLayoutEffect } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function FeedbackHistoryScreen() {
@@ -81,10 +82,7 @@ export default function FeedbackHistoryScreen() {
         contentContainerStyle={{ paddingBottom: 100 }}
         ListHeaderComponent={
           <>
-            <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-              <View style={styles.circleOne} />
-              <View style={styles.circleTwo} />
-            </View>
+            <BackgroundCircles style={{ top: insets.top + 75, right: insets.right }} />
             <View style={{ height: 64 }} />
           </>
         }
@@ -123,30 +121,3 @@ export default function FeedbackHistoryScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  circlesContainer: {
-    position: 'absolute',
-    zIndex: -1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circleOne: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
-    position: 'absolute',
-    top: -220,
-    right: -140,
-  },
-  circleTwo: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
-    position: 'absolute',
-    top: -280,
-    right: -45,
-  },
-});

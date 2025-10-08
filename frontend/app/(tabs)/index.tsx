@@ -4,7 +4,7 @@ import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator, Modal } from 'react-native';
+import { View, Text, Image, ScrollView, ActivityIndicator, Modal } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/contexts/AuthContext';
 import OnboardingTutorial from '@/components/OnboardingTutorial';
 import { getHasSeenOnboarding, setHasSeenOnboarding } from '@/utils/OnboardingStorage';
+import BackgroundCircles from '@/components/BackgroundCircles';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -99,10 +100,11 @@ export default function HomeScreen() {
 
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
         {/* Decorative circles */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
-        </View>
+        <BackgroundCircles
+          style={{ top: insets.top + 75, right: insets.right }}
+          circleOnePosition={{ top: -175, right: -105 }}
+          circleTwoPosition={{ top: -243, right: -35 }}
+        />
 
         {/* Spacer to push content lower */}
         <View style={{ height: 120 }} />
@@ -148,32 +150,3 @@ export default function HomeScreen() {
     </GluestackUIProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  circlesContainer: {
-    position: 'absolute',
-    zIndex: -1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circleOne: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7A',
-    opacity: 0.7,
-    position: 'absolute',
-    top: -175,
-    right: -105,
-  },
-  circleTwo: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7A',
-    opacity: 0.7,
-    position: 'absolute',
-    top: -243,
-    right: -35,
-  },
-});
