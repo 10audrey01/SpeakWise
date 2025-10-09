@@ -62,9 +62,6 @@ export default function HomeScreen() {
     };
   }, [user, authLoading]);
 
-  useEffect(() => {
-  }, [promptData, error]);
-
   // Open modal with chosen category prompts
   const handleOpenModal = (prompts: string[]) => {
     setSelectedCategoryPrompts(prompts);
