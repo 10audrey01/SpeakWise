@@ -1,4 +1,13 @@
-// frontend/app/(tabs)/index.tsx
+/**
+ * Home Screen - Main app entry point and category selection
+ * 
+ * Primary user interface for:
+ * - First-time user onboarding tutorial (full-screen overlay)
+ * - Category selection for pronunciation practice
+ * - Loading and displaying practice prompts from the API
+ * - Launching the analysis modal for speech recording
+ */
+
 import AnalysisModal from '@/components/AnalysisModal';
 import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
@@ -17,20 +26,22 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { user, isLoading: authLoading } = useAuth();
 
+  // Onboarding state management
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
-
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
 
+  // Fetch practice categories from the backend
   const { promptData, error, loading } = usePrompts();
 
-  // Onboarding gate (runs when auth stabilizes)
+  // Check if user needs to see onboarding tutorial
   useEffect(() => {
     let mounted = true;
     (async () => {
-      if (authLoading) return;
+      if (authLoading) return; 
 
+      // Unauthenticated users don't need onboarding
       if (!user) {
         if (mounted) {
           setNeedsOnboarding(false);
@@ -39,6 +50,7 @@ export default function HomeScreen() {
         return;
       }
 
+      // Check if this user has seen the tutorial before
       const seen = await getHasSeenOnboarding(user.uid);
       if (mounted) {
         setNeedsOnboarding(!seen);
@@ -46,27 +58,29 @@ export default function HomeScreen() {
       }
     })();
     return () => {
-      mounted = false;
+      mounted = false; 
     };
   }, [user, authLoading]);
 
-  // Optional logging
+  // Debug logging for development
   useEffect(() => {
     if (promptData) console.log('Categories loaded:', promptData);
     if (error) console.error('Error loading categories:', error);
   }, [promptData, error]);
 
+  // Open analysis modal with selected category prompts
   const handleOpenModal = (prompts: string[]) => {
     setSelectedCategoryPrompts(prompts);
     setModalVisible(true);
   };
 
+  // Clean up modal state on close
   const handleCloseModal = () => {
     setSelectedCategoryPrompts([]);
     setModalVisible(false);
   };
 
-  // While auth/onboarding is resolving
+  // Show loading spinner while determining app state
   if (authLoading || checkingOnboarding) {
     return (
       <GluestackUIProvider>
@@ -77,18 +91,18 @@ export default function HomeScreen() {
     );
   }
 
-  // Normal Home content + full-screen modal overlay for first-time tutorial
   return (
     <GluestackUIProvider>
-      {/* Full-screen tutorial overlay (covers tab bar completely) */}
+      {/* First-time user tutorial overlay - covers entire screen including tabs */}
       <Modal
         visible={Boolean(user && needsOnboarding)}
         presentationStyle="fullScreen"
         animationType="slide"
-        onRequestClose={() => {}}
+        onRequestClose={() => {}} 
       >
         <OnboardingTutorial
           onFinish={async () => {
+            // Mark tutorial as completed for this user
             if (user) {
               await setHasSeenOnboarding(user.uid);
             }
@@ -97,17 +111,18 @@ export default function HomeScreen() {
         />
       </Modal>
 
+      {/* Main home screen content */}
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
-        {/* Decorative circles */}
+        {/* Background decoration */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOne} />
           <View style={styles.circleTwo} />
         </View>
 
-        {/* Spacer to push content lower */}
+        {/* Push content below safe area */}
         <View style={{ height: 120 }} />
 
-        {/* Header */}
+        {/* Main heading and call-to-action */}
         <Center>
           <VStack space="sm" className="items-center">
             <Text className="text-center font-heading text-4xl">
@@ -121,7 +136,7 @@ export default function HomeScreen() {
 
         <Center className="p-6">
           <VStack space="lg" className="w-full max-w-[350px]">
-            {/* Illustration */}
+            {/* Feedback illustration */}
             <Center>
               <Image
                 source={require('@/assets/images/undraw_feedback_ebmx.png')}
@@ -129,13 +144,15 @@ export default function HomeScreen() {
               />
             </Center>
 
-            {/* Categories */}
+            {/* Category selection area */}
             {loading ? (
+              // Loading state while fetching categories
               <View className="mt-5 flex-1 items-center justify-center">
                 <Text className="mb-3 text-sm text-gray-500">Loading prompt categories...</Text>
                 <ActivityIndicator testID="activity-indicator" />
               </View>
             ) : (
+              // Render available practice categories
               <VStack space="md" className="w-full">
                 {promptData?.map((group) => (
                   <CategoryCard key={group.name} category={group} onPress={() => handleOpenModal(group.prompts)} />
@@ -146,11 +163,13 @@ export default function HomeScreen() {
         </Center>
       </ScrollView>
 
+      {/* Speech analysis modal - opens when category is selected */}
       <AnalysisModal visible={modalVisible} onClose={handleCloseModal} prompts={selectedCategoryPrompts} />
     </GluestackUIProvider>
   );
 }
 
+// Styling 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'white' },
   circlesContainer: {
