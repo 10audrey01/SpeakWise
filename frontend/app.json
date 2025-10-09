@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "frontend",
+    "name": "SpeakWise",
     "slug": "frontend",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -30,7 +30,7 @@
     },
     "plugins": [
       "expo-router",
-      ["react-native-bootsplash", { "assetsDir": "assets/bootsplash", "android": {"parentTheme": "EdgeToEdge"} }],
+      ["react-native-bootsplash", { "assetsDir": "assets/bootsplash", "android": { "parentTheme": "EdgeToEdge" } }],
       "expo-audio",
       "expo-font",
       "expo-web-browser",
