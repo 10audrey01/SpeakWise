@@ -1,3 +1,6 @@
+/**
+ * ParallaxScrollView renders a header with a parallax effect above scrollable content.
+ */
 import type { PropsWithChildren, ReactElement } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { interpolate, useAnimatedRef, useAnimatedStyle, useScrollViewOffset } from 'react-native-reanimated';
@@ -8,11 +11,15 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 
 const HEADER_HEIGHT = 250;
 
+/** Props for {@link ParallaxScrollView}. */
 type Props = PropsWithChildren<{
-  headerImage: ReactElement;
-  headerBackgroundColor: { dark: string; light: string };
+  readonly headerImage: ReactElement;
+  readonly headerBackgroundColor: { readonly dark: string; readonly light: string };
 }>;
 
+/**
+ * A themed container. The header scales and translates in response to scroll.
+ */
 export default function ParallaxScrollView({ children, headerImage, headerBackgroundColor }: Props) {
   const colorScheme = useColorScheme() ?? 'light';
   const scrollRef = useAnimatedRef<Animated.ScrollView>();

@@ -1,13 +1,28 @@
+/**
+ * ThemedText applies themed text color and a set of preset typography styles.
+ */
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
 
-export type ThemedTextProps = TextProps & {
-  lightColor?: string;
-  darkColor?: string;
-  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link';
-};
+/**
+ * Props for {@link ThemedText}.
+ *
+ * @property lightColor Optional override for the light theme text color.
+ * @property darkColor Optional override for the dark theme text color.
+ * @property type Typography preset.
+ */
+export type ThemedTextProps = Readonly<
+  TextProps & {
+    lightColor?: string;
+    darkColor?: string;
+    type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link';
+  }
+>;
 
+/**
+ * A Text component that supports preset styles.
+ */
 export function ThemedText({ style, lightColor, darkColor, type = 'default', ...rest }: ThemedTextProps) {
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
 
