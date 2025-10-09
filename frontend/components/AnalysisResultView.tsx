@@ -1,3 +1,10 @@
+/**
+ * AnalysisResultView displays the result of speech analysis for a single prompt.
+ * This includes either a success message for perfect pronunciation
+ * or detailed feedback with highlighted errors and potential issues.
+ * The component also manages the display of progress between prompts.
+ */
+
 import { View, Text } from 'react-native';
 import SemiCircleProgressBar from './SemiCircleProgressBar';
 import { HighlightedText } from '@/components/HighlightedText';

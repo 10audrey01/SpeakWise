@@ -1,20 +1,42 @@
+/**
+ * BackgroundCircles renders decorative circles in the background.
+ */
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 
-interface CirclePosition {
+/**
+ * Type for positioning a circle.
+ */
+type CirclePosition = {
   top?: number;
   right?: number;
   left?: number;
-}
+};
 
-interface BackgroundCirclesProps {
-  // optional props to customize the circles
+/**
+ * Optional props for the BackgroundCircles component.
+ *
+ * @property style Custom styles for the modal container.
+ * @property circleColor Color of the circles (default: '#F74C7AB2').
+ * @property circleOnePosition Position overrides for the first circle.
+ * @property circleTwoPosition Position overrides for the second circle.
+ */
+type BackgroundCirclesProps = {
   style?: ViewStyle;
   circleColor?: string;
   circleOnePosition?: CirclePosition;
   circleTwoPosition?: CirclePosition;
-}
+};
 
+/**
+ * BackgroundCircles renders decorative circles in the background.
+ *
+ * Responsibilities:
+ * - Renders two circles in the background with customizable positions and colors.
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function BackgroundCircles({
   style,
   circleColor = '#F74C7AB2',

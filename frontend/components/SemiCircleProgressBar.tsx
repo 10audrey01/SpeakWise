@@ -2,11 +2,11 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 
-interface SemiCircleProgressBarProps {
+type SemiCircleProgressBarProps = {
   score: number;
   size?: number;
   strokeWidth?: number;
-}
+};
 
 export default function SemiCircleProgressBar({ score, size = 200, strokeWidth = 14 }: SemiCircleProgressBarProps) {
   const clampedScore = Math.max(0, Math.min(score, 100));

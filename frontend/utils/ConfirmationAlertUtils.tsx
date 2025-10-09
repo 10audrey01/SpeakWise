@@ -1,13 +1,13 @@
 import { Alert } from 'react-native';
 
-interface ConfirmationAlertProps {
+type ConfirmationAlertProps = {
   title: string;
   message: string;
   confirmText?: string;
   cancelText?: string;
   onConfirm: () => void;
   onCancel?: () => void;
-}
+};
 
 export const createConfirmationAlert = ({
   title,

@@ -1,3 +1,7 @@
+/**
+ * RecordingControls renders UI for recording, playback, and analysis actions, as
+ * well as managing the associated state and interactions.
+ */
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';

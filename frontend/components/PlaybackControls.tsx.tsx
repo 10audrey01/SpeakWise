@@ -1,3 +1,9 @@
+/**
+ * PlaybackControls renders bottom bar controls for speech feedback.
+ * This includes:
+ * - "Coach" button to play reference text using TTS
+ * - "You" button to play back user's recording
+ */
 import React, { useState } from 'react';
 import * as Speech from 'expo-speech';
 import { View, StyleSheet } from 'react-native';
@@ -22,7 +28,7 @@ type PlaybackControlsProps = {
 };
 
 /**
- * PlaybackControls renders bottom bar controls for speech feedback.
+ * UI rendering playback controls for speech feedback.
  *
  * Responsibilities:
  * - Plays reference text using TTS (Coach button)

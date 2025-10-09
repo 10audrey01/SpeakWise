@@ -3,10 +3,10 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { PromptGroup } from '@/types/promptData';
 import ArrowButton from './ArrowButton';
 
-interface CategoryCardProps {
+type CategoryCardProps = {
   category: PromptGroup;
   onPress: () => void;
-}
+};
 
 export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   const examplePrompts = category.prompts.slice(0, 2);

@@ -3,13 +3,13 @@ import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { Svg, Polygon } from 'react-native-svg';
 import { moderateScale } from 'react-native-size-matters';
 
-interface ChatBubbleProps {
+type ChatBubbleProps = {
   children: React.ReactNode;
   bubbleColour?: string;
   textStyle?: string;
   style?: ViewStyle;
   maxWidth?: number;
-}
+};
 
 /**
  * A chat bubble component that displays a message with a tail at the bottom center.

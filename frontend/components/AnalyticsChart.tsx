@@ -1,17 +1,16 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import ArrowButton from './ArrowButton';
 
-interface ScoreVsDayCardProps {
+type ScoreVsDayCardProps = {
   title: string;
   data: { value: number; label: string }[];
   color?: string;
   dateRange: string;
   unit: string;
   roundToDigits?: number;
-}
+};
 
 export default function ScoreVsDayCard({ title, data, color, dateRange, unit, roundToDigits }: ScoreVsDayCardProps) {
   const ref = useRef<any>(null);

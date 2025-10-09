@@ -1,14 +1,37 @@
+/**
+ * ArrowButton is a circular button with a right-pointing arrow icon.
+ * It supports pressed and disabled states with visual feedback.
+ */
+
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-interface ArrowButtonProps {
+/**
+ * Props for the ArrowButton component.
+ *
+ * @property pressed True if the button is currently pressed (for opacity effect).
+ * @property isAtEnd True if the button is disabled (e.g. at the end of a sequence).
+ * @property style Optional custom styles for the button container.
+ * @property onPress Invoked when the button is pressed.
+ */
+type ArrowButtonProps = {
   pressed?: boolean;
   isAtEnd?: boolean;
   style?: ViewStyle;
   onPress?: () => void;
-}
+};
 
+/**
+ * UI for the circular arrow button.
+ *
+ * Responsibilities:
+ * - Renders a circular button with a right-pointing arrow icon
+ * - Manages pressed and disabled states with opacity changes
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function ArrowButton({ pressed = false, isAtEnd = false, style, onPress }: ArrowButtonProps) {
   // Combine opacity logic: pressed takes 0.6, isAtEnd takes 0.3
   let opacity = 1;
