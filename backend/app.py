@@ -16,10 +16,6 @@ from pydantic import BaseModel, Field
 
 from processing import analyze_speech
 
-# ---------------------------
-# Pydantic models (minimal)
-# ---------------------------
-
 class JobStatusResponse(BaseModel):
     analysisId: str = Field(..., example="uuid")
     status: str = Field(..., example="queued")
@@ -33,10 +29,6 @@ class CompletedResponseModel(BaseModel):
     graphemeAlignment: List[dict]
     errors: List[dict]
 
-
-# ---------------------------
-# In-memory store & queue
-# ---------------------------
 jobs = {}
 analysis_queue = asyncio.Queue()
 
@@ -50,6 +42,8 @@ async def analysis_worker():
         if not job:
             analysis_queue.task_done()
             continue
+        
+        # Update job status and run the actual analysis
         job["status"] = "processing"
         loop = asyncio.get_event_loop()
         result = await loop.run_in_executor(
@@ -66,6 +60,7 @@ async def analysis_worker():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Start background worker when app starts
     asyncio.create_task(analysis_worker())
     yield
     print("Shutdown: background worker will terminate with event loop.")
@@ -81,11 +76,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-# ---------------------------
-# Alignment & error helpers
-# ---------------------------
-
 def build_grapheme_alignment(reference_text: str, result_payload: dict):
     """Construct alignment list using detailed 'words' structure (preferred)."""
     alignments = []
@@ -97,12 +87,15 @@ def build_grapheme_alignment(reference_text: str, result_payload: dict):
                 start_i = p.get("startCharIndex")
                 end_i = p.get("endCharIndex")
                 grapheme_slice = None
+                
+                # Make sure we have valid character indices
                 if (
                     isinstance(start_i, int)
                     and isinstance(end_i, int)
                     and 0 <= start_i <= end_i < len(reference_text)
                 ):
                     grapheme_slice = reference_text[start_i : end_i + 1]
+                    
                 alignments.append(
                     {
                         "wordIndex": w_idx,
@@ -122,6 +115,7 @@ def build_grapheme_alignment(reference_text: str, result_payload: dict):
 
 
 def build_error_list(result_payload: dict):
+    """Extract mispronunciation errors from analysis results."""
     errors_out = []
     for w_idx, w in enumerate(result_payload.get("words", [])):
         for p_idx, p in enumerate(w.get("phonemes", [])):
@@ -143,15 +137,14 @@ def build_error_list(result_payload: dict):
     return errors_out
 
 
-# ---------------------------
-# Routes
-# ---------------------------
-
 @app.post("/analysis", response_model=JobStatusResponse, status_code=202)
 async def start_analysis(referenceText: str = Form(...), audioData: UploadFile = File(None)):
+    """Queue a new pronunciation analysis job."""
     analysis_id = str(uuid.uuid4())
     queue_position = analysis_queue.qsize() + 1
     audio_bytes = await audioData.read() if audioData else b""
+    
+    # Store job details for worker to process
     jobs[analysis_id] = {
         "status": "queued",
         "reference_text": referenceText,
@@ -159,6 +152,7 @@ async def start_analysis(referenceText: str = Form(...), audioData: UploadFile =
         "audio_data": audio_bytes,
     }
     await analysis_queue.put(analysis_id)
+    
     return JSONResponse(
         status_code=202,
         content={
@@ -177,11 +171,14 @@ async def start_analysis(referenceText: str = Form(...), audioData: UploadFile =
     },
 )
 async def get_analysis_results(analysisId: str):
+    """Get analysis results or current job status."""
     job = jobs.get(analysisId)
     if not job:
         raise HTTPException(status_code=404, detail="Analysis ID not found")
 
     status = job["status"]
+    
+    # Return appropriate response based on job status
     if status == "queued":
         return JSONResponse(
             status_code=202,
@@ -200,11 +197,13 @@ async def get_analysis_results(analysisId: str):
                 "message": "Your request is currently being processed.",
             },
         )
-    # Completed
+    
+    # Job is completed - build full response with alignments and errors
     reference_text = job.get("reference_text", "")
     result_payload = job.get("result", {})
     grapheme_alignment = build_grapheme_alignment(reference_text, result_payload)
     errors = build_error_list(result_payload)
+    
     return {
         "analysisId": analysisId,
         "status": "completed",

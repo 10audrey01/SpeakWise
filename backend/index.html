@@ -5,12 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pronunciation API Test Client</title>
     <style>
+        /* Main layout and typography */
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 700px; margin: auto; background-color: #f4f7f9; }
         h1, h2 { color: #333; }
+        
+        /* Form styling */
         form { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         label { display: block; margin-bottom: 8px; font-weight: bold; }
         input[type="text"], input[type="file"] { width: 100%; padding: 8px; margin-bottom: 20px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
         button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        
+        /* Results display styling */
         #status-container { margin-top: 20px; background: #e9ecef; padding: 15px; border-radius: 8px; }
         #result-display { background-color: white; padding: 15px; border-radius: 4px; min-height: 50px; }
         #highlighted-text { font-size: 1.5em; margin-bottom: 15px; line-height: 1.8; }
@@ -23,6 +28,8 @@
 <body>
 
     <h1>Pronunciation API Test Client</h1>
+    
+    <!-- Form for submitting audio analysis requests -->
     <form id="analysis-form">
         <div>
             <label for="referenceText">Reference Text:</label>
@@ -35,6 +42,7 @@
         <button type="submit">Start Analysis</button>
     </form>
 
+    <!-- Real-time status and results display -->
     <div id="status-container">
         <h2>Status</h2>
         <p id="status-message">Waiting for submission...</p>
@@ -52,7 +60,7 @@
         const highlightedText = document.getElementById('highlighted-text');
         const details = document.getElementById('details');
 
-        // --- UPDATED: Function to render the rich result with deeper detail ---
+        // Render pronunciation results with error highlighting
         const renderResult = (result, originalText) => {
             if (result.isCorrect) {
                 highlightedText.innerHTML = `<span class="correct-text">✅ Perfect Pronunciation!</span>`;
@@ -60,6 +68,7 @@
                 return;
             }
 
+            // Build highlighted text with error spans
             let htmlContent = '';
             let detailsContent = `<strong>Overall Score:</strong> ${result.overallScore}<br/>`;
             if(result.potentialIssues && result.potentialIssues.length > 0) {
@@ -79,7 +88,7 @@
                     htmlContent += wordText;
                 } else {
                     htmlContent += `<span class="error">${wordText}</span>`;
-                    // Add deeper details for incorrect words
+                    // Add phoneme-level error details
                     word.phonemes.forEach(p => {
                         if (!p.isCorrect) {
                             detailsContent += `<li>In "<strong>${word.word}</strong>", the intended '<strong>${p.phoneme}</strong>' sound was pronounced as '<strong>${p.given}</strong>'.</li>`;
@@ -93,7 +102,7 @@
             details.innerHTML = detailsContent + '</ul>';
         };
 
-
+        // Poll the API for job completion
         const pollForResult = async (analysisId, originalText) => {
             statusMessage.textContent = `Polling for results for ID: ${analysisId}...`;
             const intervalId = setInterval(async () => {
@@ -116,6 +125,7 @@
             }, 2000);
         };
 
+        // Handle form submission and start polling
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             statusMessage.textContent = 'Submitting request...';
