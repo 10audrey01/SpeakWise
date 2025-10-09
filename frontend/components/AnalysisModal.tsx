@@ -170,7 +170,6 @@ export default function AnalysisModal({
     await stopPlayback();
     const ok = await setupAudio();
     if (!ok) {
-      console.log('Permission to access microphone denied');
       return;
     }
     await recorder.prepareToRecordAsync();
@@ -187,8 +186,7 @@ export default function AnalysisModal({
       setRecordingUri(recorder.uri);
       recorder.stop();
       setRecordingCompleted(true);
-    } catch (err) {
-      console.log('Failed to stop recording', err);
+    } catch {
     }
   };
 
@@ -205,8 +203,6 @@ export default function AnalysisModal({
       const { sound } = await Audio.Sound.createAsync({ uri: recordingUri });
       setSoundObj(sound);
       await sound.playAsync();
-    } else {
-      console.log('No recording available to play');
     }
   };
 
@@ -241,9 +237,8 @@ export default function AnalysisModal({
       if (!visible) return; // abort if modal closed while waiting
       setSpeechResult(result);
       setShowNext(true);
-    } catch (error) {
+    } catch {
       // error flow is handled by the error effect that shows the alert based on `error` from the hook.
-      console.log('Error analysing speech:');
     }
   };
 
@@ -314,8 +309,6 @@ export default function AnalysisModal({
   const defaultYouPress = () => {
     if (recordingUri) {
       handlePlay();
-    } else {
-      console.log('No recording available');
     }
   };
 
