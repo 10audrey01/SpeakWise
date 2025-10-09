@@ -1,8 +1,5 @@
+import AnalysisResultView from '@/components/AnalysisResultView';
 import CenteredCard from '@/components/CenteredCard';
-import { CustomCard, CustomCardText } from '@/components/CustomCard';
-import { HighlightedText } from '@/components/HighlightedText';
-import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
-import SemiCircleProgressBar from '@/components/SemiCircleProgressBar';
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLocalSearchParams } from 'expo-router';
@@ -54,51 +51,11 @@ export default function OverviewScreen() {
     <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: 'white', flexGrow: 1 }}>
       <View style={{ padding: 16 }}>
         {speechResult && (
+          // Success (perfect pronunciation)
           <>
-            {speechResult.feedback.isCorrect ? (
-              // Success (perfect pronunciation)
-              <>
-                <CenteredCard>
-                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Well Done!
-                  </Text>
-                  <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
-
-                  <SemiCircleProgressBar score={speechResult.feedback.overallScore} size={220} strokeWidth={14} />
-
-                  <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
-                </CenteredCard>
-              </>
-            ) : (
-              // Feedback with accordions
-              <>
-                <CenteredCard>
-                  <Text className="text-center font-heading text-3xl" testID="analysis-complete">
-                    Your feedback:
-                  </Text>
-
-                  <SemiCircleProgressBar score={speechResult.feedback.overallScore} size={200} strokeWidth={14} />
-
-                  <HighlightedText
-                    className="text-center font-heading text-3xl"
-                    text={speechResult.referenceText}
-                    errors={speechResult.errors}
-                    graphemeAlignment={speechResult.graphemeAlignment}
-                    mode="target"
-                  />
-                </CenteredCard>
-
-                <CenteredCard>
-                  <CustomCard title="Potential Issues">
-                    {speechResult.feedback.potentialIssues.map((issue, index) => (
-                      <CustomCardText key={index} text={`\u2022 ${issue}`} />
-                    ))}
-                  </CustomCard>
-
-                  <PhonemeErrorsCard analysis={{ ...speechResult, result: speechResult.feedback }} />
-                </CenteredCard>
-              </>
-            )}
+            <CenteredCard>
+              <AnalysisResultView speechResult={{ ...speechResult, result: speechResult.feedback }} />
+            </CenteredCard>
           </>
         )}
       </View>

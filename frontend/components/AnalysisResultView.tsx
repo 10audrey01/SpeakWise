@@ -24,8 +24,8 @@ import CustomButton from './CustomButton';
  */
 type AnalysisResultViewProps = {
   speechResult: AnalysisCompletedResponse;
-  progressValue: number;
-  onNext: () => void;
+  progressValue?: number;
+  onNext?: () => void;
   nextLabel?: string;
 };
 
@@ -40,13 +40,9 @@ type AnalysisResultViewProps = {
  * @param props Component props
  * @returns React.ReactElement
  */
-export default function AnalysisResultView({
-  speechResult: result,
-  progressValue,
-  onNext,
-  nextLabel = 'Next Prompt',
-}: AnalysisResultViewProps) {
+export default function AnalysisResultView({ speechResult: result }: AnalysisResultViewProps) {
   // Determine if the user's pronunciation was correct
+  console.log('AnalysisResultView rendering with result:', result);
   const isCorrect = result.result.isCorrect;
 
   // Render either success or feedback view
@@ -61,22 +57,6 @@ export default function AnalysisResultView({
           <SemiCircleProgressBar score={result.result.overallScore} size={220} strokeWidth={14} />
           {/* Reference text */}
           <Text className="mb-4 text-center font-heading text-3xl">{`"${result.referenceText}"`}</Text>
-
-          {/* Next/Finish button */}
-          <CustomButton
-            text={nextLabel}
-            textClassName="mr-2 font-medium text-xl text-black"
-            onPress={onNext}
-            className="mb-6 mt-8"
-            pressedBg="bg-tertiary-600"
-            defaultBg="bg-tertiary-500"
-            iconName="arrow.forward"
-          />
-
-          {/* Progress bar for prompt completion */}
-          <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
-            <ProgressFilledTrack className="bg-[#512888]" />
-          </Progress>
         </View>
       ) : (
         // Feedback: show issues and errors
@@ -103,21 +83,6 @@ export default function AnalysisResultView({
 
           {/* Phoneme-level error details */}
           <PhonemeErrorsCard analysis={result} />
-          {/* Next/Finish button */}
-          <CustomButton
-            text={nextLabel}
-            textClassName="mr-2 font-medium text-xl text-black"
-            onPress={onNext}
-            className="mb-6 mt-8"
-            pressedBg="bg-tertiary-600"
-            defaultBg="bg-tertiary-500"
-            iconName="arrow.forward"
-          />
-
-          {/* Progress bar for prompt completion */}
-          <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
-            <ProgressFilledTrack className="bg-[#512888]" />
-          </Progress>
         </View>
       )}
     </>

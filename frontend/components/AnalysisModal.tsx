@@ -12,6 +12,8 @@ import BackgroundCircles from './BackgroundCircles';
 import RecordingControls from './RecordingControls';
 import AnalysisResultView from './AnalysisResultView';
 import PlaybackControls from './PlaybackControls.tsx';
+import { Progress, ProgressFilledTrack } from './ui/progress';
+import CustomButton from './CustomButton';
 
 type AnalysisModalProps = {
   visible: boolean;
@@ -249,6 +251,20 @@ export default function AnalysisModal({ visible, onClose, prompts }: AnalysisMod
                 onNext={handleNextOrFinish}
                 nextLabel={nextCtaLabel}
               />
+              {/* Next/Finish button */}
+              <CustomButton
+                text={nextCtaLabel}
+                textClassName="mr-2 font-medium text-xl text-black"
+                onPress={handleNextOrFinish}
+                className="mb-6 mt-8"
+                pressedBg="bg-tertiary-600"
+                defaultBg="bg-tertiary-500"
+                iconName="arrow.forward"
+              />
+              {/* Progress bar for prompt completion */}
+              <Progress value={progressValue} size="sm" orientation="horizontal" testID="prompt-progress">
+                <ProgressFilledTrack className="bg-[#512888]" />
+              </Progress>
             </CenteredCard>
           </>
         )}
