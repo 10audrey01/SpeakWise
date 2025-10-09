@@ -1,3 +1,6 @@
+/**
+ * Collapsible renders a simple disclosure panel that toggles children when pressed.
+ */
 import { PropsWithChildren, useState } from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 
@@ -7,7 +10,21 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
-export function Collapsible({ children, title }: PropsWithChildren & { title: string }) {
+/**
+ * Props for {@link Collapsible}.
+ *
+ * @property title Heading text shown 
+ * @property children Content revealed when expanded.
+ */
+type CollapsibleProps = PropsWithChildren<{ readonly title: string }>;
+
+/**
+ * A touchable heading that toggles visibility.
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
+export function Collapsible({ children, title }: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useColorScheme() ?? 'light';
 

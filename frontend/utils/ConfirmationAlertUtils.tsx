@@ -1,5 +1,10 @@
 import { Alert } from 'react-native';
 
+/**
+ * Confirmation Alert
+ * - `confirmText` and `cancelText` default to "Ok" and "Cancel".
+ * - `onCancel` is optional 
+ */
 interface ConfirmationAlertProps {
   title: string;
   message: string;
@@ -9,6 +14,10 @@ interface ConfirmationAlertProps {
   onCancel?: () => void;
 }
 
+/**
+ *
+ * @param params Confirmation options including title, message and callbacks
+ */
 export const createConfirmationAlert = ({
   title,
   message,
@@ -17,10 +26,11 @@ export const createConfirmationAlert = ({
   onConfirm,
   onCancel,
 }: ConfirmationAlertProps) => {
+  const noop = () => {};
   Alert.alert(title, message, [
     {
       text: cancelText,
-      onPress: onCancel || (() => console.log('Cancel Pressed')),
+      onPress: onCancel || noop,
       style: 'cancel',
     },
     {

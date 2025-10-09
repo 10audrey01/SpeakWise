@@ -1,4 +1,11 @@
-// components/__tests__/ScoreVsDayCard.test.tsx
+/*
+  Test file: ScoreVsDayCard / AnalyticsChart
+  Purpose: Validate that ScoreVsDayCard renders expected labels and
+  forwards correct props to the underlying LineChart (react-native-gifted-charts).
+  These tests focus on rendering of axis labels, passed chart props, and the
+  dynamic pointer label renderer.
+*/
+
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import ScoreVsDayCard from '../AnalyticsChart';
@@ -14,6 +21,7 @@ jest.mock('react-native-gifted-charts', () => {
 const { LineChart } = require('react-native-gifted-charts');
 
 describe('ScoreVsDayCard Component', () => {
+  // sampleData is reused across several tests to keep assertions stable
   const sampleData = [
     { value: 27, label: 'Mon' },
     { value: 34, label: 'Tue' },
@@ -25,16 +33,18 @@ describe('ScoreVsDayCard Component', () => {
   });
 
   it('renders the title and axis labels', () => {
+    // Verify visible text elements: title, y-axis unit and x-axis label
     const { getByText } = render(
       <ScoreVsDayCard title="Average Score vs Day" data={sampleData} color="#5B8DEF" dateRange='7 Days' unit="Percent (%)"/>
     );
 
     expect(getByText('Average Score vs Day')).toBeTruthy();
-    expect(getByText('Percent (%)')).toBeTruthy(); // y-axis label
-    expect(getByText('Day')).toBeTruthy();         // x-axis label
+    expect(getByText('Percent (%)')).toBeTruthy(); 
+    expect(getByText('Day')).toBeTruthy();         
   });
 
   it('passes key props to LineChart', () => {
+    // Ensure props that control appearance and sizing are forwarded correctly
     render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" dateRange='7 Days' unit="Percent (%)"/>);
 
     expect(LineChart).toHaveBeenCalledTimes(1);
@@ -58,6 +68,7 @@ describe('ScoreVsDayCard Component', () => {
   });
 
   it('renders dynamic pointer label content with correct percentage', () => {
+    // Pointer label is a renderer — simulate gifted-charts calling it with a point
     render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" dateRange='7 Days' unit="Percent (%)"/>);
 
     const firstCallProps = (LineChart as jest.Mock).mock.calls[0][0];

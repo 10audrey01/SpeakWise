@@ -1,6 +1,10 @@
 import { AnalysisError, AnalysisResultData, GraphemeAlignment } from './AnalysisResultData';
 
-// Represents a single entry in the feedback results collection
+/**
+ * Single persisted feedback result stored under a user's `feedback` subcollection.
+ * - `createdAt` is the client-side Date 
+ * - `status` mirrors the job state
+ */
 export type FeedbackResultEntry = {
   analysisId: string;
   createdAt?: Date;
@@ -11,7 +15,11 @@ export type FeedbackResultEntry = {
   errors: AnalysisError[];
 };
 
-// Represents aggregated feedback statistics of one day
+/**
+ * Aggregated daily feedback statistics used in Analytics screens.
+ * - `date` is a plain Date 
+ * - Averages are 0-100 
+ */
 export type DailyFeedbackStats = {
   date: Date;
   averageScore: number;

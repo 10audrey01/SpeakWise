@@ -4,9 +4,12 @@ import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { useEffect, useState } from 'react';
 
 /**
- * Custom hook to fetch feedback history data from Firestore
- * @param days - Number of days to look back (default 7)
- * @returns Object containing data, loading state, error, and refetch function
+ * Fetches and manages a user's feedback history from Firestore.
+ * Requires an authenticated user; if not authenticated, data is reset to null.
+ * 
+ *
+ * @param dateRange Number of days to look back, the default being 28
+ * @returns { feedbackData, loading, error, refetch }
  */
 export default function useFeedbackHistory(dateRange: number = 28) {
   const [feedbackData, setFeedbackData] = useState<FeedbackResultEntry[] | null>(null);
@@ -16,17 +19,22 @@ export default function useFeedbackHistory(dateRange: number = 28) {
   const { user } = useAuth();
 
   const fetchFeedbackHistory = async () => {
+    setLoading(true);
+    setError(null);
+
+    if (!user) {
+      setFeedbackData(null);
+      setError('User not authenticated');
+      setLoading(false);
+      return;
+    }
+
     try {
-      setLoading(true);
-      setError(null);
-
-      if (!user) throw new Error('User not authenticated');
-
       const result = await getFeedbackHistory(user.uid, dateRange);
       setFeedbackData(result);
-    } catch (error) {
-      console.error('Error fetching feedback history:', error);
+    } catch {
       setError('Failed to fetch feedback history');
+      setFeedbackData(null);
     } finally {
       setLoading(false);
     }

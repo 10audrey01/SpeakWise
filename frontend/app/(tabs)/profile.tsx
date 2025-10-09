@@ -1,4 +1,14 @@
-// frontend/app/(tabs)/profile.tsx
+/**
+ * ProfileScreen
+ *
+ * Handles authentication and profile UI.
+ * - When not signed in: shows welcome + Google sign-in CTA.
+ * - When signed in: shows profile info and navigation actions.
+ *
+ * Notes:
+ * - Firebase auth state is observed to keep the UI in sync.
+ * - Google Sign-In token is exchanged for a Firebase credential.
+ */
 import CustomButton from '@/components/CustomButton';
 import OnboardingTutorial from '@/components/OnboardingTutorial';
 import { Center } from '@/components/ui/center';
@@ -24,15 +34,17 @@ export default function ProfileScreen() {
   const [user, setUser] = useState(auth.currentUser);
   const [showTutorial, setShowTutorial] = useState(false);
 
-  // Observe login state
+  // Observe login state and update local `user`.
+  // Keeps UI responsive to sign-in/out events coming from other parts of the app.
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       setUser(u);
-      if (u) console.log('✅ User logged in:', u.email);
     });
     return unsubscribe;
   }, []);
 
+  // Trigger Google Sign-In and handle Firebase exchange.
+  // Errors are surfaced to the user with an alert.
   const onGoogleButtonPress = async () => {
     try {
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
@@ -42,26 +54,23 @@ export default function ProfileScreen() {
       const googleCredential = GoogleAuthProvider.credential(idToken);
       await signInWithCredential(auth, googleCredential);
     } catch (error) {
-      console.error('Google Sign-In error:', {
-        code: (error as any).code,
-        message: (error as any).message,
-        nativeError: JSON.stringify(error),
-      });
       Alert.alert('Error', 'Failed to sign in with Google. Please try again.');
     }
   };
 
+  // Sign out both Google and Firebase sessions (best-effort).
+  // Inform the user on success or failure.
   const handleLogOut = async () => {
     try {
       await GoogleSignin.signOut();
       await signOut(auth);
       Alert.alert('Success', 'You have been logged out');
     } catch (error) {
-      console.error('Logout error:', error);
       Alert.alert('Error', 'Failed to log out. Please try again.');
     }
   };
 
+  // Ask the user to confirm logout — prevents accidental sign-out.
   const confirmLogOut = () => {
     Alert.alert('Confirm Logout', 'Are you sure you want to log out? You must be signed in to use the app.', [
       { text: 'Cancel', style: 'cancel' },
@@ -104,7 +113,7 @@ export default function ProfileScreen() {
             </Text>
           </Center>
 
-          {/* Google Button */}
+          {/* Google Button - primary action for unauthenticated users */}
           <Center className="mt-12 px-12">
             <Pressable
               onPress={onGoogleButtonPress}
@@ -138,7 +147,7 @@ export default function ProfileScreen() {
     <GluestackUIProvider>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <ScrollView className="flex-1" style={{ backgroundColor: 'white' }}>
-        {/* Decorative circles */}
+        {/* Decorative circles for logged-in layout */}
         <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
           <View style={styles.circleOneLoggedIn} />
           <View style={styles.circleTwoLoggedIn} />
@@ -147,6 +156,7 @@ export default function ProfileScreen() {
         <View style={{ padding: 40, paddingTop: insets.top + 20 }}>
           <Center>
             <VStack space="2xl" className="w-full items-center">
+              {/* Avatar and basic user info */}
               <Image
                 source={{ uri: user.photoURL || 'https://via.placeholder.com/100' }}
                 style={{ width: 100, height: 100, borderRadius: 50 }}
@@ -160,6 +170,7 @@ export default function ProfileScreen() {
                 </Text>
               </VStack>
 
+              {/* Action buttons: settings, tutorial, history, log out */}
               <CustomButton
                 text="View Tutorial"
                 onPress={() => setShowTutorial(true)}

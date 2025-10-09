@@ -1,17 +1,39 @@
+/**
+ * CategoryCard renders a card for a prompt category, showing the
+ * category name and example prompts.
+ */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, PixelRatio } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; 
 import { PromptGroup } from '@/types/promptData';
 
+/**
+ * Props for {@link CategoryCard}.
+ *
+ * @property category The prompt category to display, including its name and prompts.
+ * @property onPress Callback when the card is pressed.
+ */
 interface CategoryCardProps {
-  category: PromptGroup;
-  onPress: () => void;
+  readonly category: PromptGroup;
+  readonly onPress: () => void;
 }
 
+/**
+ * Scales a base font size by the current system font scale for accessibility.
+ *
+ * @param baseSize Base font size 
+ * @returns Scaled font size 
+ */
 const getAccessibleFontSize = (baseSize: number) => {
   return baseSize * PixelRatio.getFontScale();
 };
 
+/**
+ * Touchable card displaying a category name and its example prompts.
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   const examplePrompts = category.prompts.slice(0, 2);
 
@@ -67,7 +89,6 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     marginBottom: 16,
     letterSpacing: -0.5,
-    // Removed fixed lineHeight to allow natural scaling
   },
   exampleSection: {
     marginTop: 4,

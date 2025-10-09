@@ -2,19 +2,17 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { auth } from '@/config/firebaseConfig';
-import { onAuthStateChanged } from 'firebase/auth';
+import { useEffect } from 'react';
 import 'react-native-reanimated';
 import '../global.css';
-
+import BootSplash from "react-native-bootsplash";
 import { useColorScheme } from '@/hooks/useColorScheme';
 import ProfileScreen from './(tabs)/profile';
-import { AuthProvider } from '@/contexts/AuthContext';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 
-export default function RootLayout() {
+function RootNavigator() {
   const colorScheme = useColorScheme();
-  const [user, setUser] = useState(auth.currentUser);
+  const { user, isLoading } = useAuth();
   const [loaded] = useFonts({
     'Poppins-Regular': require('../assets/fonts/Poppins-Regular.ttf'),
     'Poppins-Bold': require('../assets/fonts/Poppins-Bold.ttf'),
@@ -22,39 +20,52 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-    });
-    return unsubscribe;
-  }, []);
+    const hideBootSplash = async () => {
+      if (!isLoading && loaded) {
+        await BootSplash.hide({fade: false});
+      }
+    };
+    
+    hideBootSplash();
+  }, [isLoading, loaded]);
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
+
+
+  // Keep showing splash screen while loading
+  if (!loaded || isLoading) {
     return null;
   }
 
+  // Show login/profile screen if user is not authenticated
   if (!user) {
     return <ProfileScreen />;
   }
 
+  // Show main app if user is authenticated
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AuthProvider>
-        <Stack>
-          <Stack.Screen
-            name="(tabs)"
-            options={{
-              headerShown: false,
-              // These two lines supply the text used for the iOS back button on subsequent screens
-              title: 'Profile',
-              headerBackTitle: 'Profile',
-            }}
-          />
-          <Stack.Screen name="FeedbackHistoryScreen" />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
-      </AuthProvider>
+      <Stack>
+        <Stack.Screen
+          name="(tabs)"
+          options={{
+            headerShown: false,
+            // These two lines supply the text used for the iOS back button on subsequent screens
+            title: 'Profile',
+            headerBackTitle: 'Profile',
+          }}
+        />
+        <Stack.Screen name="FeedbackHistoryScreen" />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar style="auto" />
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   );
 }
