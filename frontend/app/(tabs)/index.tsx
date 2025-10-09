@@ -62,10 +62,7 @@ export default function HomeScreen() {
     };
   }, [user, authLoading]);
 
-  // Lightweight logging to help during development — remove or lower to debug level in production
   useEffect(() => {
-    if (promptData) console.log('Categories loaded:', promptData);
-    if (error) console.error('Error loading categories:', error);
   }, [promptData, error]);
 
   // Open modal with chosen category prompts
@@ -212,3 +209,4 @@ const styles = StyleSheet.create({
   },
   bottomButtons: { flexDirection: 'row', gap: 12 },
 });
+

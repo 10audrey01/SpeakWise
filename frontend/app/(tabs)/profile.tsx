@@ -39,7 +39,6 @@ export default function ProfileScreen() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       setUser(u);
-      if (u) console.log('✅ User logged in:', u.email);
     });
     return unsubscribe;
   }, []);
@@ -55,12 +54,7 @@ export default function ProfileScreen() {
       const googleCredential = GoogleAuthProvider.credential(idToken);
       await signInWithCredential(auth, googleCredential);
     } catch (error) {
-      // Log useful details for debugging, but show a simple message to users
-      console.error('Google Sign-In error:', {
-        code: (error as any).code,
-        message: (error as any).message,
-        nativeError: JSON.stringify(error),
-      });
+      console.error('Google Sign-In error', error);
       Alert.alert('Error', 'Failed to sign in with Google. Please try again.');
     }
   };

@@ -35,8 +35,6 @@ export default function AnalyticsScreen() {
   useEffect(() => {
     const dailyStats = feedbackData ? calculateDailyFeedbackStats(feedbackData) : [];
     setDailyStats(dailyStats);
-    // Good to leave a console.log while developing charts; remove later if noisy.
-    console.log('Daily Stats:', dailyStats);
   }, [feedbackData]);
 
   // Refetch latest feedback whenever this screen is focused
@@ -220,3 +218,4 @@ const styles = StyleSheet.create({
     left: -35,
   },
 });
+
