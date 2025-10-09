@@ -1,28 +1,46 @@
+/**
+ * CustomCard components provide a titled card and text row
+ */
 import { View, Text } from 'react-native';
 
+/**
+ * Props for {@link CustomCard}.
+ *
+ * @property title Title displayed at the top of the card.
+ * @property children content rendered inside the card.
+ * @property style className string appended to the card.
+ */
 type CustomCardProps = {
-  title: string;
-  children: React.ReactNode;
-  style?: string;
-};
-
-type CustomCardTextProps = {
-  text: string;
-  style?: string;
-  numberOfLines?: number;
-  adjustsFontSizeToFit?: boolean;
+  readonly title: string;
+  readonly children: React.ReactNode;
+  readonly style?: string;
 };
 
 /**
- * A customizable card component with a title and content area.
+ * Props for {@link CustomCardText}.
  *
- * @param param0 Component props
- * @returns
+ * @property text The text content to render.
+ * @property style className string for the text.
+ * @property numberOfLines max number of lines to display.
+ * @property adjustsFontSizeToFit If true, text shrinks to fit
+ */
+type CustomCardTextProps = {
+  readonly text: string;
+  readonly style?: string;
+  readonly numberOfLines?: number;
+  readonly adjustsFontSizeToFit?: boolean;
+};
+
+/**
+ * A customisable card component with a title and content area.
+ *
+ * @param props Component props
+ * @returns React.ReactElement
  */
 const CustomCard = ({ title, children, style }: CustomCardProps) => {
   return (
     <View
-      className={`flex-column mb-3 rounded-lg border border-outline-300 bg-white p-4 ${style}`}
+      className={`flex-column mb-3 rounded-lg border border-outline-300 bg-white p-4 ${style ?? ''}`}
       style={{
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -39,14 +57,15 @@ const CustomCard = ({ title, children, style }: CustomCardProps) => {
 };
 
 /**
- * A customizable text component for use within a CustomCard.
- * @param param0 Component props
- * @returns
+ * A customisable text component to use within a {@link CustomCard}.
+ *
+ * @param props Component props
+ * @returns React.ReactElement
  */
 const CustomCardText = ({ text, style, numberOfLines, adjustsFontSizeToFit }: CustomCardTextProps) => {
   return (
     <Text
-      className={`mb-2 text-lg tracking-wide text-typography-700 ${style}`}
+      className={`mb-2 text-lg tracking-wide text-typography-700 ${style ?? ''}`}
       numberOfLines={numberOfLines}
       adjustsFontSizeToFit={adjustsFontSizeToFit}
     >
