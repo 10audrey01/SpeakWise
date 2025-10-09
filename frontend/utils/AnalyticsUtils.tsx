@@ -1,9 +1,13 @@
 import { DailyFeedbackStats, FeedbackResultEntry } from '@/types/feedbackHistoryData';
 
 /**
- * Calculates feedback statistics from an array of feedback result entries.
- * @param feedbackData - Array of feedback result entries
- * @returns Array of daily feedback statistics
+ * Calculate daily aggregates from raw feedback entries.
+ * - Groups entries by local date 
+ * - Computes averages for score, potential issues count, and phoneme errors per day.
+ * - Returns data sorted ascending
+ *
+ * @param feedbackData Array of feedback result entries.
+ * @returns Array of daily feedback statistics.
  */
 export function calculateDailyFeedbackStats(feedbackData: FeedbackResultEntry[]): DailyFeedbackStats[] {
   if (!feedbackData || feedbackData.length === 0) return [];

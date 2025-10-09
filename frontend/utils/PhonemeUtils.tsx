@@ -1,6 +1,7 @@
 
 /**
- * Mapping of phonemes to their corresponding audio files.
+ * Static mapping from phoneme labels
+ *
  */
 export const phonemeAudios: Record<string, any> = { 
   a: require('../assets/audios/phonemes/a_phoneme.mp3'), 
