@@ -54,7 +54,6 @@ export default function ProfileScreen() {
       const googleCredential = GoogleAuthProvider.credential(idToken);
       await signInWithCredential(auth, googleCredential);
     } catch (error) {
-      console.error('Google Sign-In error', error);
       Alert.alert('Error', 'Failed to sign in with Google. Please try again.');
     }
   };
@@ -67,7 +66,6 @@ export default function ProfileScreen() {
       await signOut(auth);
       Alert.alert('Success', 'You have been logged out');
     } catch (error) {
-      console.error('Logout error:', error);
       Alert.alert('Error', 'Failed to log out. Please try again.');
     }
   };
