@@ -1,7 +1,14 @@
+/**
+ * Firebase Authentication context and hooks.
+ * Provides the current `user` and an `isLoading` flag.
+ */
 import { User, onAuthStateChanged } from 'firebase/auth';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { auth } from '../config/firebaseConfig';
 
+/**
+ * Authentication context value exposed by the provider.
+ */
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
@@ -9,7 +16,14 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType>({ user: null, isLoading: true });
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+type AuthProviderProps = Readonly<{
+  children: ReactNode;
+}>;
+
+/**
+ * Context provider that subscribes to Firebase auth state changes.
+ */
+export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -22,7 +36,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, []);
 
-  return <AuthContext.Provider value={{ user, isLoading }}>{children}</AuthContext.Provider>;
+  const value = useMemo(() => ({ user, isLoading }), [user, isLoading]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/**
+ * @returns `{ user, isLoading }` from the nearest `AuthProvider`.
+ */
 export const useAuth = () => useContext(AuthContext);

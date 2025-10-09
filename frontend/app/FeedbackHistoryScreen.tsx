@@ -1,3 +1,11 @@
+/**
+ * FeedbackHistoryScreen - List view of user's pronunciation history
+ * 
+ * Displays all past pronunciation attempts in chronological order (newest first).
+ * Shows loading, error, and empty states appropriately. Tapping an item navigates
+ * to the detailed feedback view with the full analysis.
+ */
+
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import useFeedbackHistory from '@/hooks/useFeedbackHistory';
 import { useHeaderHeight } from '@react-navigation/elements';
@@ -13,11 +21,13 @@ export default function FeedbackHistoryScreen() {
   const { feedbackData, loading, error } = useFeedbackHistory();
   const headerHeight = useHeaderHeight();
 
+  // Shared styles for centered states (loading, error, empty)
   const stateWrapperStyle = {
     flex: 1,
     backgroundColor: 'white',
   };
 
+  // Center content accounting for header space
   const innerCenterStyle = {
     flex: 1,
     justifyContent: 'center' as const,
@@ -26,16 +36,18 @@ export default function FeedbackHistoryScreen() {
     transform: [{ translateY: -headerHeight / 2 }],
   };
 
+  // Configure navigation header with custom font
   useLayoutEffect(() => {
     navigation.setOptions({
       title: 'Feedback History',
       headerTitleStyle: {
-        fontFamily: 'Poppins-Bold', // make sure Poppins is loaded
+        fontFamily: 'Poppins-Bold', 
         fontSize: 20,
       },
     });
   }, [navigation]);
 
+  // Loading state - show spinner while fetching data
   if (loading) {
     return (
       <View style={stateWrapperStyle}>
@@ -45,6 +57,8 @@ export default function FeedbackHistoryScreen() {
       </View>
     );
   }
+  
+  // Error state - network issues or server problems
   if (error) {
     return (
       <View style={stateWrapperStyle}>
@@ -56,6 +70,8 @@ export default function FeedbackHistoryScreen() {
       </View>
     );
   }
+  
+  // Empty state - first-time user or no history yet
   if (!feedbackData?.length) {
     return (
       <View style={stateWrapperStyle}>
@@ -68,7 +84,7 @@ export default function FeedbackHistoryScreen() {
     );
   }
 
-  // Sort feedbackData by createdAt descending (most recent first)
+  // Sort by newest first - users want to see recent attempts at the top
   const sortedFeedbackData = [...feedbackData].sort(
     (a, b) => (b.createdAt?.getTime?.() ?? 0) - (a.createdAt?.getTime?.() ?? 0),
   );
@@ -78,29 +94,31 @@ export default function FeedbackHistoryScreen() {
       <FlatList
         data={sortedFeedbackData}
         keyExtractor={(item) => item.analysisId}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 100 }} 
         ListHeaderComponent={
           <>
+            {/* Decorative background circles for visual appeal */}
             <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
               <View style={styles.circleOne} />
               <View style={styles.circleTwo} />
             </View>
-            <View style={{ height: 64 }} />
+            <View style={{ height: 64 }} /> 
           </>
         }
         renderItem={({ item }) => (
           <Pressable
             onPress={() =>
+              // Navigate to detail view with full feedback data
               router.push({
                 pathname: '/FeedbackOverview',
-                params: { feedback: JSON.stringify(item) },
+                params: { feedback: JSON.stringify(item) }, 
               })
             }
             style={{
               padding: 28,
               borderBottomWidth: 1,
               borderBottomColor: '#ccc',
-              marginBottom: 16, // spacing between buttons
+              marginBottom: 16, 
             }}
           >
             <View
@@ -110,11 +128,13 @@ export default function FeedbackHistoryScreen() {
                 alignItems: 'center',
               }}
             >
+              {/* Left side - feedback summary info */}
               <View>
                 <Text className="font-medium">Date: {item.createdAt?.toDateString()}</Text>
                 <Text className="font-body">{item.referenceText}</Text>
                 <Text className="font-body">Score: {item.feedback.overallScore}</Text>
               </View>
+              {/* Right side - visual indicator this is tappable */}
               <IconSymbol name="chevron.right" size={24} color="#888" />
             </View>
           </Pressable>
@@ -124,6 +144,7 @@ export default function FeedbackHistoryScreen() {
   );
 }
 
+// Styles 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -168,7 +189,7 @@ const styles = StyleSheet.create({
   },
   circlesContainer: {
     position: 'absolute',
-    zIndex: -1,
+    zIndex: -1, 
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -176,7 +197,7 @@ const styles = StyleSheet.create({
     width: 204,
     height: 192,
     borderRadius: 100,
-    backgroundColor: '#F74C7AB2',
+    backgroundColor: '#F74C7AB2', 
     position: 'absolute',
     top: -220,
     right: -140,

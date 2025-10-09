@@ -1,11 +1,15 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * App color palette organized by theme mode (light/dark).
  */
 
+/** Primary color for light mode. */
 const tintColorLight = '#0a7ea4';
+/** Primary color for dark mode. */
 const tintColorDark = '#fff';
 
+/**
+ * Theme color map used throughout the app.
+ */
 export const Colors = {
   light: {
     text: '#11181C',
@@ -24,3 +28,6 @@ export const Colors = {
     tabIconSelected: tintColorDark,
   },
 };
+
+export type ThemeMode = keyof typeof Colors; 
+export type AppColors = typeof Colors;

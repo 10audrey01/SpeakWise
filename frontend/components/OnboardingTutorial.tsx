@@ -1,4 +1,7 @@
-// frontend/components/OnboardingTutorial.tsx
+/**
+ * OnboardingTutorial displays a tutorial with short videos explaining app features.
+ * Users can navigate through pages, skip, or finish the tutorial at any time.
+ */
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Dimensions, Platform, Pressable } from 'react-native';
 import PagerView from 'react-native-pager-view';
@@ -53,6 +56,11 @@ const slides = [
   },
 ];
 
+/**
+ * Props for {@link OnboardingTutorial}.
+ *
+ * @property onFinish Callback fired when the user finishes or exits the tutorial.
+ */
 export default function OnboardingTutorial({ onFinish }: { onFinish: () => void }) {
   const [page, setPage] = useState(0);
   const pagerRef = useRef<PagerView>(null);
@@ -61,10 +69,16 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
 
   const isLast = page === slides.length - 1;
 
+  /**
+   * Finalises the tutorial and invokes the provided `onFinish` callback.
+   */
   const handleFinish = async () => {
     onFinish();
   };
 
+  /**
+   * Shows a confirmation dialog before exiting the tutorial early.
+   */
   const exitConfirmationAlert = () =>
     createConfirmationAlert({
       title: 'Are you sure you want to exit?',
@@ -72,28 +86,39 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
       onConfirm: handleFinish,
     });
 
+  /**
+   * Pauses all videos and plays only the video at the given index.
+   * Safely ignores errors from pause/play calls.
+   */
   const playOnly = async (idx: number) => {
     for (let i = 0; i < videoRefs.current.length; i++) {
       try {
         await videoRefs.current[i]?.pauseAsync();
-      } catch (_) {}
+      } catch {}
     }
     try {
       await videoRefs.current[idx]?.playAsync();
-    } catch (_) {}
+    } catch {}
   };
 
+  /**
+   * Tracks the selected page and ensures only the current page's video is playing.
+   */
   const handlePageSelected = (pos: number) => {
     setPage(pos);
     void playOnly(pos);
   };
 
+  /**
+   * Programmatically navigates to a given page if within bounds and syncs playback.
+   */
   const goTo = (pos: number) => {
     if (pos < 0 || pos > slides.length - 1) return;
     pagerRef.current?.setPage(pos);
     handlePageSelected(pos);
   };
 
+  /** Advances to the next page when not on the last slide. */
   const handleNext = () => {
     if (!isLast) goTo(page + 1);
   };

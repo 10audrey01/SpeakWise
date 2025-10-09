@@ -1,3 +1,9 @@
+/**
+ * AnalysisModal orchestrates recording, playback, sending audio to the analysis hook,
+ * and presenting feedback (success or detailed phoneme/issues feedback).
+ * It maintains its own prompt progression state and exposes onClose for the parent.
+ */
+
 import CenteredCard from '@/components/CenteredCard';
 import { HighlightedText } from '@/components/HighlightedText';
 import PhonemeErrorsCard from '@/components/PhonemeErrorsCard';
@@ -21,6 +27,17 @@ import { IconSymbol } from './ui/IconSymbol';
 import { Progress, ProgressFilledTrack } from '@/components/ui/progress';
 
 
+/**
+ * Props for the AnalysisModal component.
+ *
+ * @property visible Controls whether the modal is shown.
+ * @property onClose Invoked when the user exits or finishes the last prompt.
+ * @property prompts Ordered list of prompts to practise; the modal advances through them.
+ * @property onPressCoach Optional override for the "Coach" button (defaults to TTS of reference text).
+ * @property onPressYou Optional override for the "You" button (defaults to playing back the user's recording).
+ * @property coachDisabled Optionally disables the Coach button in addition to internal loading state.
+ * @property youDisabled Optionally disables the You button in addition to internal loading state.
+ */
 type AnalysisModalProps = {
   visible: boolean;
   onClose: () => void;
@@ -35,6 +52,17 @@ type AnalysisModalProps = {
   youDisabled?: boolean;
 };
 
+/**
+ * Modal UI for recording and analysing speech against a set of prompts.
+ *
+ * Responsibilities:
+ * - Manages recording via expo-audio and playback via expo-av
+ * - Sends the recording to the `useSpeechAnalysis` hook and renders results
+ * - Progresses through provided prompts, calling `onClose` when finished
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function AnalysisModal({
   visible,
   onClose,
@@ -44,21 +72,29 @@ export default function AnalysisModal({
   coachDisabled,
   youDisabled,
 }: AnalysisModalProps) {
+
   const insets = useSafeAreaInsets();
   const { analyseSpeech, isLoading, error } = useSpeechAnalysis();
+
+  // UI control flags
   const [showNext, setShowNext] = useState<boolean>(false);
+
+  // Analysis result from backend (null until analysis completes)
   const [speechResult, setSpeechResult] = useState<AnalysisCompletedResponse | null>(null);
+
+  // Prompt navigation state: index and current text
   const [promptCounter, setPromptCounter] = useState<number>(0);
   const [currentPrompt, setCurrentPrompt] = useState<string>('');
 
-  // expo-audio hooks
+  // expo-audio hooks (recorder and recorder state)
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
 
-  const [recordingUri, setRecordingUri] = useState<string | null>(null);
-  const [soundObj, setSoundObj] = useState<any>(null);
+  // Local audio playback/recording state:
+  const [recordingUri, setRecordingUri] = useState<string | null>(null); 
+  const [soundObj, setSoundObj] = useState<any>(null); 
 
-  // Separate state to track if recording has been completed to display appropriate UI
+  // Tracks whether a recording lifecycle has finished (used to enable UI buttons)
   const [recordingCompleted, setRecordingCompleted] = useState(false);
 
   const exitConfirmationAlert = () =>
@@ -80,7 +116,7 @@ export default function AnalysisModal({
 
   useEffect(() => {
     if (visible) {
-      // Reset session state whenever modal opens
+      // Reset session state whenever modal opens. This ensures a fresh UX each time the modal becomes visible
       setShowNext(false);
       setSpeechResult(null);
       setRecordingUri(null);
@@ -91,14 +127,14 @@ export default function AnalysisModal({
     }
   }, [visible]);
 
-  // Watch for updates to error state from useSpeechAnalysis
+  // When analysis reports an error (via hook), trigger an alert once we've reached the post-analysis state.
   useEffect(() => {
     if (speechResult === null && showNext && !isLoading && error) {
       errorAnalysingAlert();
     }
   }, [speechResult, isLoading, showNext, error]);
 
-  // Update currentPrompt when promptCounter or prompts change
+  // Keep currentPrompt in sync with promptCounter and prompts prop.
   useEffect(() => {
     if (prompts[promptCounter]) {
       setCurrentPrompt(prompts[promptCounter]);
@@ -107,7 +143,11 @@ export default function AnalysisModal({
     }
   }, [promptCounter, prompts]);
 
-  // Setup audio
+  /**
+   * Requests microphone permission and configures audio mode prior to recording.
+   *
+   * @returns Promise resolving to true if recording can proceed; false if permission denied.
+   */
   const setupAudio = async () => {
     const { granted } = await AudioModule.requestRecordingPermissionsAsync();
     if (!granted) {
@@ -120,12 +160,16 @@ export default function AnalysisModal({
     return true;
   };
 
-  // Start recording
+  /**
+   * Starts a new recording session.
+   * - Stops any ongoing playback
+   * - Requests permissions and configures audio
+   * - Prepares the recorder and begins recording
+   */
   const handleRecord = async () => {
     await stopPlayback();
     const ok = await setupAudio();
     if (!ok) {
-      console.log('Permission to access microphone denied');
       return;
     }
     await recorder.prepareToRecordAsync();
@@ -133,18 +177,23 @@ export default function AnalysisModal({
     setRecordingCompleted(false);
   };
 
-  // Stop recording
+  /**
+   * Stops the current recording and captures the resulting file URI.
+   * Marks the recording as completed so UI actions become enabled.
+   */
   const handleStopRecording = async () => {
     try {
       setRecordingUri(recorder.uri);
       recorder.stop();
-
       setRecordingCompleted(true);
-    } catch (err) {
-      console.log('Failed to stop recording', err);
+    } catch {
     }
   };
 
+  /**
+   * Plays back the user's recording (if available).
+   * Safely unloads any previous sound instance before creating/playing a new one.
+   */
   const handlePlay = async () => {
     if (recordingUri) {
       if (soundObj) {
@@ -154,12 +203,13 @@ export default function AnalysisModal({
       const { sound } = await Audio.Sound.createAsync({ uri: recordingUri });
       setSoundObj(sound);
       await sound.playAsync();
-    } else {
-      console.log('No recording available to play');
     }
   };
 
-  // Utility to stop playback if user does other actions
+  /**
+   * Stops and unloads playback if a sound instance is active.
+   * Useful when switching between actions to avoid overlapping audio.
+   */
   const stopPlayback = async () => {
     if (soundObj) {
       await soundObj.stopAsync();
@@ -168,31 +218,33 @@ export default function AnalysisModal({
     }
   };
 
-  // Analyse speech using recorded audio if available
+  /**
+   * Sends the recorded audio to the analysis hook and updates local result state.
+   * Safeguards against missing recordings and modal visibility changes during async work.
+   */
   const handleAnalyseSpeech = async () => {
     try {
       await stopPlayback();
       if (!recorder.uri) {
-        setSpeechResult(null); // return error state
+        setSpeechResult(null); // mark error state (no recording)
         return;
       }
-      console.log(recorder);
       setShowNext(false);
       if (!visible) return;
 
       const audioFile = { uri: recorder.uri, name: 'user-recording.wav', type: 'audio/wav' };
       const result = await analyseSpeech(currentPrompt, audioFile);
-      if (!visible) return; // abort if modal closed during analysis
-
-      console.log(result);
+      if (!visible) return; // abort if modal closed while waiting
       setSpeechResult(result);
       setShowNext(true);
-    } catch (error) {
-      // This error is already handled by the useEffect which shows the errorAnalysingAlert based on states
-      console.log('Error analysing speech:');
+    } catch {
+      // error flow is handled by the error effect that shows the alert based on `error` from the hook.
     }
   };
 
+  /**
+   * Confirms exit by stopping audio, resetting session state, and invoking `onClose`.
+   */
   const handleConfirmExit = async () => {
     await stopPlayback();
     if (recorderState.isRecording) {
@@ -210,6 +262,10 @@ export default function AnalysisModal({
   const progressValue = prompts.length > 0 ? ((promptCounter + 1) / prompts.length) * 100 : 0;
   const nextCtaLabel = isLastPrompt ? 'Finish Practising' : 'Next Prompt';
 
+  /**
+   * Advances to the next prompt, or finishes the session if on the last prompt.
+   * Ensures any active recording or playback is stopped and per-prompt state is reset.
+   */
   const handleNextOrFinish = async () => {
     await stopPlayback();
     if (recorderState.isRecording) {
@@ -217,12 +273,11 @@ export default function AnalysisModal({
     }
 
     if (isLastPrompt) {
-      // End session
       handleConfirmExit();
       return;
     }
 
-    // Move to next prompt smoothly (no modal flicker)
+    // Prepare UI for the next prompt without closing the modal.
     setShowNext(false);
     setSpeechResult(null);
     setRecordingUri(null);
@@ -230,7 +285,10 @@ export default function AnalysisModal({
     setPromptCounter((c) => Math.min(c + 1, prompts.length - 1));
   };
 
-  // ---- TTS helpers / fallbacks ----
+  /**
+   * Speaks the provided text using Expo Speech.
+   * Safe no-op for empty/undefined strings and contains a try/catch to avoid crashing the modal.
+   */
   const speakText = (text?: string) => {
     const toSpeak = (text ?? '').trim();
     if (!toSpeak) return;
@@ -238,17 +296,19 @@ export default function AnalysisModal({
       Speech.stop();
       Speech.speak(toSpeak, { language: 'en-US', pitch: 1.0, rate: 1.0 });
     } catch {
-      // noop
     }
   };
 
+  /**
+   * Default handler for the Coach button: uses TTS to speak the reference text.
+   */
   const defaultCoachPress = () => speakText(speechResult?.referenceText ?? '');
-
+  /**
+   * Default handler for the You button: plays back the user's recording if available.
+   */
   const defaultYouPress = () => {
     if (recordingUri) {
       handlePlay();
-    } else {
-      console.log('No recording available');
     }
   };
 
@@ -258,7 +318,10 @@ export default function AnalysisModal({
   const coachIsDisabled = !!coachDisabled || isLoading;
   const youIsDisabled = !!youDisabled || isLoading;
 
-  // Helper function to change the content padding of the ScrollView based on loading state
+  /**
+   * Computes ScrollView contentContainerStyle padding based on loading state
+   * to keep layout vertically balanced across states.
+   */
   const getContentPadding = () => {
     if (isLoading) {
       return { paddingTop: 180, paddingBottom: 120, flexGrow: 1 };
@@ -303,7 +366,7 @@ export default function AnalysisModal({
           )}
         </Pressable>
 
-        {/* Idle state: start analysis */}
+        {/* Idle state: start analysis (recording UI and confirm button) */}
         {!isLoading && !showNext && (
           <View className="h-full w-full flex-1 justify-between">
             {/* Instruction */}
@@ -318,7 +381,7 @@ export default function AnalysisModal({
               <Text className="text-center font-heading text-3xl">{`"${currentPrompt}"`}</Text>
             </CenteredCard>
 
-            {/* Buttons */}
+            {/* Recording controls */}
             <CenteredCard>
               <View className="mt-4 flex w-[100%] self-center">
                 {recorderState.isRecording ? (
@@ -377,7 +440,7 @@ export default function AnalysisModal({
           </View>
         )}
 
-        {/* Loading state */}
+        {/* Loading state: show analysis progress */}
         {isLoading && (
           <CenteredCard centerStyle="flex-1">
             <Text className="text-center font-heading text-3xl">Analysing your speech...</Text>
@@ -385,7 +448,7 @@ export default function AnalysisModal({
           </CenteredCard>
         )}
 
-        {/* Results */}
+        {/* Results: either perfect pronunciation success OR detailed feedback */}
         {showNext && speechResult && (
           <>
             {speechResult.result.isCorrect ? (
@@ -418,7 +481,7 @@ export default function AnalysisModal({
                 </CenteredCard>
               </>
             ) : (
-              // Feedback with accordions
+              // Feedback with issues and phoneme errors
               <>
                 <CenteredCard>
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
@@ -466,7 +529,7 @@ export default function AnalysisModal({
         )}
       </ScrollView>
 
-      {/* Coach / You bottom bar */}
+      {/* Coach / You bottom bar (appears after results) */}
       {showNext && speechResult && (
         <View
           style={[styles.bottomBar, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}
@@ -507,6 +570,7 @@ export default function AnalysisModal({
   );
 }
 
+/** Local styles for decorative circles and bottom action bar. */
 const styles = StyleSheet.create({
   circlesContainer: {
     position: 'absolute',

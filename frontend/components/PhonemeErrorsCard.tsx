@@ -1,3 +1,6 @@
+/**
+ * PhonemeErrorsCard lists unique phoneme errors and offers quick playback for target phonemes.
+ */
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAudioPlayer } from 'expo-audio';
 import React, { useCallback } from 'react';
@@ -12,6 +15,9 @@ import { Button, ButtonText } from './ui/button';
  * Filter out duplicate errors based on expected and observed values.
  * @param errors - Array of errors to filter.
  * @returns Array of unique errors.
+ */
+/**
+ * Filters out duplicate errors, keyed by expected, observed, and phoneme index.
  */
 const getUniqueErrors = (errors: AnalysisError[]): AnalysisError[] => {
   const added = new Set<string>();
@@ -28,12 +34,14 @@ const getUniqueErrors = (errors: AnalysisError[]): AnalysisError[] => {
 /**
  * PhonemeErrorsCard component displays a card of unique phoneme errors in the format:
  * • "observed" instead of "expected"
- * Target:
- * [reference text]
- * You:
- * [user's spoken text]
  */
-export default function PhonemeErrorsCard({ analysis }: { analysis: AnalysisCompletedResponse }) {
+/** Props for {@link PhonemeErrorsCard}. */
+type PhonemeErrorsCardProps = { readonly analysis: AnalysisCompletedResponse };
+
+/**
+ * Displays phoneme-level feedback with an option to play the correct phoneme sound.
+ */
+export default function PhonemeErrorsCard({ analysis }: PhonemeErrorsCardProps) {
   const player = useAudioPlayer();
   const uniqueErrors = getUniqueErrors(analysis.errors);
 
@@ -63,7 +71,6 @@ export default function PhonemeErrorsCard({ analysis }: { analysis: AnalysisComp
             className="-mt-2 mb-3 h-auto flex-row items-center self-start px-3 py-1"
             style={{ backgroundColor: '#512888', minWidth: 75 }}
             onPress={() => {
-              console.log(`Coach button clicked for error: observed="${error.observed}", expected="${error.expected}"`);
               playPhonemeSound(error.expected);
             }}
           >

@@ -1,3 +1,11 @@
+/*
+  Test file: AnalysisModal
+  Purpose: Emulate user interactions with the modal that records audio and
+  requests speech analysis. Tests cover recording flow, handling analysis
+  responses (with and without errors), error recovery, TTS/playback buttons,
+  and modal exit confirmations. Mocks avoid platform/audio/network side effects.
+*/
+
 import AnalysisModal from '@/components/AnalysisModal';
 import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
 import { act, fireEvent, render, within } from '@testing-library/react-native';
@@ -49,7 +57,6 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   const { Text } = require('react-native');
   const MockMaterialIcons = (props: any) => <Text {...props}>MI</Text>;
   MockMaterialIcons.displayName = 'MockMaterialIcons';
-  return MockMaterialIcons;
 });
 
 // Suppress act warnings for this test file only (SemiCircleProgressBar animations)
@@ -444,12 +451,14 @@ describe('Analysis modal', () => {
   });
 
   it('renders record button when visible is true', () => {
+    // Basic visibility check: modal shown and record button available
     const { getByTestId, queryByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
     expect(queryByTestId('analysis-modal')).toBeTruthy();
     expect(getByTestId('record-button')).toBeTruthy();
   });
 
   it('renders the correct prompt when provided', () => {
+    // Ensure the prompt text is displayed in quotes as in UI
     const { getByText } = render(
       <AnalysisModal
         prompts={['She sells seashells by the seashore', 'Another prompt']}
@@ -477,6 +486,7 @@ describe('Analysis modal', () => {
   });
 
   it('records, stops, and confirms audio for analysis', async () => {
+    // Full happy-path: start recording, stop, confirm -> analyseSpeech called with expected payload
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
     const { getByTestId, getByText, findByText, rerender } = render(
       <AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />,
@@ -506,6 +516,7 @@ describe('Analysis modal', () => {
   });
 
   it('shows feedback with issues and phoneme errors', async () => {
+    // When analysis returns issues: ensure relevant cards and messages appear
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
 
     const { getByTestId, getByText, findByText, findByTestId, queryByTestId, rerender } = render(
@@ -544,6 +555,7 @@ describe('Analysis modal', () => {
 
   // NOTE: this test is for a multi-prompt flow -> expect "Next Prompt"
   it('shows success when analysis has no errors (multi-prompt -> Next Prompt)', async () => {
+    // Multi-prompt success path: user should be offered "Next Prompt"
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
 
     const prompts = ['First prompt', 'Second prompt'];
@@ -877,7 +889,6 @@ describe('Analysis modal', () => {
     await act(async () => {
       confirmButton.onPress();
     });
-
     expect(handleClose).toHaveBeenCalled();
   });
 

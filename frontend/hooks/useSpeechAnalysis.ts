@@ -5,14 +5,19 @@ import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 
-// Custom hook to handle speech analysis API interactions
+/**
+ * Hook for speech analysis flow: submit, poll, and persist.
+ * - Requires a logged-in user (from Firebase Auth) to save results.
+ * - Exposes `analyseSpeech`, loading and error state.
+ * -  MAX_POLL_ATTEMPTS and POLL_INTERVAL for polling
+ */
 export default function useSpeechAnalysis() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [user, setUser] = useState(auth.currentUser);
 
-  const POLL_INTERVAL = 1000; // 1 second
-  const MAX_POLL_ATTEMPTS = 30; // Number of attempts before timeout
+  const POLL_INTERVAL = 1000; 
+  const MAX_POLL_ATTEMPTS = 30; 
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -24,8 +29,8 @@ export default function useSpeechAnalysis() {
   /**
    * Submit speech for analysis and poll for results
    * @param {string} referenceText - The expected text that should match the audio
-   * @param {AudioFileObject} audioFile - The audio file containing speech to be analyzed
-   * @returns {Promise<AnalysisCompletedResponse | null>} Promise resolving to analysis results or null if failed
+   * @param {AudioFileObject} audioFile - The audio file containing speech to be analysed
+   * @returns {Promise<AnalysisCompletedResponse | null>} 
    */
   async function analyseSpeech(
     referenceText: string,
@@ -34,9 +39,7 @@ export default function useSpeechAnalysis() {
     setIsLoading(true);
     setError(null);
 
-    // Check user is logged in
     if (!user?.uid) {
-      console.error('User not logged in.');
       setError('You must be logged in to analyse speech.');
       return null;
     }
@@ -64,12 +67,10 @@ export default function useSpeechAnalysis() {
         errors: response.errors,
       };
 
-      // Save feedback in Firestore if user is logged in
       await saveFeedbackResult(user.uid, feedbackResult);
 
       return completedResponse;
-    } catch (error) {
-      // console.error(error);
+    } catch {
       setError('Failed to analyse speech.');
       return null;
     } finally {

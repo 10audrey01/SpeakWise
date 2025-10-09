@@ -1,3 +1,11 @@
+/**
+ * FeedbackOverview - Pronunciation analysis result viewer
+ * 
+ * Shows users their pronunciation feedback with either a success celebration
+ * or detailed error breakdown with phoneme-level analysis. Feedback data
+ * comes through navigation params as a JSON-encoded string.
+ */
+
 import CenteredCard from '@/components/CenteredCard';
 import { CustomCard, CustomCardText } from '@/components/CustomCard';
 import { HighlightedText } from '@/components/HighlightedText';
@@ -9,6 +17,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+/**
+ * Expected route parameters structure
+ * Date comes from the history list, other fields for future expansion
+ */
 type OverviewRouteParams = {
   date: string;
   score: string;
@@ -21,33 +33,37 @@ export default function OverviewScreen() {
   const navigation = useNavigation();
   const { date } = route.params as OverviewRouteParams;
 
+  // Extract the JSON-encoded feedback from URL search params
   const { feedback } = useLocalSearchParams<{ feedback: string }>();
   const feedbackEntry: FeedbackResultEntry = feedback ? JSON.parse(feedback) : null;
 
-  // Dynamically update the title based on the date
+  // Set header title immediately using the passed date
   useLayoutEffect(() => {
     navigation.setOptions({
       title: `Feedback (${date})`,
       headerTitleStyle: {
-        fontFamily: 'Poppins-Bold', // make sure Poppins is loaded
+        fontFamily: 'Poppins-Bold', 
         fontSize: 20,
       },
     });
   }, [navigation, date]);
 
+  // Local state to hold parsed feedback data
   const [speechResult, setSpeechResult] = useState<FeedbackResultEntry | null>(null);
 
+  // Once feedback loads, update local state and refine the header title
   useEffect(() => {
     if (feedbackEntry) {
       setSpeechResult(feedbackEntry as FeedbackResultEntry);
 
-      // set navigation title once
+      
       navigation.setOptions({
         title: `Feedback (${new Date(feedbackEntry.createdAt ? feedbackEntry.createdAt : '').toDateString()})`,
       });
     }
-  }, []); // run only once on mount
+  }, []); 
 
+  // Safety check - shouldn't happen but prevents crashes
   if (!feedbackEntry) return <Text>No feedback data found.</Text>;
 
   return (
@@ -56,7 +72,7 @@ export default function OverviewScreen() {
         {speechResult && (
           <>
             {speechResult.feedback.isCorrect ? (
-              // Success (perfect pronunciation)
+              // Perfect pronunciation path - show celebration UI
               <>
                 <CenteredCard>
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
@@ -64,21 +80,26 @@ export default function OverviewScreen() {
                   </Text>
                   <Text className="text-center font-medium text-lg">You pronounced that perfectly.</Text>
 
+                  {/* Larger progress bar for visual impact on success */}
                   <SemiCircleProgressBar score={speechResult.feedback.overallScore} size={220} strokeWidth={14} />
 
+                  {/* Show what they pronounced correctly in quotes */}
                   <Text className="text-center font-heading text-3xl">{`"${speechResult.referenceText}"`}</Text>
                 </CenteredCard>
               </>
             ) : (
-              // Feedback with accordions
+              // Error analysis path - show detailed feedback
               <>
+                {/* Main feedback summary card */}
                 <CenteredCard>
                   <Text className="text-center font-heading text-3xl" testID="analysis-complete">
                     Your feedback:
                   </Text>
 
+                  {/* Smaller progress bar to make room for error details below */}
                   <SemiCircleProgressBar score={speechResult.feedback.overallScore} size={200} strokeWidth={14} />
 
+                  {/* Text with error highlighting based on phoneme analysis */}
                   <HighlightedText
                     className="text-center font-heading text-3xl"
                     text={speechResult.referenceText}
@@ -88,13 +109,16 @@ export default function OverviewScreen() {
                   />
                 </CenteredCard>
 
+                {/* Detailed error breakdown section */}
                 <CenteredCard>
+                  {/* High-level issues like "unclear consonants" */}
                   <CustomCard title="Potential Issues">
                     {speechResult.feedback.potentialIssues.map((issue, index) => (
                       <CustomCardText key={index} text={`\u2022 ${issue}`} />
                     ))}
                   </CustomCard>
 
+                  {/* Phoneme-by-phoneme error analysis */}
                   <PhonemeErrorsCard analysis={{ ...speechResult, result: speechResult.feedback }} />
                 </CenteredCard>
               </>

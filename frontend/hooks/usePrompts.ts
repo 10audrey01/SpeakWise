@@ -3,8 +3,11 @@ import { getAllCategories } from '../services/promptService';
 import { PromptGroup } from '../types/promptData';
 
 /**
- * Custom hook to fetch and manage prompt categories data
- * @returns Object containing data, loading state, error, and refetch function
+ * Fetches and manages prompt categories/groups used in the app.
+ * - Shapes the response into `PromptGroup[] | null`.
+ * - Provides loading, error, and `refetch`.
+ *
+ * @returns { promptData, loading, error, refetch }
  */
 export default function usePrompts() {
   const [promptData, setPromptData] = useState<PromptGroup[] | null>(null);
