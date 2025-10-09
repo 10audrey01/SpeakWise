@@ -5,6 +5,17 @@ import { Audio } from 'expo-av';
 import CustomButton from './CustomButton';
 import { setAudioModeAsync } from 'expo-audio';
 
+/**
+ * Props for the RecordingControls component.
+ *
+ * @property onAnalyse Invoked when the user presses "Get Feedback".
+ * @property recorder Expo Audio recorder instance.
+ * @property recorderState State object for the recorder (isRecording, etc).
+ * @property recordingUri URI of the current recording.
+ * @property setRecordingUri Setter for recording URI.
+ * @property recordingCompleted True if recording is finished.
+ * @property setRecordingCompleted Setter for recordingCompleted.
+ */
 type RecordingControlsProps = {
   onAnalyse: () => void;
   recorder: any;
@@ -15,6 +26,17 @@ type RecordingControlsProps = {
   setRecordingCompleted: (val: boolean) => void;
 };
 
+/**
+ * RecordingControls renders UI for recording, playback, and analysis actions.
+ *
+ * Responsibilities:
+ * - Handles recording and playback using expo-audio and expo-av
+ * - Manages state for recording and playback
+ * - Renders buttons for record, play, and feedback actions
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function RecordingControls({
   recorder,
   recorderState,
@@ -26,13 +48,22 @@ export default function RecordingControls({
 }: RecordingControlsProps) {
   const [soundObj, setSoundObj] = useState<any>(null);
 
-  const setupAudio = async () => {
+  /**
+   * Requests microphone permissions and sets up audio mode for recording.
+   *
+   * @returns {Promise<boolean>} True if permissions granted and audio mode set, false otherwise.
+   */
+  const setupAudio = async (): Promise<boolean> => {
     const { granted } = await Audio.requestPermissionsAsync();
     if (!granted) return false;
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     return true;
   };
 
+  /**
+   * Stops and unloads playback if a sound instance is active.
+   * Useful when switching between actions to avoid overlapping audio.
+   */
   const stopPlayback = async () => {
     if (soundObj) {
       await soundObj.stopAsync();
@@ -41,6 +72,12 @@ export default function RecordingControls({
     }
   };
 
+  /**
+   * Starts a new recording session.
+   * - Stops any ongoing playback
+   * - Requests permissions and configures audio
+   * - Prepares the recorder and begins recording
+   */
   const handleRecord = async () => {
     await stopPlayback();
     const ok = await setupAudio();
@@ -50,12 +87,20 @@ export default function RecordingControls({
     setRecordingCompleted(false);
   };
 
+  /**
+   * Stops the current recording and captures the resulting file URI.
+   * Marks the recording as completed so UI actions become enabled.
+   */
   const handleStopRecording = async () => {
     recorder.stop();
     setRecordingUri(recorder.uri);
     setRecordingCompleted(true);
   };
 
+  /**
+   * Plays back the user's recording (if available).
+   * Safely unloads any previous sound instance before creating/playing a new one.
+   */
   const handlePlay = async () => {
     if (!recordingUri) return;
     if (soundObj) {
@@ -69,6 +114,7 @@ export default function RecordingControls({
 
   return (
     <View className="mt-4 flex w-[100%] self-center">
+      {/* Status text: show "Listening..." while recording, "Listening Completed" after, or blank */}
       {recorderState.isRecording ? (
         <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
       ) : recordingCompleted ? (
@@ -80,7 +126,9 @@ export default function RecordingControls({
         <Text className="mb-2 text-center font-body text-sm"></Text>
       )}
 
+      {/* Record and Play buttons */}
       <View className="flex-row">
+        {/* Record/Stop button: toggles recording state */}
         <CustomButton
           text={recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
           textClassName="mr-2 flex-shrink font-medium text-xl text-black"
@@ -91,6 +139,7 @@ export default function RecordingControls({
           className="mr-4 flex-1"
           testID="record-button"
         />
+        {/* Play button: enabled only if a completed recording exists */}
         <CustomButton
           text="Play"
           textClassName="mr-2 font-medium text-xl text-black"
@@ -103,6 +152,7 @@ export default function RecordingControls({
         />
       </View>
 
+      {/* Get Feedback button: enabled only if a completed recording exists */}
       <View className="flex-shrink flex-row justify-center">
         <CustomButton
           text="Get Feedback"

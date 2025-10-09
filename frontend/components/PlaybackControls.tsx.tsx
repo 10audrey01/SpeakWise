@@ -4,6 +4,15 @@ import { View, StyleSheet } from 'react-native';
 import CustomButton from './CustomButton';
 import { Audio } from 'expo-av';
 
+/**
+ * Props for the PlaybackControls component.
+ *
+ * @property referenceText The reference text to play via TTS (Coach button).
+ * @property recordingUri The URI of the user's recording to play (You button).
+ * @property coachDisabled Optionally disables the Coach button.
+ * @property youDisabled Optionally disables the You button.
+ * @property bottomInset Optional bottom padding for safe area.
+ */
 type PlaybackControlsProps = {
   referenceText?: string;
   recordingUri?: string | null;
@@ -12,6 +21,17 @@ type PlaybackControlsProps = {
   bottomInset?: number;
 };
 
+/**
+ * PlaybackControls renders bottom bar controls for speech feedback.
+ *
+ * Responsibilities:
+ * - Plays reference text using TTS (Coach button)
+ * - Plays back user's recording (You button)
+ * - Handles button disabling and bottom inset for safe area
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function PlaybackControls({
   referenceText,
   recordingUri,
