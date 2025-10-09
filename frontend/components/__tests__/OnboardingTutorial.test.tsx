@@ -1,11 +1,10 @@
-// components/__tests__/OnboardingTutorial.test.tsx
+// File purpose: Unit tests for the OnboardingTutorial component. Mocks external dependencies
+// (safe area, storage, pager, video, and Button) to provide a stable, deterministic test environment.
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-
-// Import AFTER mocks
 import OnboardingTutorial from '@/components/OnboardingTutorial';
 
-// --- Safe Area mock ---
+// Mock safe area hooks and view so layout isn't affected by device insets during tests.
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
   const { View } = jest.requireActual('react-native');
@@ -16,19 +15,19 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
-// --- AsyncStorage mock ---
+// Uses the official AsyncStorage jest mock to avoid touching real storage.
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
-// --- OnboardingStorage mock ---
+//Control seen-state in tests.
 jest.mock('@/utils/OnboardingStorage', () => ({
   __esModule: true,
   getHasSeenOnboarding: jest.fn().mockResolvedValue(true),
   setHasSeenOnboarding: jest.fn().mockResolvedValue(undefined),
 }));
 
-// --- PagerView mock (renders children directly) ---
+// Render PagerView children inline so tests don't rely on native pager behavior.
 jest.mock('react-native-pager-view', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -37,7 +36,8 @@ jest.mock('react-native-pager-view', () => {
   return PagerViewMock;
 });
 
-// --- expo-av Video mock with imperative ref ---
+
+// Video mock that exposes play/pause via ref to match component usage.
 jest.mock('expo-av', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -57,7 +57,7 @@ jest.mock('expo-av', () => {
   };
 });
 
-// --- Minimal Button mock (keeps press behavior simple) ---
+// Simplified Button and ButtonText so tests can trigger presses and read labels.
 jest.mock('@/components/ui/button', () => {
   const React = require('react');
   const { TouchableOpacity, Text } = require('react-native');
@@ -73,6 +73,10 @@ jest.mock('@/components/ui/button', () => {
 
 describe('OnboardingTutorial', () => {
   it('renders the first slide', () => {
+    // Render the tutorial and check that key UI elements are present:
+    // - at least one video (mocked)
+    // - welcome headline among slides
+    // - at least one Next CTA
     const { getAllByTestId, getAllByText } = render(<OnboardingTutorial onFinish={jest.fn()} />);
     // Videos present
     expect(getAllByTestId('video').length).toBeGreaterThan(0);
@@ -83,6 +87,7 @@ describe('OnboardingTutorial', () => {
   });
 
   it('pressing Next on a non-final slide does not finish', () => {
+    // Ensure pressing Next on a non-final slide advances internally but does not call onFinish.
     const onFinish = jest.fn();
     const { getAllByText, queryAllByText } = render(<OnboardingTutorial onFinish={onFinish} />);
 
@@ -90,7 +95,7 @@ describe('OnboardingTutorial', () => {
     const nextButtons = getAllByText(/Next/i);
     fireEvent.press(nextButtons[0]);
 
-    // Not the last slide yet → no finish
+    // No finish
     expect(onFinish).not.toHaveBeenCalled();
 
     // Still shows some "Next" CTA(s) after moving forward
