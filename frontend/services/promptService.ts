@@ -1,3 +1,4 @@
+/** Service for retrieving prompt categories and prompts from Firestore. */
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../config/firebaseConfig';
 import { AllCategoriesData } from '../types/promptData';
@@ -15,11 +16,9 @@ export const getAllCategories = async (): Promise<AllCategoriesData | null> => {
       const data = docSnap.data() as AllCategoriesData;
       return data;
     } else {
-      console.log('No such document!');
       return null;
     }
-  } catch (error) {
-    console.error('Error getting document:', error);
-    throw error;
+  } catch {
+    throw new Error('Failed to fetch prompt categories');
   }
 };
