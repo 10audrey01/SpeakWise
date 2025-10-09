@@ -2,20 +2,37 @@ import { AnalysisError, GraphemeAlignment } from '@/types/AnalysisResultData';
 import React from 'react';
 import { StyleProp, Text, TextStyle } from 'react-native';
 
+/**
+ * Props for {@link HighlightedText}.
+ *
+ * @property text The reference text to render and highlight.
+ * @property errors Array of error objects keyed by phoneme index.
+ * @property graphemeAlignment Alignment spans mapping character ranges to phoneme indices.
+ * @property className Optional className forwarded to the root Text.
+ * @property style Optional style for the root Text.
+ * @property errorStyle Optional style applied to error-highlighted spans.
+ * @property givenStyle Optional style applied when rendering the observed (spoken) text.
+ * @property mode Whether to highlight target text (default) or show the spoken/observed text.
+ */
 type Props = {
-  text: string;
-  errors: AnalysisError[];
-  graphemeAlignment: GraphemeAlignment[];
-  className?: string;
-  style?: StyleProp<TextStyle>;
-  errorStyle?: StyleProp<TextStyle>;
-  givenStyle?: StyleProp<TextStyle>;
-  mode?: 'target' | 'spoken';
+  readonly text: string;
+  readonly errors: AnalysisError[];
+  readonly graphemeAlignment: GraphemeAlignment[];
+  readonly className?: string;
+  readonly style?: StyleProp<TextStyle>;
+  readonly errorStyle?: StyleProp<TextStyle>;
+  readonly givenStyle?: StyleProp<TextStyle>;
+  readonly mode?: 'target' | 'spoken';
 };
 
 /**
- * Highlight the reference text with errors by changing colour of the characters
- * representing the incorrect phonemes, based on provided alignment and error ranges.
+ * Highlight the reference text with errors by changing the colour of the characters
+ * representing incorrect phonemes, based on provided alignment and error ranges.
+ *
+ * Rendering rules:
+ * - For aligned spans with an error: render in red (target mode) or show `observed` (spoken mode)
+ * - For aligned spans without an error: render normally
+ * - For characters outside any alignment (e.g., spaces/punctuation): render as it is
  */
 export const HighlightedText: React.FC<Props> = ({
   text,
@@ -27,7 +44,6 @@ export const HighlightedText: React.FC<Props> = ({
   givenStyle,
   mode = 'target',
 }) => {
-  // Create lookup by phonemeIndex (fast access to error info)
   const errorMap = React.useMemo(() => {
     const m = new Map<number, AnalysisError>();
     for (const e of errors) {
@@ -36,7 +52,7 @@ export const HighlightedText: React.FC<Props> = ({
     return m;
   }, [errors]);
 
-  // Create lookup of start positions -> alignment entries
+  // Create lookup of start positions
   const startMap = React.useMemo(() => {
     const m = new Map<number, GraphemeAlignment>();
     for (const a of graphemeAlignment) {
