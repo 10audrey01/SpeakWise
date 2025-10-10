@@ -34,7 +34,7 @@ export default function HomeScreen() {
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
 
   // Fetch categories/prompts from backend via custom hook
-  const { promptData, error, loading } = usePrompts();
+  const { promptData, loading } = usePrompts();
 
   // Check whether this authenticated user has already seen onboarding
   useEffect(() => {
@@ -80,7 +80,7 @@ export default function HomeScreen() {
     return (
       <GluestackUIProvider>
         <View style={{ flex: 1, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator />
+          <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
         </View>
       </GluestackUIProvider>
     );
@@ -142,8 +142,8 @@ export default function HomeScreen() {
             {/* Category area: show spinner while loading, otherwise render cards */}
             {loading ? (
               <View className="mt-5 flex-1 items-center justify-center">
-                <Text className="mb-3 text-sm text-gray-500">Loading prompt categories...</Text>
-                <ActivityIndicator testID="activity-indicator" />
+                <Text className="text-center font-heading text-xl">Loading prompt categories...</Text>
+                <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
               </View>
             ) : (
               <VStack space="md" className="w-full">

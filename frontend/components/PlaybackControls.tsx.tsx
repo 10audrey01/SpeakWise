@@ -47,6 +47,10 @@ export default function PlaybackControls({
 }: PlaybackControlsProps) {
   const [soundObj, setSoundObj] = useState<Audio.Sound | null>(null);
 
+  /**
+   * Speaks the provided text using Expo Speech.
+   * Safe no-op for empty/undefined strings and contains a try/catch to avoid crashing the modal.
+   */
   const speakText = async (text?: string) => {
     const toSpeak = (text ?? '').trim();
     if (!toSpeak) return;
@@ -58,6 +62,10 @@ export default function PlaybackControls({
     }
   };
 
+  /**
+   * Plays the user's recording if available.
+   * @returns {Promise<void>}
+   */
   const playRecording = async () => {
     if (!recordingUri) {
       console.log('No recording available');
@@ -79,6 +87,7 @@ export default function PlaybackControls({
     }
   };
 
+  // Handlers for button presses
   const handleCoachPress = () => speakText(referenceText);
   const handleYouPress = () => playRecording();
   return (

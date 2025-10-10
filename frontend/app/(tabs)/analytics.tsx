@@ -92,7 +92,7 @@ export default function AnalyticsScreen() {
     if (!loading && error) {
       errorFetchingDataAlert();
     }
-  }, [loading, error]);
+  }, [loading, error, errorFetchingDataAlert]);
 
   return (
     <GluestackUIProvider>
