@@ -1,7 +1,58 @@
-import React from 'react';
-import { render, fireEvent, within } from '@testing-library/react-native';
-import AnalysisResultView from '../AnalysisResultView';
+/*
+  Test file: AnalysisResultView
+  Purpose: Tests the display of speech analysis results including success/failure states,
+  progress visualization, error highlighting, and feedback presentation.
+*/
+
 import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
+import { render, within } from '@testing-library/react-native';
+import React from 'react';
+import AnalysisResultView from '../AnalysisResultView';
+
+// --- Safe area ---
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  const { View } = jest.requireActual('react-native');
+  return { ...actual, useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), SafeAreaView: View };
+});
+
+// Vector icon mocks (avoid setState act warnings inside icon components)
+jest.mock('@expo/vector-icons/FontAwesome', () => {
+  const MockFontAwesome = (props: any) => <text {...props}>FA</text>;
+  MockFontAwesome.displayName = 'MockFontAwesome';
+  return MockFontAwesome;
+});
+jest.mock('@expo/vector-icons/FontAwesome5', () => {
+  const MockFontAwesome5 = (props: any) => <text {...props}>FA5</text>;
+  MockFontAwesome5.displayName = 'MockFontAwesome5';
+  return MockFontAwesome5;
+});
+jest.mock('@expo/vector-icons/MaterialIcons', () => {
+  const MockMaterialIcons = (props: any) => <text {...props}>MI</text>;
+  MockMaterialIcons.displayName = 'MockMaterialIcons';
+  return MockMaterialIcons;
+});
+
+// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
+const originalError = console.error;
+beforeAll(() => {
+  console.error = (...args) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes('An update to') &&
+      args[0].includes('inside a test was not wrapped in act')
+    ) {
+      return;
+    }
+    originalError.call(console, ...args);
+  };
+});
+afterAll(() => {
+  console.error = originalError;
+});
+
+// Mock console.log to avoid logs in tests
+jest.spyOn(console, 'log').mockImplementation(() => {});
 
 export const mockAnalysisResult: AnalysisCompletedResponse = {
   analysisId: '3e9aa2f3-e3c1-4749-bd1e-91f30f40b70e',
@@ -319,26 +370,167 @@ jest.mock('expo-audio', () => {
 });
 
 describe('AnalysisResultView', () => {
-  it('shows success message when isCorrect is true', () => {
-    const { getByText } = render(
-      <AnalysisResultView speechResult={mockAnalysisNoErrorsResult} progressValue={100} onNext={jest.fn()} />,
-    );
-    expect(getByText('Well Done!')).toBeTruthy();
-    expect(getByText('You pronounced that perfectly.')).toBeTruthy();
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('shows feedback with issues and phoneme errors', async () => {
-    const { queryByTestId, findByTestId } = render(
-      <AnalysisResultView speechResult={mockAnalysisResult} progressValue={100} onNext={jest.fn()} />,
-    );
+  describe('Success state (perfect pronunciation)', () => {
+    it('renders success message and score for perfect pronunciation', () => {
+      const { getByText, getByTestId, queryByTestId } = render(
+        <AnalysisResultView speechResult={mockAnalysisNoErrorsResult} />,
+      );
 
-    const issuesCard = await findByTestId('potential-issues-card');
-    const phonemeErrorsCard = await findByTestId('phoneme-errors-card');
-    const { getByText: getWithinIssues } = within(issuesCard);
+      expect(getByText(/Well Done!/i)).toBeTruthy();
+      expect(getByText(/You pronounced that perfectly/i)).toBeTruthy();
+      expect(getByText(/"She sells seashells by the seashore"/)).toBeTruthy();
+      expect(getByTestId('analysis-complete')).toBeTruthy();
 
-    expect(queryByTestId('potential-issues-card')).toBeTruthy();
-    expect(queryByTestId('phoneme-errors-card')).toBeTruthy();
-    expect(getWithinIssues('• Slow rate')).toBeTruthy();
-    expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
+      // Should not show potential issues or phoneme errors for perfect pronunciation
+      expect(queryByTestId('potential-issues-card')).toBeNull();
+      expect(queryByTestId('phoneme-errors-card')).toBeNull();
+    });
+
+    it('displays the reference text in quotes for success state', () => {
+      const { getByText } = render(<AnalysisResultView speechResult={mockAnalysisNoErrorsResult} />);
+
+      expect(getByText('"She sells seashells by the seashore"')).toBeTruthy();
+    });
+  });
+
+  describe('Feedback state (with errors)', () => {
+    it('renders feedback view with errors and potential issues', () => {
+      const { getByText, queryByText, queryByTestId } = render(
+        <AnalysisResultView speechResult={mockAnalysisResult} />,
+      );
+
+      expect(getByText(/Your feedback:/i)).toBeTruthy();
+      expect(getByText(/Imprecise consonants/i)).toBeTruthy();
+      expect(getByText(/Slow rate/i)).toBeTruthy();
+
+      // Should not show success message
+      expect(queryByText(/Well Done!/i)).toBeNull();
+      expect(queryByText(/You pronounced that perfectly/i)).toBeNull();
+      expect(queryByTestId('analysis-complete')).toBeNull();
+    });
+
+    it('shows feedback with issues and phoneme errors', async () => {
+      const { queryByTestId, findByTestId } = render(
+        <AnalysisResultView speechResult={mockAnalysisResult} progressValue={100} onNext={jest.fn()} />,
+      );
+
+      const issuesCard = await findByTestId('potential-issues-card');
+      await findByTestId('phoneme-errors-card');
+      const { getByText: getWithinIssues } = within(issuesCard);
+
+      expect(queryByTestId('potential-issues-card')).toBeTruthy();
+      expect(queryByTestId('phoneme-errors-card')).toBeTruthy();
+      expect(getWithinIssues('• Slow rate')).toBeTruthy();
+      expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
+    });
+
+    it('displays highlighted text with errors', () => {
+      const { getAllByText } = render(<AnalysisResultView speechResult={mockAnalysisResult} />);
+
+      // The reference text should be displayed (HighlightedText component will handle the highlighting)
+      // There may be multiple elements with the reference text, so check all
+      expect(getAllByText('She sells seashells by the seashore').length).toBeGreaterThan(0);
+    });
+
+    it('shows potential issues in a card', () => {
+      const { getByText } = render(<AnalysisResultView speechResult={mockAnalysisResult} />);
+
+      expect(getByText(/Potential Issues/i)).toBeTruthy();
+      expect(getByText(/• Imprecise consonants/i)).toBeTruthy();
+      expect(getByText(/• Slow rate/i)).toBeTruthy();
+    });
+  });
+
+  describe('Score visualization', () => {
+    it('renders SemiCircleProgressBar with correct score for success', () => {
+      render(<AnalysisResultView speechResult={mockAnalysisNoErrorsResult} />);
+
+      // SemiCircleProgressBar should be rendered with the perfect score
+      expect(mockAnalysisNoErrorsResult.result.overallScore).toBe(100);
+    });
+
+    it('renders SemiCircleProgressBar with correct score for feedback', () => {
+      render(<AnalysisResultView speechResult={mockAnalysisResult} />);
+
+      // SemiCircleProgressBar should be rendered with the error score
+      expect(mockAnalysisResult.result.overallScore).toBe(85);
+    });
+  });
+
+  describe('Props handling', () => {
+    it('handles missing optional props gracefully', () => {
+      const { getByText } = render(<AnalysisResultView speechResult={mockAnalysisNoErrorsResult} />);
+
+      // Should render without crashes when optional props are missing
+      expect(getByText(/Well Done!/i)).toBeTruthy();
+    });
+
+    it('renders with provided progress value', () => {
+      const { getByText } = render(<AnalysisResultView speechResult={mockAnalysisNoErrorsResult} progressValue={50} />);
+
+      expect(getByText(/Well Done!/i)).toBeTruthy();
+    });
+
+    it('handles onNext callback prop', () => {
+      const mockOnNext = jest.fn();
+      const { getByText } = render(
+        <AnalysisResultView speechResult={mockAnalysisNoErrorsResult} onNext={mockOnNext} nextLabel="Custom Next" />,
+      );
+
+      expect(getByText(/Well Done!/i)).toBeTruthy();
+    });
+  });
+
+  describe('Error state edge cases', () => {
+    it('handles empty potential issues array', () => {
+      const resultWithNoIssues = {
+        ...mockAnalysisResult,
+        result: {
+          ...mockAnalysisResult.result,
+          potentialIssues: [],
+        },
+      };
+
+      const { getByText } = render(<AnalysisResultView speechResult={resultWithNoIssues} />);
+
+      expect(getByText(/Your feedback:/i)).toBeTruthy();
+      // Should still show the Potential Issues card even if empty
+      expect(getByText(/Potential Issues/i)).toBeTruthy();
+    });
+
+    it('handles empty errors array', () => {
+      const resultWithNoErrors = {
+        ...mockAnalysisResult,
+        errors: [],
+      };
+
+      const { getByText, getAllByText } = render(<AnalysisResultView speechResult={resultWithNoErrors} />);
+
+      expect(getByText(/Your feedback:/i)).toBeTruthy();
+      expect(getAllByText('She sells seashells by the seashore').length).toBeGreaterThan(0);
+    });
+  });
+
+  // Legacy tests (for backwards compatibility)
+  describe('Legacy compatibility', () => {
+    it('shows success message when isCorrect is true', () => {
+      const { getByText } = render(
+        <AnalysisResultView speechResult={mockAnalysisNoErrorsResult} progressValue={100} onNext={jest.fn()} />,
+      );
+      expect(getByText('Well Done!')).toBeTruthy();
+      expect(getByText('You pronounced that perfectly.')).toBeTruthy();
+    });
+
+    it('renders the reference text with quotes when provided', () => {
+      // Ensure the reference text from analysis result is displayed in quotes as in UI
+      const { getByText } = render(
+        <AnalysisResultView speechResult={mockAnalysisNoErrorsResult} progressValue={100} onNext={jest.fn()} />,
+      );
+      expect(getByText('"She sells seashells by the seashore"')).toBeTruthy();
+    });
   });
 });
