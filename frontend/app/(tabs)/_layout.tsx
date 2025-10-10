@@ -1,38 +1,45 @@
-/**
- * Tabs layout for the main application area
- *
- * Provides the bottom tab bar and tab configuration.
- * - Uses custom HapticTab to provide haptic feedback when switching.
- * - Uses TabBarBackground to add a blur/visual treatment behind the bar.
- * - Platform-specific styling is applied for iOS vs Android.
- */
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
 import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { BlurView } from 'expo-blur';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        // Always use light mode colors
+        tabBarActiveTintColor: Colors.light.tint,
+        tabBarInactiveTintColor: Colors.light.tabIconDefault,
         headerShown: false,
-        tabBarButton: HapticTab, 
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Keep tab bar visually overlayed so background blur shows through on iOS
-            position: 'absolute',
-          },
-          default: {}, 
-        }),
+        tabBarButton: HapticTab,
+        tabBarBackground: () => (
+          <View style={{ flex: 1 }}>
+            <BlurView tint="light" intensity={100} style={StyleSheet.absoluteFill} />
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: StyleSheet.hairlineWidth,
+                backgroundColor: 'rgba(0,0,0,0.1)',
+              }}
+            />
+          </View>
+        ),
+        tabBarStyle: {
+          backgroundColor: Colors.light.background, // force light background
+          borderTopWidth: 0, // remove the top border line
+          ...Platform.select({
+            ios: {
+              position: 'absolute',
+            },
+          }),
+        },
       }}
     >
       <Tabs.Screen
