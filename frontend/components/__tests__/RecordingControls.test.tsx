@@ -1,8 +1,6 @@
-import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
 import RecordingControls from '../RecordingControls';
-import { Audio } from 'expo-av';
-import AnalysisModal from '../AnalysisModal';
 
 // --- Expo Audio mock ---
 jest.mock('expo-audio', () => {
@@ -80,6 +78,22 @@ describe('RecordingControls', () => {
     expect(getByText('Get Feedback')).toBeTruthy();
   });
 
+  it('renders record button when component is rendered', () => {
+    // Basic visibility check: record button is available
+    const { getByTestId } = render(
+      <RecordingControls
+        recorder={mockRecorder}
+        recorderState={mockRecorderState}
+        recordingUri={null}
+        setRecordingUri={setRecordingUri}
+        recordingCompleted={false}
+        setRecordingCompleted={setRecordingCompleted}
+        onAnalyse={onAnalyse}
+      />,
+    );
+    expect(getByTestId('record-button')).toBeTruthy();
+  });
+
   it('calls onAnalyse when Get Feedback is pressed', () => {
     const { getByText } = render(
       <RecordingControls
@@ -93,6 +107,71 @@ describe('RecordingControls', () => {
       />,
     );
     fireEvent.press(getByText('Get Feedback'));
+    expect(onAnalyse).toHaveBeenCalled();
+  });
+
+  it('records, stops, and confirms audio for analysis', async () => {
+    // Test the full recording workflow: start recording, stop, then trigger analysis
+    const { getByTestId, getByText, rerender } = render(
+      <RecordingControls
+        recorder={mockRecorder}
+        recorderState={mockRecorderState}
+        recordingUri={null}
+        setRecordingUri={setRecordingUri}
+        recordingCompleted={false}
+        setRecordingCompleted={setRecordingCompleted}
+        onAnalyse={onAnalyse}
+      />,
+    );
+    const mockedAudio = require('expo-audio');
+
+    // Start recording
+    await act(async () => {
+      fireEvent.press(getByTestId('record-button'));
+    });
+
+    // Simulate recording state change
+    mockedAudio.__setIsRecording(true);
+    const updatedRecorderState = { isRecording: true };
+
+    // Rerender with recording state
+    rerender(
+      <RecordingControls
+        recorder={mockRecorder}
+        recorderState={updatedRecorderState}
+        recordingUri={null}
+        setRecordingUri={setRecordingUri}
+        recordingCompleted={false}
+        setRecordingCompleted={setRecordingCompleted}
+        onAnalyse={onAnalyse}
+      />,
+    );
+
+    // Stop recording
+    await act(async () => {
+      fireEvent.press(getByText(/Stop/i));
+    });
+
+    // Rerender with completed recording
+    rerender(
+      <RecordingControls
+        recorder={mockRecorder}
+        recorderState={{ isRecording: false }}
+        recordingUri="file:///mock.wav"
+        setRecordingUri={setRecordingUri}
+        recordingCompleted={true}
+        setRecordingCompleted={setRecordingCompleted}
+        onAnalyse={onAnalyse}
+      />,
+    );
+
+    // Trigger analysis
+    await act(async () => {
+      fireEvent.press(getByText(/Get Feedback/i));
+    });
+
+    expect(mockRecorder.record).toHaveBeenCalled();
+    expect(mockRecorder.stop).toHaveBeenCalled();
     expect(onAnalyse).toHaveBeenCalled();
   });
 });

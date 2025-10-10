@@ -12,14 +12,14 @@ import { RecordingPresets, useAudioRecorder, useAudioRecorderState } from 'expo-
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ChatBubble from './ChatBubble';
-import { IconSymbol } from './ui/IconSymbol';
-import BackgroundCircles from './BackgroundCircles';
-import RecordingControls from './RecordingControls';
 import AnalysisResultView from './AnalysisResultView';
-import PlaybackControls from './PlaybackControls.tsx';
-import { Progress, ProgressFilledTrack } from './ui/progress';
+import BackgroundCircles from './BackgroundCircles';
+import ChatBubble from './ChatBubble';
 import CustomButton from './CustomButton';
+import PlaybackControls from './PlaybackControls';
+import RecordingControls from './RecordingControls';
+import { IconSymbol } from './ui/IconSymbol';
+import { Progress, ProgressFilledTrack } from './ui/progress';
 
 /**
  * Props for the AnalysisModal component.

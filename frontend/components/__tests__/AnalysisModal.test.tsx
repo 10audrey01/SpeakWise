@@ -8,9 +8,7 @@
 
 import AnalysisModal from '@/components/AnalysisModal';
 import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
-import { act, fireEvent, render, within } from '@testing-library/react-native';
-import { Audio } from 'expo-av';
-import * as Speech from 'expo-speech';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 // --- Mock Firebase (avoid parsing firestore/auth ESM) ---
@@ -568,13 +566,6 @@ describe('Analysis modal', () => {
     expoAudio.__setIsRecording(false);
   });
 
-  it('renders record button when visible is true', () => {
-    // Basic visibility check: modal shown and record button available
-    const { getByTestId, queryByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-    expect(queryByTestId('analysis-modal')).toBeTruthy();
-    expect(getByTestId('record-button')).toBeTruthy();
-  });
-
   it('renders the correct prompt when provided', () => {
     // Ensure the prompt text is displayed in quotes as in UI
     const { getByText } = render(
@@ -603,35 +594,6 @@ describe('Analysis modal', () => {
     expect(queryByTestId('loading-indicator')).toBeTruthy();
   });
 
-  it('records, stops, and confirms audio for analysis', async () => {
-    // Full happy-path: start recording, stop, confirm -> analyseSpeech called with expected payload
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-    const { getByTestId, getByText, findByText, rerender } = render(
-      <AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />,
-    );
-    const mockedAudio = require('expo-audio');
-
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    // Rerender to reflect the updated isRecording state
-    rerender(<AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />);
-    await findByText(/Stop/i);
-
-    await act(async () => {
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Get Feedback/i));
-    });
-
-    expect(mockAnalyseSpeech).toHaveBeenCalledWith('She sells seashells by the seashore', {
-      uri: 'file:///mock.wav',
-      name: 'user-recording.wav',
-      type: 'audio/wav',
-    });
-  });
   // NOTE: this test is for a multi-prompt flow -> expect "Next Prompt"
   it('shows success when analysis has no errors (multi-prompt -> Next Prompt)', async () => {
     // Multi-prompt success path: user should be offered "Next Prompt"
