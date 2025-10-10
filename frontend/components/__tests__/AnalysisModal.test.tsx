@@ -59,24 +59,6 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   MockMaterialIcons.displayName = 'MockMaterialIcons';
 });
 
-// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
-const originalError = console.error;
-beforeAll(() => {
-  console.error = (...args) => {
-    if (
-      typeof args[0] === 'string' &&
-      args[0].includes('An update to') &&
-      args[0].includes('inside a test was not wrapped in act')
-    ) {
-      return;
-    }
-    originalError.call(console, ...args);
-  };
-});
-afterAll(() => {
-  console.error = originalError;
-});
-
 // --- Mock useSpeechAnalysis ---
 jest.mock('@/hooks/useSpeechAnalysis');
 
@@ -566,9 +548,6 @@ jest.mock('react-native', () => {
     writable: true,
   });
 });
-
-const mockAnalyseSpeech = jest.fn();
-const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 
 // Mock console.log to avoid logs in tests
 jest.spyOn(console, 'log').mockImplementation(() => {});

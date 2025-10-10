@@ -143,7 +143,7 @@ export default function HomeScreen() {
             {loading ? (
               <View className="mt-5 flex-1 items-center justify-center">
                 <Text className="text-center font-heading text-xl">Loading prompt categories...</Text>
-                <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
+                <ActivityIndicator size={48} color="gray" className="mt-4" testID="activity-indicator" />
               </View>
             ) : (
               <VStack space="md" className="w-full">

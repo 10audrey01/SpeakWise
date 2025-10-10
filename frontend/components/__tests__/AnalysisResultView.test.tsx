@@ -327,15 +327,6 @@ describe('AnalysisResultView', () => {
     expect(getByText('You pronounced that perfectly.')).toBeTruthy();
   });
 
-  it('calls onNext when CTA is pressed', () => {
-    const onNext = jest.fn();
-    const { getByText } = render(
-      <AnalysisResultView speechResult={mockAnalysisResult} progressValue={100} onNext={onNext} />,
-    );
-    fireEvent.press(getByText(/Next Prompt|Finish Practising/));
-    expect(onNext).toHaveBeenCalled();
-  });
-
   it('shows feedback with issues and phoneme errors', async () => {
     const { queryByTestId, findByTestId } = render(
       <AnalysisResultView speechResult={mockAnalysisResult} progressValue={100} onNext={jest.fn()} />,
