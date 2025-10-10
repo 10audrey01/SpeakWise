@@ -1,3 +1,10 @@
+
+/*
+  Test file: ChatBubble
+  Purpose: Validate SVG rendering, bubble colour and style forwarding,
+  and that size-matters scaling is applied for maxWidth. SVG is mocked to
+  avoid dependency on native svg rendering.
+*/
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
@@ -21,7 +28,6 @@ jest.mock('react-native-size-matters', () => ({
   moderateScale: jest.fn((size: number) => size),
 }));
 
-// Mock NativeWind and CSS interop
 jest.mock('react-native-css-interop', () => ({
   unstable_createElement: jest.fn((Component: any, props: any, ...children: any[]) => ({
     type: Component,
@@ -42,6 +48,7 @@ describe('ChatBubble', () => {
   });
 
   it('renders correctly with string children', () => {
+    // Validate basic rendering with plain text child and mocked svg/polygon
     const { getByText, getByTestId } = render(<ChatBubble>Hello World!</ChatBubble>);
 
     const messageText = getByText('Hello World!');
@@ -54,6 +61,7 @@ describe('ChatBubble', () => {
   });
 
   it('renders with JSX children', () => {
+    // Accept JSX children and render inner text node correctly
     const customChild = <Text>Custom JSX content</Text>;
     const { getByText, getByTestId } = render(<ChatBubble>{customChild}</ChatBubble>);
 
@@ -67,6 +75,7 @@ describe('ChatBubble', () => {
   });
 
   it('applies custom bubble color', () => {
+    // Passing a custom colour should update background + polygon fill/points
     const customColor = '#FF0000';
     const { getByText, getByTestId } = render(<ChatBubble bubbleColour={customColor}>Test</ChatBubble>);
 
@@ -86,6 +95,7 @@ describe('ChatBubble', () => {
   });
 
   it('uses default bubble color when not provided', () => {
+    // Default colour path: ensure defaults match design tokens
     const { getByText, getByTestId } = render(<ChatBubble>Test</ChatBubble>);
 
     const messageText = getByText('Test');
@@ -104,6 +114,7 @@ describe('ChatBubble', () => {
   });
 
   it('handles empty string children', () => {
+    // Ensure empty string does not break rendering
     const { getByTestId } = render(<ChatBubble>{''}</ChatBubble>);
 
     const svg = getByTestId('chat-bubble-svg');
@@ -111,6 +122,7 @@ describe('ChatBubble', () => {
   });
 
   it('handles null children gracefully', () => {
+    // Null children should also be tolerated
     render(<ChatBubble>{null}</ChatBubble>);
 
     const svg = screen.getByTestId('chat-bubble-svg');
@@ -118,6 +130,7 @@ describe('ChatBubble', () => {
   });
 
   it('applies custom styles through style prop', () => {
+    // Inline style object must be forwarded to the container
     const customStyle = { width: 500 };
     const { getByText, getByTestId } = render(<ChatBubble style={customStyle}>Test</ChatBubble>);
 
@@ -129,6 +142,7 @@ describe('ChatBubble', () => {
   });
 
   it('calls moderateScale for maxWidth', () => {
+    // Ensure sizing util is invoked with supplied maxWidth
     const { moderateScale } = require('react-native-size-matters');
 
     render(<ChatBubble maxWidth={200}>Test</ChatBubble>);
@@ -137,6 +151,7 @@ describe('ChatBubble', () => {
   });
 
   it('uses default maxWidth when not provided', () => {
+    // When no maxWidth is passed, component uses the default constant
     const { moderateScale } = require('react-native-size-matters');
 
     render(<ChatBubble>Test</ChatBubble>);

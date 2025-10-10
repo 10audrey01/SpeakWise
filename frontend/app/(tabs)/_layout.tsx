@@ -1,3 +1,11 @@
+/**
+ * Tabs layout for the main application area
+ *
+ * Provides the bottom tab bar and tab configuration.
+ * - Uses custom HapticTab to provide haptic feedback when switching.
+ * - Uses TabBarBackground to add a blur/visual treatment behind the bar.
+ * - Platform-specific styling is applied for iOS vs Android.
+ */
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
@@ -16,14 +24,14 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
+        tabBarButton: HapticTab, 
         tabBarBackground: TabBarBackground,
         tabBarStyle: Platform.select({
           ios: {
-            // Use a transparent background on iOS to show the blur effect
+            // Keep tab bar visually overlayed so background blur shows through on iOS
             position: 'absolute',
           },
-          default: {},
+          default: {}, 
         }),
       }}
     >

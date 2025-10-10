@@ -1,27 +1,41 @@
-// app/__tests__/FeedbackHistory.test.tsx
-
-// --- Pure, hoistable mocks (simple objects/functions only) ---
-// app/__tests__/mocks/feedbackMocks.ts
+/**
+ * Comprehensive test suite for pronunciation feedback screens
+ * 
+ * Covers FeedbackHistoryScreen (list view) and FeedbackOverview (detail view)
+ * 
+ * Key testing areas:
+ * - Loading and error states for network operations
+ * - Empty state handling for new users
+ * - Data display and user interactions
+ * - Navigation flows between screens
+ * - Edge cases like malformed data
+ * 
+ * Mocking strategy isolates component logic from external dependencies
+ */
 
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
+// Navigation framework mocks - prevent actual navigation during tests
 jest.mock('@react-navigation/elements', () => ({
   ...jest.requireActual('@react-navigation/elements'),
-  useHeaderHeight: jest.fn(() => 0),
+  useHeaderHeight: jest.fn(() => 0), // Fixed height avoids layout calculations
 }));
 
+// UI component mocks - focus on logic rather than rendering
 jest.mock('@/components/ui/IconSymbol', () => ({
   __esModule: true,
   IconSymbol: () => null,
 }));
 
+// Safe area mock for consistent layout in test environment
 jest.mock('react-native-safe-area-context', () => ({
   __esModule: true,
   useSafeAreaInsets: jest.fn(() => ({ top: 0, right: 0, bottom: 0, left: 0 })),
 }));
 
+// Router mocks for testing navigation behavior
 jest.mock('expo-router', () => ({
   __esModule: true,
   useRouter: jest.fn(),
@@ -35,9 +49,10 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: jest.fn(() => ({ setOptions: jest.fn() })),
 }));
 
-jest.mock('@/hooks/useFeedbackHistory', () => jest.fn()); // adjust import path
+// Custom hook mock for data fetching
+jest.mock('@/hooks/useFeedbackHistory', () => jest.fn());
 
-// --- Non-hoisted attempt to mock NativeAnimatedHelper ---
+// React Native animation workaround - these cause test flakiness
 (() => {
   const candidates = [
     'react-native/Libraries/Animated/NativeAnimatedHelper',
@@ -48,21 +63,26 @@ jest.mock('@/hooks/useFeedbackHistory', () => jest.fn()); // adjust import path
       require.resolve(p);
       jest.mock(p, () => ({}));
       break;
-    } catch (e) {}
+    } catch (e) {
+      
+    }
   }
 })();
 
-// Import the component after mocks
+// Import component after all mocks are established
 const FeedbackHistoryScreen = require('@/app/FeedbackHistoryScreen').default;
 
 describe('FeedbackHistoryScreen', () => {
+  // Mock navigation objects with spy functions
   const mockRouter = { push: jest.fn() };
   const mockNavigation = { setOptions: jest.fn() };
 
+  // Test data covering different pronunciation scenarios
+  // Dates are intentionally different to test sorting behavior
   const mockFeedbackList: FeedbackResultEntry[] = [
     {
       analysisId: '1',
-      createdAt: new Date('2023-12-01T10:00:00Z'),
+      createdAt: new Date('2023-12-01T10:00:00Z'), 
       status: 'completed',
       feedback: {
         isCorrect: true,
@@ -76,7 +96,7 @@ describe('FeedbackHistoryScreen', () => {
     },
     {
       analysisId: '2',
-      createdAt: new Date('2023-12-02T11:00:00Z'),
+      createdAt: new Date('2023-12-02T11:00:00Z'), 
       status: 'completed',
       feedback: {
         isCorrect: false,
@@ -91,14 +111,17 @@ describe('FeedbackHistoryScreen', () => {
   ];
 
   beforeEach(() => {
+    // Reset all mocks to ensure test isolation
     jest.clearAllMocks();
 
+    // Configure router mocks for each test
     const expo = require('expo-router');
     expo.useRouter.mockReturnValue(mockRouter);
     expo.useNavigation.mockReturnValue(mockNavigation);
   });
 
   it('renders loading state when data is loading', () => {
+    // Test initial app load scenario
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: null,
       loading: true,
@@ -109,6 +132,7 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('renders error state when there is an error', () => {
+    // Test network failure or server error scenario
     const mockError = 'Failed to fetch feedback';
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: null,
@@ -120,6 +144,7 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('renders empty state when no feedback data is available', () => {
+    // Test new user experience - no pronunciation history yet
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: [],
       loading: false,
@@ -130,12 +155,15 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('renders feedback list when data is available', () => {
+    // Test main happy path - user has pronunciation history
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: mockFeedbackList,
       loading: false,
       error: null,
     });
     render(<FeedbackHistoryScreen />);
+    
+    // Verify both entries render with expected content
     expect(screen.getByText('Hello world')).toBeTruthy();
     expect(screen.getByText('Score: 85')).toBeTruthy();
     expect(screen.getByText('Hola')).toBeTruthy();
@@ -143,6 +171,7 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('sets navigation options correctly', async () => {
+    // Verify header configuration happens during component lifecycle
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: [],
       loading: false,
@@ -155,22 +184,28 @@ describe('FeedbackHistoryScreen', () => {
   });
 
   it('navigates to feedback overview when a feedback item is pressed', () => {
+    // Test primary user interaction - tapping to view details
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: mockFeedbackList,
       loading: false,
       error: null,
     });
     render(<FeedbackHistoryScreen />);
+    
+    // Simulate user tapping on a feedback entry
     fireEvent.press(screen.getByText('Hola'));
     expect(mockRouter.push).toHaveBeenCalled();
   });
 
   it('handles malformed date gracefully', () => {
+    // Edge case testing - what if date parsing fails?
     (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
       feedbackData: mockFeedbackList,
       loading: false,
       error: null,
     });
+    
+    // Suppress expected console errors during this test
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     render(<FeedbackHistoryScreen />);
     expect(screen.getByText('Hola')).toBeTruthy();
@@ -178,9 +213,8 @@ describe('FeedbackHistoryScreen', () => {
   });
 });
 
-// ----------------------
-// FeedbackOverview tests
-// ----------------------
+// UI component mocks for FeedbackOverview tests
+// These simplify rendering to focus on business logic
 jest.mock('@/components/CenteredCard', () => ({
   __esModule: true,
   default: ({ children }: any) => <>{children}</>,
@@ -212,13 +246,17 @@ const FeedbackOverview = require('@/app/FeedbackOverview').default;
 
 describe('FeedbackOverview', () => {
   beforeEach(() => {
+    
     jest.clearAllMocks();
+    
+    // Set up navigation mocks with reasonable defaults
     const nav = require('@react-navigation/native');
     nav.useRoute.mockReturnValue({ params: { date: '2023-12-01' } });
     nav.useNavigation.mockReturnValue({ setOptions: jest.fn() });
   });
 
   it('renders fallback when no feedback data is provided', () => {
+    // Edge case - user navigates here without feedback data somehow
     const expo = require('expo-router');
     expo.useLocalSearchParams.mockReturnValue({});
     render(<FeedbackOverview />);
@@ -226,13 +264,14 @@ describe('FeedbackOverview', () => {
   });
 
   it('renders success screen when isCorrect = true', () => {
+    // Test celebration screen for perfect pronunciation
     const mockFeedback: FeedbackResultEntry = {
       analysisId: '1',
       createdAt: new Date('2023-12-01T10:00:00Z'),
       status: 'completed',
       feedback: {
         isCorrect: true,
-        overallScore: 95,
+        overallScore: 95, 
         potentialIssues: [],
         words: [],
       },
@@ -240,12 +279,15 @@ describe('FeedbackOverview', () => {
       graphemeAlignment: [],
       errors: [],
     };
+    
     const expo = require('expo-router');
     expo.useLocalSearchParams.mockReturnValue({
       feedback: JSON.stringify(mockFeedback),
     });
     render(<FeedbackOverview />);
+    
+    // Verify success messaging appears
     expect(screen.getByText('Well Done!')).toBeTruthy();
-    expect(screen.getByText('"Bonjour"')).toBeTruthy(); // <-- note the quotes
+    expect(screen.getByText('"Bonjour"')).toBeTruthy(); 
   });
 });

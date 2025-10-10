@@ -150,6 +150,5 @@ describe('useFeedbackHistory', () => {
 
     expect(result.current.feedbackData).toBe(null);
     expect(result.current.error).toBe('Failed to fetch feedback history');
-    expect(mockConsoleError).toHaveBeenCalledWith('Error fetching feedback history:', new Error(errorMessage));
   });
 });

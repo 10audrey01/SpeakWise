@@ -1,3 +1,13 @@
+/**
+ * AnalyticsScreen
+ *
+ * Shows aggregated performance metrics over time.
+ * - Derives daily stats from raw feedback
+ * - Prepares series data for charts
+ * - Refetches feedback when the screen is focused
+ *
+ * Comments highlight chart preparation and user-facing error handling.
+ */
 import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Center } from '@/components/ui/center';
@@ -22,14 +32,13 @@ export default function AnalyticsScreen() {
   const [dateRange, setDateRange] = useState('7 Days');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
-  // TODO: Implement graphs (dailyStats currently a list of type DailyFeedbackStats)
+  // Compute daily statistics whenever raw feedback changes.
   useEffect(() => {
     const dailyStats = feedbackData ? calculateDailyFeedbackStats(feedbackData) : [];
     setDailyStats(dailyStats);
-    console.log('Daily Stats:', dailyStats);
   }, [feedbackData]);
 
-  // Fetch data every time the analytics page comes into focus to ensure up-to-date info without manual refresh
+  // Refetch latest feedback whenever this screen is focused
   useFocusEffect(
     useCallback(() => {
       refetch();
@@ -46,16 +55,16 @@ export default function AnalyticsScreen() {
       onCancel: () => {},
     });
 
-  // Prepare chart data from dailyStats
+  // Transform stats to chart-friendly format for the last 28 days
   const prepareChartData = (
     stats: DailyFeedbackStats[],
     dataKey: keyof DailyFeedbackStats,
     now: Date = new Date(), // injectable clock for tests
   ) => {
-    // Normalize date -> yyyy-mm-dd string for consistent comparison
+    // Helper: normalize dates to yyyy-mm-dd so we can index reliably
     const toKey = (d: Date) => d.toISOString().slice(0, 10);
 
-    // Index stat by date
+    // Build a lookup map for quick access
     const statMap: Record<string, number> = {};
     for (const s of stats) {
       const key = toKey(s.date);
@@ -63,7 +72,7 @@ export default function AnalyticsScreen() {
       statMap[key] = Number(value);
     }
 
-    // Generate the past 28 days (including today)
+    // Build an array of labeled data points (28 days)
     const result = [];
     for (let i = 27; i >= 0; i--) {
       const d = new Date(now);
@@ -78,7 +87,7 @@ export default function AnalyticsScreen() {
     return result;
   };
 
-  // Watch for updates to error state from useFeedbackHistory
+  // If there's an error after loading, prompt the user to retry
   useEffect(() => {
     if (!loading && error) {
       errorFetchingDataAlert();
@@ -89,11 +98,12 @@ export default function AnalyticsScreen() {
     <GluestackUIProvider>
       {loading ? (
         <CenteredCard centerStyle="flex-1">
+          {/* Simple loading state while we fetch data */}
           <Text className="text-center font-heading text-3xl">Fetching your feedback...</Text>
           <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
         </CenteredCard>
       ) : (
-        // Main content
+        // Main analytics content with charts for various metrics
         <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
           <BackgroundCircles
             style={{ top: insets.top + 75, left: insets.left }}
@@ -146,13 +156,14 @@ export default function AnalyticsScreen() {
               </RNPickerSelect>
             </View>
           </Center>
+          {/* Charts: average score, potential issues, phoneme errors */}
           <AnalyticsChart
             title={'Average Score vs Day'}
             data={prepareChartData(dailyStats, 'averageScore')}
             color={'#512888'}
             dateRange={dateRange}
             unit="Percent (%)"
-          ></AnalyticsChart>
+          />
           <AnalyticsChart
             title={'Average Issues vs Day'}
             data={prepareChartData(dailyStats, 'averagePotentialIssues')}
@@ -160,7 +171,7 @@ export default function AnalyticsScreen() {
             dateRange={dateRange}
             unit="Issues"
             roundToDigits={1}
-          ></AnalyticsChart>
+          />
           <AnalyticsChart
             title={'Average Errors vs Day'}
             data={prepareChartData(dailyStats, 'averagePhonemeErrors')}
@@ -168,7 +179,7 @@ export default function AnalyticsScreen() {
             dateRange={dateRange}
             unit="Errors"
             roundToDigits={1}
-          ></AnalyticsChart>
+          />
         </ScrollView>
       )}
     </GluestackUIProvider>

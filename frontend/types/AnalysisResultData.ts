@@ -1,4 +1,7 @@
-// A single phoneme evaluation
+/**
+ * A single phoneme evaluation within a word.
+ * - Index fields point into the original reference text string.
+ */
 export type PhonemeResult = {
   phoneme: string;
   isCorrect: boolean;
@@ -7,7 +10,10 @@ export type PhonemeResult = {
   endCharIndex: number;
 };
 
-// A word-level analysis, containing phoneme breakdown
+/**
+ * A word-level analysis record with the phoneme breakdown for that word.
+ * `startCharIndex` and `endCharIndex` are inclusive character indices into the reference text.
+ */
 export type WordResult = {
   word: string;
   isCorrect: boolean;
@@ -16,7 +22,11 @@ export type WordResult = {
   phonemes: PhonemeResult[];
 };
 
-// The main analysis result payload
+/**
+ * The primary analysis result payload summarizing correctness and details.
+ * - `overallScore` is a 0-100 score (higher is better).
+ * - `potentialIssues` holds human-readable flags (e.g., "pace", "intonation").
+ */
 export type AnalysisResultData = {
   isCorrect: boolean;
   overallScore: number;
@@ -24,14 +34,21 @@ export type AnalysisResultData = {
   words: WordResult[];
 };
 
-// The response if the job is still queued or processing
+/**
+ * Response returned when a job is created or still in progress.
+ * `status` typically includes values like "queued", "processing", or "completed".
+ */
 export type AnalysisJobStatusResponse = {
   analysisId: string;
   status: string;
   message: string;
 };
 
-// Grapheme-to-phoneme alignment
+/**
+ * Grapheme-to-phoneme alignment record for highlighting specific character ranges.
+ * - `charRange` is a tuple [startIndex, endIndex] inclusive in the reference text.
+ * - `graphemes` contains the exact substring mapped to the `phoneme`.
+ */
 export type GraphemeAlignment = {
   wordIndex: number;
   phonemeIndex: number;
@@ -42,7 +59,10 @@ export type GraphemeAlignment = {
   graphemes: string;
 };
 
-// Error metadata
+/**
+ * Structured error metadata pointing to specific mispronunciations or mismatches.
+ * `type` may include values like "phoneme_mispronunciation".
+ */
 export type AnalysisError = {
   type: string; // e.g. "phoneme_mispronunciation"
   wordIndex: number;
@@ -52,7 +72,11 @@ export type AnalysisError = {
   charRange: [number, number];
 };
 
-// Full API response when job is complete
+/**
+ * Full API payload when the analysis job has finished processing.
+ * - `result` contains overall metrics and per-word breakdowns.
+ * - `graphemeAlignment` and `errors` provide detailed indexing for UI highlighting.
+ */
 export type AnalysisCompletedResponse = {
   analysisId: string;
   status: string;

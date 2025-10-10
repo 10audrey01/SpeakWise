@@ -1,13 +1,14 @@
-import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
-import { act, fireEvent, render } from '@testing-library/react-native';
-import React, { ReactNode } from 'react';
-import PhonemeErrorsCard from '../PhonemeErrorsCard';
 // This test case checks that the PhonemeErrorsCard component:
 // - Renders a "Sample" button for each phoneme error in the provided mock data.
 // - Verifies the number of "Sample" buttons matches the number of phoneme errors.
 // - Simulates a press event on each button to ensure it is interactive.
 // It does not check the actual log output or callback, but confirms the buttons are rendered and can be pressed.
+
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import React, { ReactNode } from 'react';
+import PhonemeErrorsCard from '../PhonemeErrorsCard';
 
 // Mock console.log and console.error to avoid error logs in tests
 jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -16,7 +17,7 @@ jest.spyOn(console, 'log').mockImplementation(() => {});
 // Mock Animated to prevent async updates
 jest.mock('@expo/vector-icons', () => ({
   ...jest.requireActual('@expo/vector-icons'),
-  FontAwesome: () => null, // or your icon component name
+  FontAwesome: () => null, 
 }));
 
 jest.mock('react-native', () => {
@@ -199,14 +200,12 @@ describe('PhonemeErrorsAccordion', () => {
   });
 
   it('renders a Example button for each phoneme error', () => {
-    // ARRANGE
     const { getByText } = render(
       <TestWrapper>
         <PhonemeErrorsCard analysis={mockAnalysisResultData} />
       </TestWrapper>,
     );
 
-    // ASSERT
     const coachButtons = getByText('"sh"');
     expect(coachButtons).toBeTruthy();
   });

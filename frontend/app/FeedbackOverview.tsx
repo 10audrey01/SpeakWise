@@ -1,3 +1,11 @@
+/**
+ * FeedbackOverview - Pronunciation analysis result viewer
+ *
+ * Shows users their pronunciation feedback with either a success celebration
+ * or detailed error breakdown with phoneme-level analysis. Feedback data
+ * comes through navigation params as a JSON-encoded string.
+ */
+
 import AnalysisResultView from '@/components/AnalysisResultView';
 import CenteredCard from '@/components/CenteredCard';
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
@@ -6,6 +14,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
+/**
+ * Expected route parameters structure
+ * Date comes from the history list, other fields for future expansion
+ */
 type OverviewRouteParams = {
   date: string;
   score: string;
@@ -18,33 +30,36 @@ export default function OverviewScreen() {
   const navigation = useNavigation();
   const { date } = route.params as OverviewRouteParams;
 
+  // Extract the JSON-encoded feedback from URL search params
   const { feedback } = useLocalSearchParams<{ feedback: string }>();
   const feedbackEntry: FeedbackResultEntry = feedback ? JSON.parse(feedback) : null;
 
-  // Dynamically update the title based on the date
+  // Set header title immediately using the passed date
   useLayoutEffect(() => {
     navigation.setOptions({
       title: `Feedback (${date})`,
       headerTitleStyle: {
-        fontFamily: 'Poppins-Bold', // make sure Poppins is loaded
+        fontFamily: 'Poppins-Bold',
         fontSize: 20,
       },
     });
   }, [navigation, date]);
 
+  // Local state to hold parsed feedback data
   const [speechResult, setSpeechResult] = useState<FeedbackResultEntry | null>(null);
 
+  // Once feedback loads, update local state and refine the header title
   useEffect(() => {
     if (feedbackEntry) {
       setSpeechResult(feedbackEntry as FeedbackResultEntry);
 
-      // set navigation title once
       navigation.setOptions({
         title: `Feedback (${new Date(feedbackEntry.createdAt ? feedbackEntry.createdAt : '').toDateString()})`,
       });
     }
-  }, []); // run only once on mount
+  }, []);
 
+  // Safety check - shouldn't happen but prevents crashes
   if (!feedbackEntry) return <Text>No feedback data found.</Text>;
 
   return (

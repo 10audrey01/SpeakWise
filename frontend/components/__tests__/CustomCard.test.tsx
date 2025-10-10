@@ -1,3 +1,9 @@
+/*
+  Test file: CustomCard and CustomCardText
+  Purpose: Verify that the CustomCard wrapper and the CustomCardText helper render
+  children, apply styling props, and forward text-related props correctly.
+*/
+
 import { render } from '@testing-library/react-native';
 import { CustomCard, CustomCardText } from '../CustomCard';
 
@@ -8,6 +14,7 @@ describe('Custom Card Component', () => {
   };
 
   it('renders correctly with default props', () => {
+    // Ensure title and children content are present
     const { getByText } = render(<CustomCard {...defaultProps} />);
     expect(getByText('Test Card')).toBeTruthy();
     expect(getByText('Card Content')).toBeTruthy();
@@ -15,13 +22,16 @@ describe('Custom Card Component', () => {
 
 });
 
+// Tests for the text helper
 describe('CustomCardText Component', () => {
   it('renders text correctly', () => {
+    // Basic rendering of supplied text prop
     const { getByText } = render(<CustomCardText text="Test text content" />);
     expect(getByText('Test text content')).toBeTruthy();
   });
 
   it('applies custom style prop correctly', () => {
+    // When style/className is provided it should appear on the text element
     const customStyle = 'text-red-500';
     const { getByText } = render(
       <CustomCardText text="Styled text" style={customStyle} />
@@ -31,6 +41,7 @@ describe('CustomCardText Component', () => {
   });
 
   it('applies numberOfLines prop correctly', () => {
+    // Ensure numberOfLines is forwarded to the native Text
     const { getByText } = render(
       <CustomCardText text="Long text content" numberOfLines={2} />
     );
@@ -39,6 +50,7 @@ describe('CustomCardText Component', () => {
   });
 
   it('applies adjustsFontSizeToFit prop correctly', () => {
+    // Ensure font size fitting flag is applied
     const { getByText } = render(
       <CustomCardText text="Adjustable text" adjustsFontSizeToFit={true} />
     );
@@ -47,6 +59,7 @@ describe('CustomCardText Component', () => {
   });
 
   it('renders with all props combined', () => {
+    // Verify combined props do not interfere with each other
     const { getByText } = render(
       <CustomCardText 
         text="Complex text" 

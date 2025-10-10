@@ -1,11 +1,17 @@
+/**
+ * Service functions for submitting audio to the backend for analysis and
+ * persisting feedback results to Firestore.
+ */
 import { AnalysisCompletedResponse, AnalysisJobStatusResponse } from '@/types/AnalysisResultData';
 
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../config/firebaseConfig';
 
+/** Base URL for the backend API, sourced from Expo public env vars. */
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
+/** Shape of a file object used for multipart upload to the analysis API. */
 export type AudioFileObject = {
   uri: string;
   name: string;
@@ -13,16 +19,16 @@ export type AudioFileObject = {
 };
 
 /**
- * Submit an audio file for pronunciation analysis
- * @param referenceText The text that should be pronounced
- * @param audioFile The audio file containing the pronunciation
- * @returns Promise with the analysis job information
+ * Submit an audio file for pronunciation analysis.
+ *
+ * @param referenceText Text the user was asked to pronounce.
+ * @param audioFile File object (uri/name/type) with the recorded audio.
+ * @returns Promise resolving to analysis job information.
  */
 export async function submitAnalysis(
   referenceText: string,
   audioFile: AudioFileObject,
 ): Promise<AnalysisJobStatusResponse> {
-  // Match backend expectation for form-data
   const formData = new FormData();
   formData.append('referenceText', referenceText);
   formData.append('audioData', {
@@ -30,7 +36,6 @@ export async function submitAnalysis(
     name: audioFile.name,
     type: audioFile.type,
   } as any);
-  console.log(formData);
   const response = await fetch(`${API_BASE_URL}/analysis`, {
     method: 'POST',
     body: formData,
@@ -43,9 +48,10 @@ export async function submitAnalysis(
 }
 
 /**
- * Check the status of an analysis job or get the completed results
- * @param analysisId The ID of the analysis job
- * @returns Promise with either job status or completed results
+ * Check the status of an analysis job or get the completed results.
+ *
+ * @param analysisId Analysis job ID returned by submitAnalysis.
+ * @returns Promise resolving to job status or completed results.
  */
 export async function getAnalysisResult(
   analysisId: string,
@@ -65,15 +71,15 @@ export async function getAnalysisResult(
     const result = await response.json();
     return result;
   } catch (error) {
-    console.log(error);
     throw error;
   }
 } // make sure you have db exported
 
 /**
- * Save feedback result to Firestore under the user's document
- * @param uid The user's UID
- * @param result The feedback result data to save
+ * Save feedback result to Firestore under the user's document.
+ *
+ * @param uid Firebase Authentication user UID.
+ * @param result Feedback result data to persist.
  */
 export const saveFeedbackResult = async (uid: string, result: FeedbackResultEntry) => {
   try {
@@ -82,8 +88,6 @@ export const saveFeedbackResult = async (uid: string, result: FeedbackResultEntr
       ...result,
       createdAt: serverTimestamp(),
     });
-    console.log('Feedback saved to Firebase!');
   } catch (error) {
-    console.error('Error saving feedback to Firebase:', error);
   }
 };

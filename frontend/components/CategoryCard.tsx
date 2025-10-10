@@ -1,13 +1,29 @@
+/**
+ * CategoryCard renders a card for a prompt category, showing the
+ * category name and example prompts.
+ */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { PromptGroup } from '@/types/promptData';
 import ArrowButton from './ArrowButton';
 
+/**
+ * Props for {@link CategoryCard}.
+ *
+ * @property category The prompt category to display, including its name and prompts.
+ * @property onPress Callback when the card is pressed.
+ */
 type CategoryCardProps = {
   category: PromptGroup;
   onPress: () => void;
 };
 
+/**
+ * Touchable card displaying a category name and its example prompts.
+ *
+ * @param props Component props
+ * @returns React.ReactElement
+ */
 export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   const examplePrompts = category.prompts.slice(0, 2);
 

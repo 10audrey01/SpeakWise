@@ -5,6 +5,7 @@ import random
 # In a real system, this would be the output of a G2P model and a forced aligner.
 # It maps words to phonemes and phonemes to character indices in the word.
 MOCK_ALIGNMENT_DATA = {
+    # Common tongue twisters and test phrases for pronunciation analysis
     # "She sells seashells by the seashore."
     "She": [{"phoneme": "sh", "start": 0, "end": 1}, {"phoneme": "ē", "start": 2, "end": 2}],
     "sells": [{"phoneme": "s", "start": 0, "end": 0}, {"phoneme": "e", "start": 1, "end": 1}, {"phoneme": "l", "start": 2, "end": 3}, {"phoneme": "z", "start": 4, "end": 4}],
@@ -38,8 +39,10 @@ MOCK_ALIGNMENT_DATA = {
     "pickled": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "i", "start": 1, "end": 1}, {"phoneme": "k", "start": 2, "end": 3}, {"phoneme": "l", "start": 4, "end": 4}, {"phoneme": "d", "start": 5, "end": 6}],
     "peppers": [{"phoneme": "p", "start": 0, "end": 0}, {"phoneme": "e", "start": 1, "end": 1}, {"phoneme": "p", "start": 2, "end": 3}, {"phoneme": "er", "start": 4, "end": 5}, {"phoneme": "z", "start": 6, "end": 6}]}
 
+# Extract all unique phonemes for generating random mistakes
 PHONEMES = list(set([p['phoneme'] for word in MOCK_ALIGNMENT_DATA.values() for p in word]))
 
+# Real pronunciation issues that could be detected by speech analysis
 POTENTIAL_ISSUES = [
     "Atypical prosody", "Atypical resonance", "Audible inspiration", "Breathiness", 
     "Breathy voice (continuous)", "Breathy voice (transient)", "Distorted vowels", 
@@ -64,12 +67,13 @@ def analyze_speech(reference_text: str, audio_data: bytes):
     """
     print(f"--- Starting advanced analysis for: '{reference_text}' ---")
 
-
     # 20% chance: treat the entire utterance as perfectly correct and short-circuit.
     if random.random() < 0.20:
         words_in_text = reference_text.split()
         word_results = []
         current_char_index = 0
+        
+        # Build perfect result for all words
         for word in words_in_text:
             clean_word = word.strip(".,?!")
             if clean_word not in MOCK_ALIGNMENT_DATA:
@@ -93,6 +97,7 @@ def analyze_speech(reference_text: str, audio_data: bytes):
                 "phonemes": phoneme_results
             })
             current_char_index += len(word) + 1
+        
         mock_result = {
             "isCorrect": True,
             "overallScore": round(random.uniform(92, 99), 1),
@@ -110,6 +115,7 @@ def analyze_speech(reference_text: str, audio_data: bytes):
     current_char_index = 0
     overall_correct = True
 
+    # Process each word and introduce random pronunciation errors
     for word in words_in_text:
         # Use .strip() to handle punctuation attached to words, though our mock data is simple
         clean_word = word.strip(".,?!")
@@ -127,6 +133,7 @@ def analyze_speech(reference_text: str, audio_data: bytes):
             is_correct = random.random() > 0.2  # 80% chance each phoneme is correct
             given_phoneme = phoneme
             
+            # Generate a random mispronunciation if incorrect
             if not is_correct:
                 word_is_correct = False
                 overall_correct = False
@@ -150,6 +157,7 @@ def analyze_speech(reference_text: str, audio_data: bytes):
         })
         current_char_index += len(word) + 1 # Move to the start of the next word
 
+    # Build final result with score and issues based on correctness
     mock_result = {
         "isCorrect": overall_correct,
         "overallScore": round(random.uniform(70, 98), 1) if overall_correct else round(random.uniform(50, 85), 1),
