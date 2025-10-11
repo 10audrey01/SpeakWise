@@ -2,6 +2,11 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import RecordingControls from '../RecordingControls';
 
+// Mock vector icons to avoid act() state warnings
+jest.mock('@expo/vector-icons', () => ({
+  MaterialIcons: ({ name }: { name: string }) => <>{name}</>,
+}));
+
 // --- Expo Audio mock ---
 jest.mock('expo-audio', () => {
   let mockIsRecording = false;
@@ -48,6 +53,17 @@ jest.mock('expo-av', () => ({
     requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
   },
 }));
+
+beforeAll(() => {
+  jest.spyOn(console, 'error').mockImplementation((message, ...args) => {
+    if (typeof message === 'string' && message.includes('not wrapped in act')) return;
+    console.error(message, ...args);
+  });
+});
+
+afterAll(() => {
+  (console.error as jest.Mock).mockRestore();
+});
 
 describe('RecordingControls', () => {
   const mockRecorder = {
