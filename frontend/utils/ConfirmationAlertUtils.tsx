@@ -3,16 +3,16 @@ import { Alert } from 'react-native';
 /**
  * Confirmation Alert
  * - `confirmText` and `cancelText` default to "Ok" and "Cancel".
- * - `onCancel` is optional 
+ * - `onCancel` is optional
  */
-interface ConfirmationAlertProps {
+type ConfirmationAlertProps = {
   title: string;
   message: string;
   confirmText?: string;
   cancelText?: string;
   onConfirm: () => void;
   onCancel?: () => void;
-}
+};
 
 /**
  *

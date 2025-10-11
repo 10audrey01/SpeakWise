@@ -19,14 +19,17 @@ import { Pressable, Text, View } from 'react-native';
  * @property className Optional Tailwind classes for the outer Pressable.
  */
 type CustomButtonProps = {
-  readonly text?: string;
-  readonly title?: string;
-  readonly onPress?: () => void;
-  readonly pressedBg: string;
-  readonly defaultBg: string;
-  readonly textClassName?: string;
-  readonly iconName?: SFSymbol;
-  readonly className?: string;
+  text?: string; // allow either "text" or "title"
+  title?: string; // alias for text
+  onPress?: () => void;
+  pressedBg: string;
+  defaultBg: string;
+  textClassName?: string;
+  iconName?: SFSymbol;
+  iconSize?: number;
+  className?: string;
+  disabled?: boolean;
+  testID?: string;
 };
 
 /**
@@ -58,7 +61,10 @@ export default function CustomButton({
   defaultBg,
   textClassName = 'font-medium text-lg text-gray-700',
   iconName,
+  iconSize = 28,
   className,
+  disabled = false,
+  testID,
 }: CustomButtonProps) {
   const label = text ?? title ?? '';
   const color = getTextColorFromClass(textClassName);
@@ -75,6 +81,8 @@ export default function CustomButton({
         shadowRadius: 3.84,
         elevation: 5,
       }}
+      disabled={disabled}
+      testID={testID}
     >
       {({ pressed }) => (
         <View
@@ -87,7 +95,7 @@ export default function CustomButton({
           <Text className={textClassName} allowFontScaling={true} style={{ flex: 1 }}>
             {label}
           </Text>
-          {iconName && <IconSymbol name={iconName} size={28} color={color} style={{ marginLeft: 8 }} />}
+          {iconName && <IconSymbol name={iconName} size={iconSize} color={color} style={{ marginLeft: 8 }} />}
         </View>
       )}
     </Pressable>

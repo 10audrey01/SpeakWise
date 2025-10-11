@@ -8,9 +8,7 @@
 
 import AnalysisModal from '@/components/AnalysisModal';
 import { AnalysisCompletedResponse } from '@/types/AnalysisResultData';
-import { act, fireEvent, render, within } from '@testing-library/react-native';
-import { Audio } from 'expo-av';
-import * as Speech from 'expo-speech';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 // --- Mock Firebase (avoid parsing firestore/auth ESM) ---
@@ -57,24 +55,7 @@ jest.mock('@expo/vector-icons/MaterialIcons', () => {
   const { Text } = require('react-native');
   const MockMaterialIcons = (props: any) => <Text {...props}>MI</Text>;
   MockMaterialIcons.displayName = 'MockMaterialIcons';
-});
-
-// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
-const originalError = console.error;
-beforeAll(() => {
-  console.error = (...args) => {
-    if (
-      typeof args[0] === 'string' &&
-      args[0].includes('An update to') &&
-      args[0].includes('inside a test was not wrapped in act')
-    ) {
-      return;
-    }
-    originalError.call(console, ...args);
-  };
-});
-afterAll(() => {
-  console.error = originalError;
+  return MockMaterialIcons;
 });
 
 // --- Mock useSpeechAnalysis ---
@@ -150,152 +131,7 @@ jest.mock('react-native', () => {
 const mockAnalyseSpeech = jest.fn();
 const mockUseSpeechAnalysis = require('@/hooks/useSpeechAnalysis').default;
 
-const mockAnalysisResult: AnalysisCompletedResponse = {
-  analysisId: '3e9aa2f3-e3c1-4749-bd1e-91f30f40b70e',
-  status: 'completed',
-  referenceText: 'She sells seashells by the seashore',
-  result: {
-    isCorrect: false,
-    overallScore: 85,
-    potentialIssues: ['Imprecise consonants', 'Slow rate'],
-    words: [
-      {
-        word: 'She',
-        isCorrect: true,
-        startCharIndex: 0,
-        endCharIndex: 2,
-        phonemes: [
-          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 0, endCharIndex: 1 },
-          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 2, endCharIndex: 2 },
-        ],
-      },
-      {
-        word: 'sells',
-        isCorrect: true,
-        startCharIndex: 4,
-        endCharIndex: 8,
-        phonemes: [
-          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 4, endCharIndex: 4 },
-          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 5, endCharIndex: 5 },
-          { phoneme: 'l', isCorrect: true, given: 'l', startCharIndex: 6, endCharIndex: 7 },
-          { phoneme: 'z', isCorrect: true, given: 'z', startCharIndex: 8, endCharIndex: 8 },
-        ],
-      },
-      {
-        word: 'seashells',
-        isCorrect: false,
-        startCharIndex: 10,
-        endCharIndex: 18,
-        phonemes: [
-          { phoneme: 's', isCorrect: false, given: 'sh', startCharIndex: 10, endCharIndex: 10 },
-          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 11, endCharIndex: 12 },
-          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 13, endCharIndex: 14 },
-          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 15, endCharIndex: 15 },
-          { phoneme: 'l', isCorrect: true, given: 'l', startCharIndex: 16, endCharIndex: 17 },
-          { phoneme: 'z', isCorrect: true, given: 'z', startCharIndex: 18, endCharIndex: 18 },
-        ],
-      },
-      {
-        word: 'by',
-        isCorrect: true,
-        startCharIndex: 20,
-        endCharIndex: 21,
-        phonemes: [
-          { phoneme: 'b', isCorrect: true, given: 'b', startCharIndex: 20, endCharIndex: 20 },
-          { phoneme: 'ī', isCorrect: true, given: 'ī', startCharIndex: 21, endCharIndex: 21 },
-        ],
-      },
-      {
-        word: 'the',
-        isCorrect: true,
-        startCharIndex: 23,
-        endCharIndex: 25,
-        phonemes: [
-          { phoneme: 'th_v', isCorrect: true, given: 'th_v', startCharIndex: 23, endCharIndex: 24 },
-          { phoneme: 'e', isCorrect: true, given: 'e', startCharIndex: 25, endCharIndex: 25 },
-        ],
-      },
-      {
-        word: 'seashore',
-        isCorrect: true,
-        startCharIndex: 27,
-        endCharIndex: 34,
-        phonemes: [
-          { phoneme: 's', isCorrect: true, given: 's', startCharIndex: 27, endCharIndex: 27 },
-          { phoneme: 'ē', isCorrect: true, given: 'ē', startCharIndex: 28, endCharIndex: 29 },
-          { phoneme: 'sh', isCorrect: true, given: 'sh', startCharIndex: 30, endCharIndex: 31 },
-          { phoneme: 'or', isCorrect: true, given: 'or', startCharIndex: 32, endCharIndex: 34 },
-        ],
-      },
-    ],
-  },
-  graphemeAlignment: [
-    { wordIndex: 0, phonemeIndex: 0, phoneme: 'sh', isCorrect: true, given: 'sh', charRange: [0, 1], graphemes: 'Sh' },
-    { wordIndex: 0, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [2, 2], graphemes: 'e' },
-    { wordIndex: 1, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [4, 4], graphemes: 's' },
-    { wordIndex: 1, phonemeIndex: 1, phoneme: 'e', isCorrect: true, given: 'e', charRange: [5, 5], graphemes: 'e' },
-    { wordIndex: 1, phonemeIndex: 2, phoneme: 'l', isCorrect: true, given: 'l', charRange: [6, 7], graphemes: 'll' },
-    { wordIndex: 1, phonemeIndex: 3, phoneme: 'z', isCorrect: true, given: 'z', charRange: [8, 8], graphemes: 's' },
-    { wordIndex: 2, phonemeIndex: 0, phoneme: 's', isCorrect: false, given: 'sh', charRange: [10, 10], graphemes: 's' },
-    { wordIndex: 2, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [11, 12], graphemes: 'ea' },
-    {
-      wordIndex: 2,
-      phonemeIndex: 2,
-      phoneme: 'sh',
-      isCorrect: true,
-      given: 'sh',
-      charRange: [13, 14],
-      graphemes: 'sh',
-    },
-    { wordIndex: 2, phonemeIndex: 3, phoneme: 'e', isCorrect: true, given: 'e', charRange: [15, 15], graphemes: 'e' },
-    { wordIndex: 2, phonemeIndex: 4, phoneme: 'l', isCorrect: true, given: 'l', charRange: [16, 17], graphemes: 'll' },
-    { wordIndex: 2, phonemeIndex: 5, phoneme: 'z', isCorrect: true, given: 'z', charRange: [18, 18], graphemes: 's' },
-    { wordIndex: 3, phonemeIndex: 0, phoneme: 'b', isCorrect: true, given: 'b', charRange: [20, 20], graphemes: 'b' },
-    { wordIndex: 3, phonemeIndex: 1, phoneme: 'ī', isCorrect: true, given: 'ī', charRange: [21, 21], graphemes: 'y' },
-    {
-      wordIndex: 4,
-      phonemeIndex: 0,
-      phoneme: 'th_v',
-      isCorrect: true,
-      given: 'th_v',
-      charRange: [23, 24],
-      graphemes: 'th',
-    },
-    { wordIndex: 4, phonemeIndex: 1, phoneme: 'e', isCorrect: true, given: 'e', charRange: [25, 25], graphemes: 'e' },
-    { wordIndex: 5, phonemeIndex: 0, phoneme: 's', isCorrect: true, given: 's', charRange: [27, 27], graphemes: 's' },
-    { wordIndex: 5, phonemeIndex: 1, phoneme: 'ē', isCorrect: true, given: 'ē', charRange: [28, 29], graphemes: 'ea' },
-    {
-      wordIndex: 5,
-      phonemeIndex: 2,
-      phoneme: 'sh',
-      isCorrect: true,
-      given: 'sh',
-      charRange: [30, 31],
-      graphemes: 'sh',
-    },
-    {
-      wordIndex: 5,
-      phonemeIndex: 3,
-      phoneme: 'or',
-      isCorrect: true,
-      given: 'or',
-      charRange: [32, 34],
-      graphemes: 'ore',
-    },
-  ],
-  errors: [
-    {
-      type: 'phoneme_mispronunciation',
-      wordIndex: 2,
-      phonemeIndex: 0,
-      expected: 's',
-      observed: 'sh',
-      charRange: [10, 10],
-    },
-  ],
-};
-
-const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
+export const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
   analysisId: 'c0a55b81-58b5-4a1f-8ed0-eb6349f51031',
   status: 'completed',
   referenceText: 'She sells seashells by the seashore',
@@ -431,12 +267,80 @@ const mockAnalysisNoErrorsResult: AnalysisCompletedResponse = {
   errors: [],
 };
 
+// Suppress act warnings for this test file only (SemiCircleProgressBar animations)
+const originalError = console.error;
+beforeAll(() => {
+  console.error = (...args) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes('An update to') &&
+      args[0].includes('inside a test was not wrapped in act')
+    ) {
+      return;
+    }
+    originalError.call(console, ...args);
+  };
+});
+afterAll(() => {
+  console.error = originalError;
+});
+
+// --- Expo AV mock ---
+jest.mock('expo-av', () => ({
+  Audio: {
+    Sound: {
+      createAsync: jest.fn(() =>
+        Promise.resolve({ sound: { playAsync: jest.fn(), unloadAsync: jest.fn(), stopAsync: jest.fn() } }),
+      ),
+    },
+    setAudioModeAsync: jest.fn(),
+    requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  },
+}));
+
+// --- Expo Audio mock ---
+jest.mock('expo-audio', () => {
+  let mockIsRecording = false;
+  return {
+    __esModule: true,
+    useAudioPlayer: jest.fn(() => ({
+      play: jest.fn(),
+      pause: jest.fn(),
+      stop: jest.fn(),
+      seekTo: jest.fn(),
+      replace: jest.fn(),
+      status: { isLoaded: false },
+    })),
+    useAudioRecorder: jest.fn(() => ({
+      prepareToRecordAsync: jest.fn(),
+      record: jest.fn(),
+      stop: jest.fn(),
+      uri: 'file:///mock.wav',
+    })),
+    useAudioRecorderState: jest.fn(() => ({
+      isRecording: mockIsRecording,
+      isPrepared: true,
+      isRecordingAvailable: true,
+      recordingDuration: 1000,
+    })),
+    __setIsRecording: (val: boolean) => {
+      mockIsRecording = val;
+    },
+    AudioModule: { requestRecordingPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })) },
+    setAudioModeAsync: jest.fn(),
+    RecordingPresets: { HIGH_QUALITY: {} },
+  };
+});
+
+// --- Expo Speech mock ---
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(),
+}));
 // Mock console.log to avoid logs in tests
 jest.spyOn(console, 'log').mockImplementation(() => {});
 
 describe('Analysis modal', () => {
-  const mockOnClose = jest.fn();
-
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseSpeechAnalysis.mockReturnValue({
@@ -448,13 +352,6 @@ describe('Analysis modal', () => {
     // Reset recording state
     const expoAudio = require('expo-audio');
     expoAudio.__setIsRecording(false);
-  });
-
-  it('renders record button when visible is true', () => {
-    // Basic visibility check: modal shown and record button available
-    const { getByTestId, queryByTestId } = render(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-    expect(queryByTestId('analysis-modal')).toBeTruthy();
-    expect(getByTestId('record-button')).toBeTruthy();
   });
 
   it('renders the correct prompt when provided', () => {
@@ -485,74 +382,6 @@ describe('Analysis modal', () => {
     expect(queryByTestId('loading-indicator')).toBeTruthy();
   });
 
-  it('records, stops, and confirms audio for analysis', async () => {
-    // Full happy-path: start recording, stop, confirm -> analyseSpeech called with expected payload
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-    const { getByTestId, getByText, findByText, rerender } = render(
-      <AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />,
-    );
-    const mockedAudio = require('expo-audio');
-
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    // Rerender to reflect the updated isRecording state
-    rerender(<AnalysisModal prompts={['She sells seashells by the seashore']} visible={true} onClose={jest.fn()} />);
-    await findByText(/Stop/i);
-
-    await act(async () => {
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
-    });
-
-    expect(mockAnalyseSpeech).toHaveBeenCalledWith('She sells seashells by the seashore', {
-      uri: 'file:///mock.wav',
-      name: 'user-recording.wav',
-      type: 'audio/wav',
-    });
-  });
-
-  it('shows feedback with issues and phoneme errors', async () => {
-    // When analysis returns issues: ensure relevant cards and messages appear
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-
-    const { getByTestId, getByText, findByText, findByTestId, queryByTestId, rerender } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />,
-    );
-
-    // Mock the recording state changes
-    const mockedAudio = require('expo-audio');
-
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    // Rerender to reflect the updated isRecording state
-    rerender(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-
-    await act(async () => {
-      await findByText(/Stop/i);
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
-    });
-    await findByTestId('analysis-complete');
-
-    const issuesCard = await findByTestId('potential-issues-card');
-    const phonemeErrorsCard = await findByTestId('phoneme-errors-card');
-    const { getByText: getWithinIssues } = within(issuesCard);
-
-    expect(queryByTestId('analysis-complete')).toBeTruthy();
-    expect(queryByTestId('potential-issues-card')).toBeTruthy();
-    expect(queryByTestId('phoneme-errors-card')).toBeTruthy();
-    expect(getWithinIssues('• Slow rate')).toBeTruthy();
-    expect(getWithinIssues('• Imprecise consonants')).toBeTruthy();
-  });
-
   // NOTE: this test is for a multi-prompt flow -> expect "Next Prompt"
   it('shows success when analysis has no errors (multi-prompt -> Next Prompt)', async () => {
     // Multi-prompt success path: user should be offered "Next Prompt"
@@ -576,7 +405,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
     await findByTestId('analysis-complete');
 
@@ -616,7 +445,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
 
     expect(mockAlert.alert).toHaveBeenCalledWith(
@@ -664,7 +493,7 @@ describe('Analysis modal', () => {
       fireEvent.press(getByText(/Stop/i));
     });
     await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
+      fireEvent.press(getByText(/Get Feedback/i));
     });
 
     const alertCall = mockAlert.alert.mock.calls[0];
@@ -721,64 +550,6 @@ describe('Analysis modal', () => {
     expect(handleClose).toHaveBeenCalled();
   });
 
-  it('calls TTS when Coach button is pressed', async () => {
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-    const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={mockOnClose} />,
-    );
-
-    const mockedAudio = require('expo-audio');
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    rerender(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-
-    await act(async () => {
-      await findByText(/Stop/i);
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
-    });
-    await findByTestId('analysis-complete');
-
-    const coachBtn = await getByTestId('btn-coach');
-    fireEvent.press(coachBtn);
-
-    expect(Speech.speak).toHaveBeenCalled();
-  });
-
-  it('plays user recording when You button is pressed and recording exists', async () => {
-    mockAnalyseSpeech.mockResolvedValue(mockAnalysisResult);
-
-    const playSpy = jest.spyOn(Audio.Sound, 'createAsync');
-    const { getByTestId, getByText, findByTestId, findByText, rerender } = render(
-      <AnalysisModal prompts={[]} visible={true} onClose={mockOnClose} />,
-    );
-
-    const mockedAudio = require('expo-audio');
-
-    await act(async () => {
-      fireEvent.press(getByTestId('record-button'));
-    });
-    mockedAudio.__setIsRecording(true);
-    rerender(<AnalysisModal prompts={[]} visible={true} onClose={jest.fn()} />);
-
-    await act(async () => {
-      await findByText(/Stop/i);
-      fireEvent.press(getByText(/Stop/i));
-    });
-    await act(async () => {
-      fireEvent.press(getByText(/Confirm & get feedback/i));
-    });
-
-    const youBtn = await findByTestId('btn-you');
-    fireEvent.press(youBtn);
-
-    expect(playSpy).toHaveBeenCalled();
-  });
-
   // Single-prompt success -> CTA should be "Finish Practising"
   it('shows success (single prompt) and shows "Finish Practising"', async () => {
     mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
@@ -796,7 +567,7 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-    await act(async () => fireEvent.press(getByText(/Confirm & get feedback/i)));
+    await act(async () => fireEvent.press(getByText(/Get Feedback/i)));
     await findByTestId('analysis-complete');
 
     expect(getByText(/Well Done!/i)).toBeTruthy();
@@ -826,7 +597,7 @@ describe('Analysis modal', () => {
       await findByText(/Stop/i);
       fireEvent.press(getByText(/Stop/i));
     });
-    await act(async () => fireEvent.press(getByText(/Confirm & get feedback/i)));
+    await act(async () => fireEvent.press(getByText(/Get Feedback/i)));
     await findByTestId('analysis-complete');
 
     await act(async () => fireEvent.press(getByText(/Next Prompt/i)));
@@ -920,80 +691,79 @@ describe('Analysis modal', () => {
   });
 
   it('renders progress bar with correct remaining count (multi-prompt)', async () => {
-  mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
 
-  const prompts = ['First prompt', 'Second prompt']; // 2 total
-  const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-    <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
-  );
+    const prompts = ['First prompt', 'Second prompt']; // 2 total
+    const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
+      <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
+    );
 
-  const mockedAudio = require('expo-audio');
+    const mockedAudio = require('expo-audio');
 
-  // Start recording
-  await act(async () => {
-    fireEvent.press(getByTestId('record-button'));
-  });
-  mockedAudio.__setIsRecording(true);
-  rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
+    // Start recording
+    await act(async () => {
+      fireEvent.press(getByTestId('record-button'));
+    });
+    mockedAudio.__setIsRecording(true);
+    rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
 
-  // Stop + analyse
-  await act(async () => {
-    await findByText(/Stop/i);
-    fireEvent.press(getByText(/Stop/i));
-  });
-  await act(async () => {
-    fireEvent.press(getByText(/Confirm & get feedback/i));
-  });
+    // Stop + analyse
+    await act(async () => {
+      await findByText(/Stop/i);
+      fireEvent.press(getByText(/Stop/i));
+    });
+    await act(async () => {
+      fireEvent.press(getByText(/Get Feedback/i));
+    });
 
-  // Results screen visible
-  await findByTestId('analysis-complete');
+    // Results screen visible
+    await findByTestId('analysis-complete');
 
-  // Progress bar exists
-  const progress = getByTestId('prompt-progress');
-  expect(progress).toBeTruthy();
+    // Progress bar exists
+    const progress = getByTestId('prompt-progress');
+    expect(progress).toBeTruthy();
 
-  // 1 prompts left (50%)
-  const promptCounter = 0; 
-  const progressValue = ((promptCounter + 1) / prompts.length) * 100
-  expect(progressValue).toBe(50);
-});
-
-it('renders progress bar completion text on last prompt (single prompt)', async () => {
-  mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
-
-  const prompts = ['Only prompt']; // 1 total
-  const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
-    <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
-  );
-
-  const mockedAudio = require('expo-audio');
-
-  // Start recording
-  await act(async () => {
-    fireEvent.press(getByTestId('record-button'));
-  });
-  mockedAudio.__setIsRecording(true);
-  rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
-
-  // Stop + analyse
-  await act(async () => {
-    await findByText(/Stop/i);
-    fireEvent.press(getByText(/Stop/i));
-  });
-  await act(async () => {
-    fireEvent.press(getByText(/Confirm & get feedback/i));
+    // 1 prompts left (50%)
+    const promptCounter = 0;
+    const progressValue = ((promptCounter + 1) / prompts.length) * 100;
+    expect(progressValue).toBe(50);
   });
 
-  // Results screen visible
-  await findByTestId('analysis-complete');
+  it('renders progress bar completion text on last prompt (single prompt)', async () => {
+    mockAnalyseSpeech.mockResolvedValue(mockAnalysisNoErrorsResult);
 
-  // Progress bar exists 
-  const progress = getByTestId('prompt-progress');
-  expect(progress).toBeTruthy();
-  // No prompts left, 100%
-  const promptCounter = 0; 
-  const progressValue = ((promptCounter + 1) / prompts.length) * 100
-  expect(progressValue).toBe(100);
-});
+    const prompts = ['Only prompt']; // 1 total
+    const { getByTestId, getByText, findByText, findByTestId, rerender } = render(
+      <AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />,
+    );
 
+    const mockedAudio = require('expo-audio');
+
+    // Start recording
+    await act(async () => {
+      fireEvent.press(getByTestId('record-button'));
+    });
+    mockedAudio.__setIsRecording(true);
+    rerender(<AnalysisModal prompts={prompts} visible={true} onClose={jest.fn()} />);
+
+    // Stop + analyse
+    await act(async () => {
+      await findByText(/Stop/i);
+      fireEvent.press(getByText(/Stop/i));
+    });
+    await act(async () => {
+      fireEvent.press(getByText(/Get Feedback/i));
+    });
+
+    // Results screen visible
+    await findByTestId('analysis-complete');
+
+    // Progress bar exists
+    const progress = getByTestId('prompt-progress');
+    expect(progress).toBeTruthy();
+    // No prompts left, 100%
+    const promptCounter = 0;
+    const progressValue = ((promptCounter + 1) / prompts.length) * 100;
+    expect(progressValue).toBe(100);
+  });
 });

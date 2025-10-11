@@ -2,10 +2,10 @@
  * ScoreVsDayCard renders a line chart showing average scores over days.
  * It supports scrolling to the latest data point and displays a custom pointer label.
  */
-import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
+import ArrowButton from './ArrowButton';
 
 /**
  * Props for {@link ScoreVsDayCard}.
@@ -17,14 +17,14 @@ import { LineChart } from 'react-native-gifted-charts';
  * @property unit Unit label used on the axes and in pointer labels (e.g., "Percent (%)").
  * @property roundToDigits Optional rounding precision for pointer values.
  */
-interface ScoreVsDayCardProps {
-  readonly title: string;
-  readonly data: ReadonlyArray<{ value: number; label: string }>;
-  readonly color?: string;
-  readonly dateRange: string;
-  readonly unit: string;
-  readonly roundToDigits?: number;
-}
+type ScoreVsDayCardProps = {
+  title: string;
+  data: { value: number; label: string }[];
+  color?: string;
+  dateRange: string;
+  unit: string;
+  roundToDigits?: number;
+};
 
 type PointerItems = { value: number }[];
 
@@ -68,7 +68,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
     ref.current?.scrollToEnd();
     setIsAtEnd(true);
   };
-  // Filter data based on selected date range
+
   /**
    * Filters the input data for the trailing window derived from `dateRange`.
    * Expects `dateRange` in the form "<days> ..." (e.g., "7 days").
@@ -94,16 +94,14 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
   };
 
   return (
-    <View style={styles.card}>
+    <View className="mx-6 my-[18px] rounded-2xl bg-white p-4" style={styles.card}>
       <Text className="mb-8 text-center font-heading text-2xl">{title}</Text>
       {/* rotated y-axis label */}
-      <View style={styles.chartContainer}>
-        <View style={styles.yAxisContainer}>
-          <Text className="text-1xl text-center font-body" style={styles.yAxisLabel}>
-            {unit}
-          </Text>
+      <View className="flex-row items-center">
+        <View className="w-30 w-8 items-center overflow-visible">
+          <Text className="text-1xl -ml-[10px] h-5 w-[150px] -rotate-90 text-center font-body text-[#777]">{unit}</Text>
         </View>
-        <View style={styles.chartWrapper}>
+        <View className="mr-8 flex-1">
           <LineChart
             data={filteredData}
             scrollRef={ref}
@@ -141,77 +139,22 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
           />
         </View>
         <Pressable disabled={isAtEnd} onPress={() => seeToday()}>
-          {({ pressed }) => (
-            <View style={[styles.arrowContainer, { opacity: pressed ? 0.6 : 1 }, { opacity: isAtEnd ? 0.3 : 1 }]}>
-              <Ionicons name="chevron-forward" size={32} color="white" />
-            </View>
-          )}
+          {({ pressed }) => <ArrowButton pressed={pressed} isAtEnd={isAtEnd} onPress={() => seeToday()} />}
         </Pressable>
       </View>
-      <Text className="text-1xl text-center font-body" style={styles.xAxisLabel}>
-        Day
-      </Text>
+      <Text className="text-1xl mt-4 text-center font-body text-gray-500">Day</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 16,
-    marginHorizontal: 24,
-    marginVertical: 18,
+    // iOS shadow
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 6,
+    // Android elevation
     elevation: 4,
-  },
-  chartContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  chartWrapper: {
-    flex: 1, 
-    marginRight: 10,
-  },
-  xAxisLabel: {
-    color: '#777',
-    marginTop: 8,
-  },
-  yAxisLabel: {
-    color: '#777',
-    height: 20,
-    width: 150,
-    marginLeft: -10,
-    transform: [{ rotate: '-90deg' }],
-  },
-  yAxisContainer: {
-    alignItems: 'center', 
-    overflow: 'visible',
-    width: 30, 
-    marginLeft: 0,
-    paddingLeft: 0,
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 16,
-  },
-  arrowContainer: {
-    width: 56,
-    minHeight: 56,
-    borderRadius: 28,
-    backgroundColor: '#F080A1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
 });

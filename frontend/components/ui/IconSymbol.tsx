@@ -28,6 +28,11 @@ const MAPPING = {
   'xmark.circle': 'highlight-off',
   'chart.xyaxis.line': 'timeline',
   'clock.arrow.trianglehead.counterclockwise.rotate.90': 'history',
+  'microphone.fill': 'mic',
+  'stop.fill': 'stop',
+  'play.fill': 'play-arrow',
+  'arrow.forward': 'arrow-forward',
+  'speaker.wave.2': 'volume-up',
 } as IconMapping;
 
 /**

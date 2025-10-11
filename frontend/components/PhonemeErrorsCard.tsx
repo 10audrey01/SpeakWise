@@ -10,6 +10,9 @@ import { phonemeAudios } from '../utils/PhonemeUtils';
 import { CustomCard, CustomCardText } from './CustomCard';
 import { HighlightedText } from './HighlightedText';
 import { Button, ButtonText } from './ui/button';
+import CustomButton from './CustomButton';
+import { Icon } from './ui/icon';
+import { IconSymbol } from './ui/IconSymbol';
 
 /**
  * Filter out duplicate errors based on expected and observed values.
@@ -64,23 +67,17 @@ export default function PhonemeErrorsCard({ analysis }: PhonemeErrorsCardProps) 
           <CustomCardText
             text={`\u2022 "${error.observed}" instead of "${error.expected}" (word ${error.wordIndex + 1}, phoneme ${error.phonemeIndex + 1})`}
           />
-          <Button
-            size="sm"
-            variant="solid"
-            action="primary"
-            className="-mt-2 mb-3 h-auto flex-row items-center self-start px-3 py-1"
-            style={{ backgroundColor: '#512888', minWidth: 75 }}
-            onPress={() => {
-              playPhonemeSound(error.expected);
-            }}
-          >
-            <View className="items-center justify-center">
-              <ButtonText className="text-base font-semibold text-white">{`"${error.expected}"`}</ButtonText>
-            </View>
-            <View className="ml-2">
-              <FontAwesome name="volume-up" size={15} color="white" />
-            </View>
-          </Button>
+          <View style={{ maxWidth: 100 }}>
+            <CustomButton
+              text={`"${error.expected}"`}
+              onPress={() => playPhonemeSound(error.expected)}
+              pressedBg="bg-secondary-600"
+              defaultBg="bg-secondary-500"
+              textClassName="font-medium text-base text-white"
+              iconName="speaker.wave.2"
+              iconSize={16}
+            />
+          </View>
         </View>
       ))}
 

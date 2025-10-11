@@ -8,7 +8,7 @@
  *
  * Comments highlight chart preparation and user-facing error handling.
  */
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Center } from '@/components/ui/center';
 import { VStack } from '@/components/ui/vstack';
@@ -23,6 +23,7 @@ import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
 import AnalyticsChart from '@/components/AnalyticsChart';
 import RNPickerSelect from 'react-native-picker-select';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import BackgroundCircles from '@/components/BackgroundCircles';
 
 export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
@@ -91,7 +92,7 @@ export default function AnalyticsScreen() {
     if (!loading && error) {
       errorFetchingDataAlert();
     }
-  }, [loading, error]);
+  }, [loading, error, errorFetchingDataAlert]);
 
   return (
     <GluestackUIProvider>
@@ -104,10 +105,11 @@ export default function AnalyticsScreen() {
       ) : (
         // Main analytics content with charts for various metrics
         <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingTop: 160, paddingBottom: 100 }}>
-          <View style={[styles.circlesContainer, { top: insets.top + 75, left: insets.left }]}>
-            <View style={styles.circleOne} />
-            <View style={styles.circleTwo} />
-          </View>
+          <BackgroundCircles
+            style={{ top: insets.top + 75, left: insets.left }}
+            circleOnePosition={{ top: -115, left: -100 }}
+            circleTwoPosition={{ top: -210, left: -35 }}
+          />
           <Center>
             <VStack space="sm" className="items-center">
               <Text className="text-center font-heading text-3xl">Performance</Text>
@@ -116,11 +118,9 @@ export default function AnalyticsScreen() {
               </Text>
             </VStack>
             <View
-              className="rounded-xl"
+              className="flex-row justify-center rounded-xl"
               style={{
                 width: 140,
-                flexDirection: 'row',
-                justifyContent: 'center',
                 marginTop: 10,
                 backgroundColor: '#F880A1',
                 shadowColor: '#000',
@@ -185,37 +185,3 @@ export default function AnalyticsScreen() {
     </GluestackUIProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'white',
-  },
-  circlesContainer: {
-    position: 'absolute',
-    zIndex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circleOne: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7A',
-    opacity: 0.7,
-    position: 'absolute',
-    top: -115,
-    left: -100,
-  },
-  circleTwo: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7A',
-    opacity: 0.7,
-    position: 'absolute',
-    top: -210,
-    left: -35,
-  },
-});
-

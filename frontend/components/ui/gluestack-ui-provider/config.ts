@@ -24,7 +24,7 @@ export const config = {
     '--color-secondary-300': '237 237 237',
     '--color-secondary-400': '230 230 231',
     '--color-secondary-500': '81 40 136', // purple
-    '--color-secondary-600': '198 199 199',
+    '--color-secondary-600': '65 32 109', // darker purple
     '--color-secondary-700': '189 189 189',
     '--color-secondary-800': '177 177 177',
     '--color-secondary-900': '165 164 164',
@@ -38,7 +38,7 @@ export const config = {
     '--color-tertiary-300': '253 180 116',
     '--color-tertiary-400': '251 157 75',
     '--color-tertiary-500': '248 128 161', //pink
-    '--color-tertiary-600': '215 117 31',
+    '--color-tertiary-600': '218 112 142', // darker pink
     '--color-tertiary-700': '180 98 26',
     '--color-tertiary-800': '130 73 23',
     '--color-tertiary-900': '108 61 19',

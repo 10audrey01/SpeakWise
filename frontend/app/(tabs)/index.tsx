@@ -13,7 +13,7 @@ import CategoryCard from '@/components/CategoryCard';
 import { Center } from '@/components/ui/center';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { VStack } from '@/components/ui/vstack';
-import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator, Modal } from 'react-native';
+import { View, Text, Image, ScrollView, ActivityIndicator, Modal } from 'react-native';
 import { useState, useEffect } from 'react';
 import usePrompts from '@/hooks/usePrompts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/contexts/AuthContext';
 import OnboardingTutorial from '@/components/OnboardingTutorial';
 import { getHasSeenOnboarding, setHasSeenOnboarding } from '@/utils/OnboardingStorage';
+import BackgroundCircles from '@/components/BackgroundCircles';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -33,13 +34,13 @@ export default function HomeScreen() {
   const [selectedCategoryPrompts, setSelectedCategoryPrompts] = useState<string[]>([]);
 
   // Fetch categories/prompts from backend via custom hook
-  const { promptData, error, loading } = usePrompts();
+  const { promptData, loading } = usePrompts();
 
   // Check whether this authenticated user has already seen onboarding
   useEffect(() => {
     let mounted = true;
     (async () => {
-      if (authLoading) return; 
+      if (authLoading) return;
 
       // Unauthenticated users don't need per-user onboarding
       if (!user) {
@@ -58,7 +59,7 @@ export default function HomeScreen() {
       }
     })();
     return () => {
-      mounted = false; 
+      mounted = false;
     };
   }, [user, authLoading]);
 
@@ -79,7 +80,7 @@ export default function HomeScreen() {
     return (
       <GluestackUIProvider>
         <View style={{ flex: 1, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator />
+          <ActivityIndicator size={48} color="gray" className="mt-4" testID="loading-indicator" />
         </View>
       </GluestackUIProvider>
     );
@@ -92,7 +93,7 @@ export default function HomeScreen() {
         visible={Boolean(user && needsOnboarding)}
         presentationStyle="fullScreen"
         animationType="slide"
-        onRequestClose={() => {}} 
+        onRequestClose={() => {}}
       >
         <OnboardingTutorial
           onFinish={async () => {
@@ -107,11 +108,12 @@ export default function HomeScreen() {
 
       {/* Main home scroll area */}
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 100 }} fadingEdgeLength={50}>
-        {/* Decorative background */}
-        <View style={[styles.circlesContainer, { top: insets.top + 75, right: insets.right }]}>
-          <View style={styles.circleOne} />
-          <View style={styles.circleTwo} />
-        </View>
+        {/* Decorative circles */}
+        <BackgroundCircles
+          style={{ top: insets.top + 75, right: insets.right }}
+          circleOnePosition={{ top: -175, right: -105 }}
+          circleTwoPosition={{ top: -243, right: -35 }}
+        />
 
         {/* Push content below safe area */}
         <View style={{ height: 120 }} />
@@ -119,9 +121,7 @@ export default function HomeScreen() {
         {/* Main heading and call-to-action */}
         <Center>
           <VStack space="sm" className="items-center">
-            <Text className="text-center font-heading text-4xl">
-              Speak and get{'\n'}feedback!
-            </Text>
+            <Text className="text-center font-heading text-4xl">Speak and get{'\n'}feedback!</Text>
             <Text className="text-medium text-center font-heading text-xl text-gray-900">
               Choose a category to start practising
             </Text>
@@ -142,8 +142,8 @@ export default function HomeScreen() {
             {/* Category area: show spinner while loading, otherwise render cards */}
             {loading ? (
               <View className="mt-5 flex-1 items-center justify-center">
-                <Text className="mb-3 text-sm text-gray-500">Loading prompt categories...</Text>
-                <ActivityIndicator testID="activity-indicator" />
+                <Text className="text-center font-heading text-xl">Loading prompt categories...</Text>
+                <ActivityIndicator size={48} color="gray" className="mt-4" testID="activity-indicator" />
               </View>
             ) : (
               <VStack space="md" className="w-full">
@@ -161,49 +161,3 @@ export default function HomeScreen() {
     </GluestackUIProvider>
   );
 }
-
-// Styling 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'white' },
-  circlesContainer: {
-    position: 'absolute',
-    zIndex: -1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circleOne: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7A',
-    opacity: 0.7,
-    position: 'absolute',
-    top: -175,
-    right: -105,
-  },
-  circleTwo: {
-    width: 204,
-    height: 192,
-    borderRadius: 100,
-    backgroundColor: '#F74C7A',
-    opacity: 0.7,
-    position: 'absolute',
-    top: -243,
-    right: -35,
-  },
-  bottomBar: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 12,
-    backgroundColor: 'white',
-    paddingTop: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 6,
-  },
-  bottomButtons: { flexDirection: 'row', gap: 12 },
-});
-
