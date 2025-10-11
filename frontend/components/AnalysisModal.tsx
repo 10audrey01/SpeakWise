@@ -302,7 +302,7 @@ export default function AnalysisModal({ visible, onClose, prompts }: AnalysisMod
                 text={nextCtaLabel}
                 textClassName="mr-2 font-medium text-xl text-black"
                 onPress={handleNextOrFinish}
-                className="mb-6 mt-8"
+                className="mb-6 mt-2"
                 pressedBg="bg-tertiary-600"
                 defaultBg="bg-tertiary-500"
                 iconName="arrow.forward"

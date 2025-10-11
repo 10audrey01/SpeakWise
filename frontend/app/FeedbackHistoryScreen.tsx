@@ -22,19 +22,13 @@ export default function FeedbackHistoryScreen() {
   const { feedbackData, loading, error } = useFeedbackHistory();
   const headerHeight = useHeaderHeight();
 
-  // Shared styles for centered states (loading, error, empty)
-  const stateWrapperStyle = {
-    flex: 1,
-    backgroundColor: 'white',
-  };
-
   // Center content accounting for header space
   const innerCenterStyle = {
     flex: 1,
     justifyContent: 'center' as const,
     alignItems: 'center' as const,
     // Shift upward by half the header height to visually center in full screen (including header area)
-    transform: [{ translateY: -headerHeight / 2 }],
+    transform: [{ translateY: -headerHeight / 4 }],
   };
 
   // Configure navigation header with custom font
@@ -51,9 +45,9 @@ export default function FeedbackHistoryScreen() {
   // Loading state - show spinner while fetching data
   if (loading) {
     return (
-      <View style={stateWrapperStyle}>
+      <View className="flex-1 bg-white">
         <View style={innerCenterStyle}>
-          <ActivityIndicator size="large" />
+          <ActivityIndicator size="large" color="grey" />
         </View>
       </View>
     );
@@ -62,7 +56,7 @@ export default function FeedbackHistoryScreen() {
   // Error state - network issues or server problems
   if (error) {
     return (
-      <View style={stateWrapperStyle}>
+      <View className="flex-1 bg-white">
         <View style={innerCenterStyle}>
           <Text className="font-bold" style={{ fontSize: 20 }}>
             {error}
@@ -75,7 +69,7 @@ export default function FeedbackHistoryScreen() {
   // Empty state - first-time user or no history yet
   if (!feedbackData?.length) {
     return (
-      <View style={stateWrapperStyle}>
+      <View className="flex-1 bg-white">
         <View style={innerCenterStyle}>
           <Text className="font-bold" style={{ fontSize: 20 }}>
             No feedback history found.
@@ -112,20 +106,9 @@ export default function FeedbackHistoryScreen() {
                 params: { feedback: JSON.stringify(item) },
               })
             }
-            style={{
-              padding: 28,
-              borderBottomWidth: 1,
-              borderBottomColor: '#ccc',
-              marginBottom: 16,
-            }}
+            className="border-b border-gray-200 p-6"
           >
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
+            <View className="flex-row items-center justify-between">
               {/* Left side - feedback summary info */}
               <View>
                 <Text className="font-medium">Date: {item.createdAt?.toDateString()}</Text>

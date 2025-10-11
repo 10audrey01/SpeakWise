@@ -8,6 +8,8 @@
 
 import AnalysisResultView from '@/components/AnalysisResultView';
 import CenteredCard from '@/components/CenteredCard';
+import CustomButton from '@/components/CustomButton';
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider/index';
 import { FeedbackResultEntry } from '@/types/feedbackHistoryData';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLocalSearchParams } from 'expo-router';
@@ -63,17 +65,15 @@ export default function OverviewScreen() {
   if (!feedbackEntry) return <Text>No feedback data found.</Text>;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: 'white', flexGrow: 1 }}>
-      <View style={{ padding: 16 }}>
+    <GluestackUIProvider>
+      <ScrollView contentContainerStyle={{ padding: 20, backgroundColor: 'white', flexGrow: 1 }}>
         {speechResult && (
           // Success (perfect pronunciation)
-          <>
-            <CenteredCard>
-              <AnalysisResultView speechResult={{ ...speechResult, result: speechResult.feedback }} />
-            </CenteredCard>
-          </>
+          <CenteredCard>
+            <AnalysisResultView speechResult={{ ...speechResult, result: speechResult.feedback }} />
+          </CenteredCard>
         )}
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </GluestackUIProvider>
   );
 }
