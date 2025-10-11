@@ -174,4 +174,65 @@ describe('RecordingControls', () => {
     expect(mockRecorder.stop).toHaveBeenCalled();
     expect(onAnalyse).toHaveBeenCalled();
   });
+
+  it('starting a new recording stops & unloads any playing sound (covers 73–75)', async () => {
+  const recorder = {
+    prepareToRecordAsync: jest.fn(),
+    record: jest.fn(),
+    stop: jest.fn(),
+    uri: 'file:///mock.wav',
+  };
+
+  const { Audio } = require('expo-av');
+  const createAsync = Audio.Sound.createAsync as jest.Mock;
+
+  // Create a reusable fake sound object
+  const fakeSound = {
+    stopAsync: jest.fn(),
+    unloadAsync: jest.fn(),
+    playAsync: jest.fn(),
+  };
+  createAsync.mockResolvedValue({ sound: fakeSound });
+
+  const { getByText, getByTestId, rerender } = render(
+    <RecordingControls
+      recorder={recorder}
+      recorderState={{ isRecording: false }}
+      recordingUri={'file:///mock.wav'}
+      setRecordingUri={jest.fn()}
+      recordingCompleted={true}
+      setRecordingCompleted={jest.fn()}
+      onAnalyse={jest.fn()}
+    />,
+  );
+
+  // Play once so soundObj becomes non-null inside component
+  await act(async () => {
+    fireEvent.press(getByText('Play'));
+  });
+
+  // Rerender the same component so the hook keeps the same soundObj
+  rerender(
+    <RecordingControls
+      recorder={recorder}
+      recorderState={{ isRecording: false }}
+      recordingUri={'file:///mock.wav'}
+      setRecordingUri={jest.fn()}
+      recordingCompleted={true}
+      setRecordingCompleted={jest.fn()}
+      onAnalyse={jest.fn()}
+    />,
+  );
+
+  // Now press Record to trigger stopPlayback()
+  await act(async () => {
+    fireEvent.press(getByTestId('record-button'));
+  });
+
+  expect(fakeSound.stopAsync).toHaveBeenCalledTimes(1);
+  expect(fakeSound.unloadAsync).toHaveBeenCalledTimes(1);
+  expect(recorder.prepareToRecordAsync).toHaveBeenCalledTimes(1);
+  expect(recorder.record).toHaveBeenCalledTimes(1);
+});
+
 });
