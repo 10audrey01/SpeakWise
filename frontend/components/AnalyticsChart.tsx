@@ -138,7 +138,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
             }}
           />
         </View>
-        <Pressable disabled={isAtEnd} onPress={() => seeToday()}>
+        <Pressable testID="see-today" disabled={isAtEnd} onPress={() => seeToday()}>
           {({ pressed }) => <ArrowButton pressed={pressed} isAtEnd={isAtEnd} onPress={() => seeToday()} />}
         </Pressable>
       </View>

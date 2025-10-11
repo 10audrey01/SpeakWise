@@ -211,6 +211,28 @@ describe('FeedbackHistoryScreen', () => {
     expect(screen.getByText('Hola')).toBeTruthy();
     consoleSpy.mockRestore();
   });
+
+  it('renders an item even when createdAt is missing (covers date fallback branch)', () => {
+    (require('@/hooks/useFeedbackHistory') as jest.Mock).mockReturnValue({
+      feedbackData: [
+        {
+          analysisId: 'missing-date',
+          createdAt: undefined, // ← trigger the optional chain false branch
+          status: 'completed',
+          feedback: { isCorrect: true, overallScore: 80, potentialIssues: [], words: [] },
+          referenceText: 'Missing date item',
+          graphemeAlignment: [],
+          errors: [],
+        },
+      ],
+      loading: false,
+      error: null,
+    });
+
+    const { getByText } = render(<FeedbackHistoryScreen />);
+    expect(getByText('Missing date item')).toBeTruthy();
+    expect(getByText(/Date:/i)).toBeTruthy();
+  });
 });
 
 // UI component mocks for FeedbackOverview tests
@@ -289,5 +311,26 @@ describe('FeedbackOverview', () => {
     // Verify success messaging appears
     expect(screen.getByText('Well Done!')).toBeTruthy();
     expect(screen.getByText('"Bonjour"')).toBeTruthy(); 
+  });
+  it('sets initial header title from route params date when no feedback is provided', async () => {
+    const nav = require('@react-navigation/native');
+    const setOptions = jest.fn();
+
+    // route has a date param → initial title uses this string directly
+    nav.useRoute.mockReturnValue({ params: { date: '2023-12-01' } });
+    nav.useNavigation.mockReturnValue({ setOptions });
+
+    const expo = require('expo-router');
+    // no feedback param → only the initial header update should run
+    expo.useLocalSearchParams.mockReturnValue({});
+
+    const FeedbackOverview = require('@/app/FeedbackOverview').default;
+    render(<FeedbackOverview />);
+
+    await waitFor(() => {
+      expect(setOptions).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Feedback (2023-12-01)' })
+      );
+    });
   });
 });

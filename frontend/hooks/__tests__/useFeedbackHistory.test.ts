@@ -151,4 +151,49 @@ describe('useFeedbackHistory', () => {
     expect(result.current.feedbackData).toBe(null);
     expect(result.current.error).toBe('Failed to fetch feedback history');
   });
+
+  it('refetch triggers another fetch call (covers 52)', async () => {
+    jest.clearAllMocks();
+    mockUseAuth.mockReturnValue({ user: { uid: 'test-user-id' } as any, isLoading: false });
+    mockGetFeedbackHistory.mockResolvedValue(mockFeedbackData);
+
+    const { result } = renderHook(() => useFeedbackHistory());
+
+    // initial fetch completes
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(mockGetFeedbackHistory).toHaveBeenCalledWith('test-user-id', 28);
+
+    // call refetch and ensure it calls service again
+    mockGetFeedbackHistory.mockClear();
+    await result.current.refetch();
+
+    expect(mockGetFeedbackHistory).toHaveBeenCalledTimes(1);
+    expect(mockGetFeedbackHistory).toHaveBeenCalledWith('test-user-id', 28);
+    // state remains valid
+    expect(result.current.feedbackData).toEqual(mockFeedbackData);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('returns error + no request when user is unauthenticated (covers 26–29)', async () => {
+    jest.clearAllMocks();
+    mockUseAuth.mockReturnValue({ user: null, isLoading: false });
+
+    const { result } = renderHook(() => useFeedbackHistory());
+
+    // initial state before refetch is triggered
+    expect(result.current.loading).toBe(true);
+    expect(result.current.feedbackData).toBeNull();
+    expect(result.current.error).toBeNull();
+
+    // trigger the path that sets loading=false and error
+    await result.current.refetch();
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(result.current.feedbackData).toBeNull();
+    expect(result.current.error).toBe('User not authenticated');
+    expect(mockGetFeedbackHistory).not.toHaveBeenCalled();
+  });
 });
