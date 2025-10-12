@@ -14,12 +14,12 @@ const slidesAndroid = [
   },
   {
     title: 'Record yourself',
-    description: 'Press the "Record" button when you’re ready to begin. Press the "Stop" button when done.',
+    description: "Press 'Record' to start, then 'Stop' when finished.",
     video: require('@/assets/videos/android/record-yourself.mp4'),
   },
   {
     title: 'Listen & re-record',
-    description: 'Tap "Play" to listen, or "Re-record" if you’re not happy with your recording.',
+    description: 'Tap "Play" to listen, or "Re-record" if you’re unhappy with your recording.',
     video: require('@/assets/videos/android/listen-re-record.mp4'),
   },
   {
@@ -55,12 +55,12 @@ const slidesIos = [
   },
   {
     title: 'Record yourself',
-    description: 'Press the "Record" button when you’re ready to begin. Press the "Stop" button when done.',
+    description: "Press 'Record' to start, then 'Stop' when finished.",
     video: require('@/assets/videos/ios/record-yourself.mp4'),
   },
   {
     title: 'Listen & re-record',
-    description: 'Tap "Play" to listen, or "Re-record" if you’re not happy with your recording.',
+    description: 'Tap "Play" to listen, or "Re-record" if you’re unhappy with your recording.',
     video: require('@/assets/videos/ios/listen-re-record.mp4'),
   },
   {

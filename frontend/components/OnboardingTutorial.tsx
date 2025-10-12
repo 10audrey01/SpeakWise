@@ -3,7 +3,7 @@
  * Users can navigate through pages, skip, or finish the tutorial at any time.
  */
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Platform, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Platform, Pressable, Dimensions } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { Video, ResizeMode } from 'expo-av';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -75,15 +75,12 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
         {slides.map((slide, index) => (
           <View key={index} className="flex-1">
             <View
-              className={`w-full pl-8 pr-8 ${isLast || isFirst ? 'flex-1 items-center justify-center' : 'items-start pt-[60px]'}`}
+              className={`w-full pl-8 pr-8 ${isLast || isFirst ? 'flex-1 items-center justify-center' : 'items-start pt-16'}`}
             >
               <Text className={`font-heading text-3xl ${isLast || isFirst ? 'text-center' : 'text-left'}`}>
                 {slide.title}
               </Text>
-              <Text
-                className={`text-md mt-2 text-lg text-gray-600 ${isLast || isFirst ? 'text-center' : 'text-left'}`}
-                numberOfLines={2}
-              >
+              <Text className={`text-md mt-2 text-lg text-gray-600 ${isLast || isFirst ? 'text-center' : 'text-left'}`}>
                 {slide.description}
               </Text>
             </View>
@@ -139,11 +136,16 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
   );
 }
 
+// Calculate responsive video dimensions
+const { height: screenHeight } = Dimensions.get('window');
+const maxVideoHeight = Math.min(screenHeight * 0.54, 550);
+const videoWidth = Math.min(240, maxVideoHeight * 0.44);
+
 const styles = StyleSheet.create({
   video: {
-    width: 240,
-    height: 550,
     borderRadius: 12,
+    width: videoWidth,
+    height: maxVideoHeight,
   },
   videoContainer: {
     // iOS shadow
