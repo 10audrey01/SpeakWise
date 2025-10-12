@@ -67,7 +67,7 @@ export default function PhonemeErrorsCard({ analysis }: PhonemeErrorsCardProps) 
           <CustomCardText
             text={`\u2022 "${error.observed}" instead of "${error.expected}" (word ${error.wordIndex + 1}, phoneme ${error.phonemeIndex + 1})`}
           />
-          <View style={{ maxWidth: 100 }}>
+          <View style={{ maxWidth: 150 }}>
             <CustomButton
               text={`"${error.expected}"`}
               onPress={() => playPhonemeSound(error.expected)}

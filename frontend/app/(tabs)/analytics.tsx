@@ -113,14 +113,13 @@ export default function AnalyticsScreen() {
           <Center>
             <VStack space="sm" className="items-center">
               <Text className="text-center font-heading text-3xl">Performance</Text>
-              <Text className="text-medium text-center font-heading text-gray-900">
+              <Text className="text-medium px-4 text-center font-heading text-gray-900">
                 View your performance over time
               </Text>
             </VStack>
             <View
               className="flex-row justify-center rounded-xl"
               style={{
-                width: 140,
                 marginTop: 10,
                 backgroundColor: '#F880A1',
                 shadowColor: '#000',
@@ -149,7 +148,7 @@ export default function AnalyticsScreen() {
                 value={dateRange}
                 placeholder={{ label: 'Select Statistic Range', value: dateRange }}
               >
-                <View className="w-[120px] flex-row items-center justify-between py-2">
+                <View className="flex-row items-center justify-between p-2">
                   <Text className="text-body ml-2 text-black">Last {dateRange}</Text>
                   <IconSymbol name={'chevron.down'} size={24} color={'black'} style={{ marginLeft: 8 }} />
                 </View>
