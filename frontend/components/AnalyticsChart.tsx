@@ -3,7 +3,7 @@
  * It supports scrolling to the latest data point and displays a custom pointer label.
  */
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, PixelRatio } from 'react-native';
+import { View, Text, StyleSheet, Pressable, PixelRatio, Platform } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import ArrowButton from './ArrowButton';
 
@@ -90,8 +90,8 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
       <Text className="mb-8 text-center font-heading text-2xl">{title}</Text>
       {/* rotated y-axis label */}
       <View className="flex-row items-center">
-        <View className="w-30 w-8 items-center overflow-visible">
-          <Text className="-ml-[16px] w-[200px] -rotate-90 text-center font-body text-base text-[#777]">{unit}</Text>
+        <View className="w-30 w-8 mr-[16px] items-center -rotate-90 overflow-visible">
+          <Text className="w-[200px] text-center font-body text-base text-[#777]">{unit}</Text>
         </View>
         <View className="mr-8 flex-1">
           <LineChart
