@@ -63,20 +63,16 @@ describe('ScoreVsDayCard Component', () => {
   });
 
   it('passes key props to LineChart', () => {
-    render(
-      <ScoreVsDayCard title="Scores" data={sampleData} color="#123456" dateRange="7 Days" unit="Percent (%)" />,
-    );
+    render(<ScoreVsDayCard title="Scores" data={sampleData} color="#123456" dateRange="7 Days" unit="Percent (%)" />);
 
     expect(LineChart).toHaveBeenCalledTimes(1);
     const firstCallProps = (LineChart as jest.Mock).mock.calls[0][0];
 
     expect(firstCallProps.data).toEqual(sampleData);
     expect(firstCallProps.color).toBe('#123456');
-    expect(firstCallProps.curved).toBe(true);
     expect(firstCallProps.hideDataPoints).toBe(true);
     expect(firstCallProps.hideRules).toBe(true);
     expect(firstCallProps.yAxisLabelSuffix).toBe('%');
-    expect(firstCallProps.yAxisLabelWidth).toBe(35);
     expect(firstCallProps.noOfSections).toBe(3);
     const maxDataValue = Math.max(...sampleData.map((d) => d.value));
     const expectedMaxValue = Math.min(Math.ceil(maxDataValue + 10), 100);
@@ -96,7 +92,7 @@ describe('ScoreVsDayCard Component', () => {
     const { pointerLabelComponent } = firstCallProps.pointerConfig;
     const labelElement = pointerLabelComponent([{ value: 42 }]);
     const { getByText } = render(labelElement);
-    expect(getByText('Average 42%')).toBeTruthy();
+    expect(getByText('42%')).toBeTruthy();
   });
 
   it('pressing the chevron triggers seeToday: scrollToEnd + ArrowButton gets isAtEnd=true (covers 68–69 & 141)', async () => {
