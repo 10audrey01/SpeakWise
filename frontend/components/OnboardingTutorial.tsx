@@ -3,58 +3,13 @@
  * Users can navigate through pages, skip, or finish the tutorial at any time.
  */
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, Platform, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Platform, Pressable } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import { Video, ResizeMode } from 'expo-av';
-import { Button, ButtonText } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createConfirmationAlert } from '@/utils/ConfirmationAlertUtils';
-import { IconSymbol } from './ui/IconSymbol';
-
-const { width } = Dimensions.get('window');
-
-const slides = [
-  {
-    title: 'Welcome!',
-    description: 'We will be showing you how to use our application.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'Home Screen',
-    description: 'On the home screen, click on a set to start practising.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'Record yourself',
-    description: 'Press the "Record" button when you’re ready to begin.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'Listen & re-record',
-    description: 'Tap "Play" to listen, or "Re-record" if not happy.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'Send for feedback',
-    description: 'Tap "Get feedback" to receive feedback.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'Get feedback',
-    description: 'See your analysis results and tips for improvement.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'Analytics Screen',
-    description: 'Check your performance trends and improvements.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-  {
-    title: 'That’s it!',
-    description: 'You can always revisit this tutorial in your Profile.',
-    video: require('@/assets/videos/placeholder.mp4'),
-  },
-];
+import { slidesAndroid, slidesIos } from '@/utils/TutorialUtils';
+import CustomButton from './CustomButton';
 
 /**
  * Props for {@link OnboardingTutorial}.
@@ -64,9 +19,11 @@ const slides = [
 export default function OnboardingTutorial({ onFinish }: { onFinish: () => void }) {
   const [page, setPage] = useState(0);
   const pagerRef = useRef<PagerView>(null);
-  const videoRefs = useRef<(Video | null)[]>([]);
   const insets = useSafeAreaInsets();
 
+  const slides = Platform.OS === 'ios' ? slidesIos : slidesAndroid;
+
+  const isFirst = page === 0;
   const isLast = page === slides.length - 1;
 
   /**
@@ -87,26 +44,10 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
     });
 
   /**
-   * Pauses all videos and plays only the video at the given index.
-   * Safely ignores errors from pause/play calls.
-   */
-  const playOnly = async (idx: number) => {
-    for (let i = 0; i < videoRefs.current.length; i++) {
-      try {
-        await videoRefs.current[i]?.pauseAsync();
-      } catch {}
-    }
-    try {
-      await videoRefs.current[idx]?.playAsync();
-    } catch {}
-  };
-
-  /**
    * Tracks the selected page and ensures only the current page's video is playing.
    */
   const handlePageSelected = (pos: number) => {
     setPage(pos);
-    void playOnly(pos);
   };
 
   /**
@@ -127,25 +68,47 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
     <View className="flex-1 bg-white">
       <PagerView
         ref={pagerRef}
-        style={{ flex: 1 }}
+        style={{ flex: 1, marginTop: 16 }}
         initialPage={0}
         onPageSelected={(e) => handlePageSelected(e.nativeEvent.position)}
       >
         {slides.map((slide, index) => (
-          <View key={index} className="flex-1 items-center justify-center p-5">
-            <Video
-              ref={(ref) => {
-                videoRefs.current[index] = ref;
-              }}
-              source={slide.video}
-              style={styles.video}
-              resizeMode={ResizeMode.CONTAIN}
-              isLooping
-              useNativeControls
-              isMuted={Platform.OS === 'android'}
-            />
-            <Text className="font-heading text-3xl">{slide.title}</Text>
-            <Text className="text-md font-body text-gray-600">{slide.description}</Text>
+          <View key={index} className="flex-1">
+            <View
+              className={`w-full pl-8 pr-8 ${isLast || isFirst ? 'flex-1 items-center justify-center' : 'items-start pt-[60px]'}`}
+            >
+              <Text className={`font-heading text-3xl ${isLast || isFirst ? 'text-center' : 'text-left'}`}>
+                {slide.title}
+              </Text>
+              <Text
+                className={`text-md mt-2 text-lg text-gray-600 ${isLast || isFirst ? 'text-center' : 'text-left'}`}
+                numberOfLines={2}
+              >
+                {slide.description}
+              </Text>
+            </View>
+            {!(isFirst || isLast) && (
+              <View className="flex-1 items-center justify-center">
+                <View className="rounded-xl bg-white" style={styles.videoContainer}>
+                  {page === index ? (
+                    <Video
+                      source={slide.video}
+                      style={styles.video}
+                      resizeMode={ResizeMode.COVER}
+                      isLooping
+                      shouldPlay
+                      useNativeControls
+                      isMuted={Platform.OS === 'android'}
+                      onError={(error) => {
+                        console.log(`Video ${index} error:`, error);
+                      }}
+                    />
+                  ) : (
+                    <View style={styles.video} />
+                  )}
+                </View>
+              </View>
+            )}
           </View>
         ))}
       </PagerView>
@@ -158,16 +121,14 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
       </View>
 
       <View className="bg-white px-8 pt-4" style={{ paddingBottom: insets.bottom + 16 }}>
-        <Button
-          variant="solid"
-          className="h-auto min-h-[56px] w-full rounded-2xl bg-tertiary-500 p-4"
+        <CustomButton
+          text={isLast ? 'Start Practising' : 'Next'}
+          textClassName="font-medium text-xl text-black"
           onPress={isLast ? handleFinish : handleNext}
-          testID={isLast ? 'start-practising-cta' : 'next-cta'}
-        >
-          <ButtonText className="text-center font-medium text-lg text-black">
-            {isLast ? 'Start Practising' : 'Next'}
-          </ButtonText>
-        </Button>
+          pressedBg="bg-tertiary-600"
+          defaultBg="bg-tertiary-500"
+          iconName="arrow.forward"
+        />
         {!isLast && (
           <Pressable onPress={exitConfirmationAlert} style={{ marginTop: 12, alignSelf: 'center' }}>
             <Text style={{ textDecorationLine: 'underline' }}>Skip tutorial</Text>
@@ -179,7 +140,20 @@ export default function OnboardingTutorial({ onFinish }: { onFinish: () => void 
 }
 
 const styles = StyleSheet.create({
-  video: { width: width * 0.86, height: 300, marginBottom: 20 },
+  video: {
+    width: 240,
+    height: 550,
+    borderRadius: 12,
+  },
+  videoContainer: {
+    // iOS shadow
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    // Android elevation
+    elevation: 4,
+  },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#ccc', marginHorizontal: 4 },
   activeDot: { backgroundColor: '#000' },
 });
