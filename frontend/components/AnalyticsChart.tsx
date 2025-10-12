@@ -3,7 +3,7 @@
  * It supports scrolling to the latest data point and displays a custom pointer label.
  */
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, PixelRatio } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import ArrowButton from './ArrowButton';
 
@@ -35,24 +35,16 @@ function PointerLabel({ items, unit, roundToDigits }: { items: PointerItems; uni
   const first = items?.[0]?.value ?? 0;
   const digits = roundToDigits ?? 2;
   const v = Number(Number(first).toFixed(digits));
-  const text = `Average ${v}${unit === 'Percent (%)' ? '%' : ''}`;
-  const textWidth = text.length * 8; // Rough calculation
+  const text = `${v}${unit === 'Percent (%)' ? '%' : ''}`;
   return (
-    <View
-      style={{
-        height: 24,
-        width: textWidth,
-        backgroundColor: '#000000',
-        borderRadius: 4,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      <Text style={{ color: 'white', fontWeight: '400', fontSize: 12 }}>{text}</Text>
+    <View className="items-center rounded-md bg-black shadow-md">
+      <Text className="font-medium text-base text-white">{text}</Text>
     </View>
   );
 }
 
+// Font size for axis labels, fixed at all times to avoid clipping
+const baseFont = 16;
 /**
  * Line chart card for score vs day with a scroll-to-today affordance.
  *
@@ -99,20 +91,27 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
       {/* rotated y-axis label */}
       <View className="flex-row items-center">
         <View className="w-30 w-8 items-center overflow-visible">
-          <Text className="text-1xl -ml-[10px] h-5 w-[150px] -rotate-90 text-center font-body text-[#777]">{unit}</Text>
+          <Text className="-ml-[16px] w-[200px] -rotate-90 text-center font-body text-base text-[#777]">{unit}</Text>
         </View>
         <View className="mr-8 flex-1">
           <LineChart
             data={filteredData}
             scrollRef={ref}
             showScrollIndicator
-            curved
             thickness={6}
             color={color}
             hideDataPoints
             hideRules
             yAxisLabelSuffix={unit === 'Percent (%)' ? '%' : ''}
-            yAxisLabelWidth={35}
+            xAxisLabelsVerticalShift={10}
+            yAxisTextStyle={{
+              // keep font size consistent regardless of user settings to avoid clipping
+              fontSize: baseFont / PixelRatio.getFontScale(),
+            }}
+            xAxisLabelTextStyle={{
+              fontSize: baseFont / PixelRatio.getFontScale(),
+              transform: [{ rotate: '-45deg' }],
+            }}
             noOfSections={3}
             maxValue={maxValue}
             xAxisThickness={0}
@@ -142,7 +141,7 @@ export default function ScoreVsDayCard({ title, data, color, dateRange, unit, ro
           {({ pressed }) => <ArrowButton pressed={pressed} isAtEnd={isAtEnd} onPress={() => seeToday()} />}
         </Pressable>
       </View>
-      <Text className="text-1xl mt-4 text-center font-body text-gray-500">Day</Text>
+      <Text className="mt-8 text-center font-body text-base text-gray-500">Day</Text>
     </View>
   );
 }
