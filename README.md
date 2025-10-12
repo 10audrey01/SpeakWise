@@ -192,4 +192,7 @@ Frontend tests:
    npm test -- --coverage
    ```
 
+## Additional Notes
 
+### Mock Analysis API
+Note that the mock analysis API in the `backend` folder provided by the PO is designed to trigger issues for particular words. For the best demonstration of SpeakWise and a higher chance to recieve issues in the analysed feedback, select the `Tongue Twisters` category.
