@@ -254,7 +254,7 @@ export default function AnalysisModal({ visible, onClose, prompts }: AnalysisMod
           <View className="h-full w-full flex-1 justify-between">
             {/* Instruction */}
             <CenteredCard>
-              <ChatBubble style={{ width: '100%' }}>
+              <ChatBubble>
                 <Text className="text-center font-medium text-2xl">Record yourself saying:</Text>
               </ChatBubble>
             </CenteredCard>

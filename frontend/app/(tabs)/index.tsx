@@ -122,7 +122,7 @@ export default function HomeScreen() {
         <Center>
           <VStack space="sm" className="items-center">
             <Text className="text-center font-heading text-4xl">Speak and get{'\n'}feedback!</Text>
-            <Text className="text-medium text-center font-heading text-xl text-gray-900">
+            <Text className="text-medium px-4 text-center font-heading text-xl text-gray-900">
               Choose a category to start practising
             </Text>
           </VStack>

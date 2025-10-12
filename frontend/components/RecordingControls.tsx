@@ -117,7 +117,7 @@ export default function RecordingControls({
   };
 
   return (
-    <View className="mt-4 flex w-[100%] self-center">
+    <View className="mt-4 flex w-full self-center">
       {/* Status text: show "Listening..." while recording, "Listening Completed" after, or blank */}
       {recorderState.isRecording ? (
         <Text className="mb-2 text-center font-body text-sm">Listening...</Text>
@@ -131,11 +131,11 @@ export default function RecordingControls({
       )}
 
       {/* Record and Play buttons */}
-      <View className="flex-row">
+      <View className="flex-row items-center justify-center">
         {/* Record/Stop button: toggles recording state */}
         <CustomButton
           text={recorderState.isRecording ? 'Stop' : recordingUri ? 'Re-record' : 'Record'}
-          textClassName="mr-2 flex-shrink font-medium text-xl text-black"
+          textClassName="mr-2 font-medium text-xl text-black overflow-hidden"
           onPress={recorderState.isRecording ? handleStopRecording : handleRecord}
           pressedBg="bg-tertiary-600"
           defaultBg="bg-tertiary-500"

@@ -56,18 +56,18 @@ export default function AnalysisResultView({ speechResult: result }: AnalysisRes
           {/* Score visualization */}
           <SemiCircleProgressBar score={result.result.overallScore} size={220} strokeWidth={14} />
           {/* Reference text */}
-          <Text className="mb-4 text-center font-heading text-3xl">{`"${result.referenceText}"`}</Text>
+          <Text className="mb-4 mt-4 text-center font-heading text-3xl">{`"${result.referenceText}"`}</Text>
         </View>
       ) : (
         // Feedback: show issues and errors
         <View>
           <Text className="mb-4 text-center font-heading text-3xl">Your feedback:</Text>
           {/* Score visualization */}
-          <SemiCircleProgressBar score={result.result.overallScore} size={200} strokeWidth={14} />
+          <SemiCircleProgressBar score={result.result.overallScore} size={220} strokeWidth={14} />
 
           {/* Highlighted reference text with errors */}
           <HighlightedText
-            className="mb-4 mt-2 text-center font-heading text-3xl"
+            className="mb-4 mt-4 text-center font-heading text-3xl"
             text={result.referenceText}
             errors={result.errors}
             graphemeAlignment={result.graphemeAlignment}
