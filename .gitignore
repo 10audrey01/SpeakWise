@@ -723,6 +723,8 @@ ios/
 android/
 !frontend/assets/bootsplash/ios/
 !frontend/assets/bootsplash/android/
+!frontend/assets/videos/ios/
+!frontend/assets/videos/android/
 GoogleService-Info.plist
 
 # Native

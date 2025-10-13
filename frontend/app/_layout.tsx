@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import {  DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -6,12 +6,10 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 import '../global.css';
 import BootSplash from "react-native-bootsplash";
-import { useColorScheme } from '@/hooks/useColorScheme';
 import ProfileScreen from './(tabs)/profile';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 
 function RootNavigator() {
-  const colorScheme = useColorScheme();
   const { user, isLoading } = useAuth();
   const [loaded] = useFonts({
     'Poppins-Regular': require('../assets/fonts/Poppins-Regular.ttf'),
@@ -43,7 +41,7 @@ function RootNavigator() {
 
   // Show main app if user is authenticated
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={DefaultTheme}>
       <Stack>
         <Stack.Screen
           name="(tabs)"

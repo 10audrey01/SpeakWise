@@ -36,7 +36,6 @@ jest.mock('react-native-pager-view', () => {
   return PagerViewMock;
 });
 
-
 // Video mock that exposes play/pause via ref to match component usage.
 jest.mock('expo-av', () => {
   const React = require('react');
@@ -71,19 +70,66 @@ jest.mock('@/components/ui/button', () => {
   };
 });
 
+// Mock CustomButton to render as a simple touchable with text
+jest.mock('@/components/CustomButton', () => {
+  const React = require('react');
+  const { TouchableOpacity, Text } = require('react-native');
+  return function CustomButton({ text, onPress, ...rest }: any) {
+    return (
+      <TouchableOpacity onPress={onPress} {...rest}>
+        <Text>{text}</Text>
+      </TouchableOpacity>
+    );
+  };
+});
+
+// Mock confirmation alert utility
+jest.mock('@/utils/ConfirmationAlertUtils', () => ({
+  createConfirmationAlert: jest.fn(({ onConfirm }) => {
+    // Simulate immediate confirmation for testing
+    if (onConfirm) onConfirm();
+  }),
+}));
+
 describe('OnboardingTutorial', () => {
-  it('renders the first slide', () => {
-    // Render the tutorial and check that key UI elements are present:
-    // - at least one video (mocked)
-    // - welcome headline among slides
-    // - at least one Next CTA
-    const { getAllByTestId, getAllByText } = render(<OnboardingTutorial onFinish={jest.fn()} />);
-    // Videos present
-    expect(getAllByTestId('video').length).toBeGreaterThan(0);
-    // The welcome headline exists among slides (multiple are fine due to mock)
-    expect(getAllByText(/Welcome!/i).length).toBeGreaterThan(0);
-    // Shows a "Next" CTA (at least one)
-    expect(getAllByText(/Next/i).length).toBeGreaterThan(0);
+  it('renders the tutorial with proper structure', () => {
+    // Render the tutorial and check that key structural elements are present:
+    // - pager view for navigation
+    // - welcome title on first slide
+    // - Next button (since it's not the last slide initially)
+    // - skip tutorial text
+    const { getByTestId, getByText, queryByText, queryByTestId } = render(<OnboardingTutorial onFinish={jest.fn()} />);
+
+    // Main structure
+    expect(getByTestId('pager')).toBeTruthy();
+
+    // First slide content
+    expect(getByText('Welcome!')).toBeTruthy();
+    expect(getByText('We will be showing you how to use our application.')).toBeTruthy();
+
+    // Navigation elements
+    expect(getByText('Next')).toBeTruthy();
+    expect(getByText('Skip tutorial')).toBeTruthy();
+
+    // Should not show "Start Practising" button on first slide
+    expect(queryByText('Start Practising')).toBeNull();
+
+    // Videos should NOT render on the first slide (Welcome slide has no video)
+    expect(queryByTestId('video')).toBeNull();
+  });
+
+  it('renders video when navigated to a slide with video content', () => {
+    // Navigate to a slide that has video content and verify video is rendered
+    const { getByText, queryByTestId } = render(<OnboardingTutorial onFinish={jest.fn()} />);
+
+    // Press Next to go to the second slide (which has a video)
+    const nextButton = getByText('Next');
+    fireEvent.press(nextButton);
+
+    // After navigating to slide with video content, a video should be present
+    // Note: This tests the conditional rendering logic for videos
+    const video = queryByTestId('video');
+    expect(video).toBeTruthy();
   });
 
   it('pressing Next on a non-final slide does not finish', () => {
@@ -100,5 +146,46 @@ describe('OnboardingTutorial', () => {
 
     // Still shows some "Next" CTA(s) after moving forward
     expect(queryAllByText(/Next/i).length).toBeGreaterThan(0);
+  });
+
+  it('calls onFinish when reaching the last slide', () => {
+    // Test handleFinish function by navigating to last slide and pressing button
+    const onFinish = jest.fn();
+    const { getByText } = render(<OnboardingTutorial onFinish={onFinish} />);
+
+    // Navigate to the last slide by pressing Next multiple times
+    // First slide -> second slide -> ... -> last slide
+    let nextButton = getByText('Next');
+
+    // Press Next until we reach the last slide (should show "Start Practising")
+    while (nextButton) {
+      fireEvent.press(nextButton);
+      try {
+        nextButton = getByText('Next');
+      } catch {
+        // No more Next button, should be on last slide
+        break;
+      }
+    }
+
+    // Should now show "Start Practising" button
+    const startButton = getByText('Start Practising');
+    fireEvent.press(startButton);
+
+    // Should call onFinish
+    expect(onFinish).toHaveBeenCalled();
+  });
+
+  it('shows confirmation alert when pressing skip tutorial', () => {
+    // Test exitConfirmationAlert function
+    const onFinish = jest.fn();
+    const { getByText } = render(<OnboardingTutorial onFinish={onFinish} />);
+
+    // Press "Skip tutorial"
+    const skipButton = getByText('Skip tutorial');
+    fireEvent.press(skipButton);
+
+    // Since we mocked createConfirmationAlert to auto-confirm, onFinish should be called
+    expect(onFinish).toHaveBeenCalled();
   });
 });
