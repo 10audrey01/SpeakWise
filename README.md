@@ -16,7 +16,7 @@
 | **Charlie Pellett**       | `CharlieBTP`    | Developer    |
 
 ## Project Overview - SpeakWise
-<img width="100" height="100" alt="image" src="https://github.com/user-attachments/assets/5a46df62-a29b-4a21-9544-d54680382baa" />
+<img width="100" height="100" alt="app icon" src="https://github.com/user-attachments/assets/5a46df62-a29b-4a21-9544-d54680382baa" />
 
 SpeakWise is an accessible and inclusive mobile therapy application designed to assist individuals with dysarthria in improving their english speech clarity and speaking confidence without any distractions. The app allows users to practice from a list of pre-approved prompts and receive instant, targeted feedback based on their pronounciation. User's are also able to track their progress through graphical representations of their performance over time.
 
@@ -96,8 +96,17 @@ Ensure you have the following installed on your system:
 - Android or IOS emulator
 - Python (v3.8 or later)
 - pip
+- Git LFS
 
 ### Installation
+
+1. Ensure Git LFS is activated:
+
+   ```
+   git lfs install
+   ```
+
+   NB: check the [Installing Git LFS](#installing-git-lfs) section if this does not work.
 
 1. Clone the repository:
 
@@ -196,3 +205,27 @@ Frontend tests:
 
 ### Mock Analysis API
 Note that the mock analysis API in the `backend` folder provided by the PO is designed to trigger issues for particular words. For the best demonstration of SpeakWise and a higher chance to recieve issues in the analysed feedback, select the `Tongue Twisters` category.
+
+### Installing Git LFS
+
+Git LFS allows large files to be stored in GitHub by only storing metadata linking to the actual file.
+
+On Windows, the Git LFS executable is generally downloaded with git so running the command `git lfs install` should work.
+
+On macOS, this needs to be downloaded separately:
+
+```
+brew install git-lfs
+```
+
+Then run: 
+
+```
+git lfs install
+```
+
+If the repo was cloned before running `git lfs install`, run:
+
+```
+git lfs pull
+```
