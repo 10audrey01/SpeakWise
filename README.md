@@ -1,6 +1,6 @@
-# SOFTENG 761 Pronunciation Mobile App 
+# SpeakWise - Pronunciation Mobile App 
 
-👋 Kia ora! We are Project Team 3 and we're building a fun virtual speech therapy mobile app to help people with speech impairments by delivering instant, friendly feedback on voice recordings!
+👋 Kia ora! We're building a fun virtual speech therapy mobile app to help people with speech impairments by delivering instant, friendly feedback on voice recordings!
 
 ### Team Members
 
@@ -15,7 +15,7 @@
 | **Wesley Key**            | `wesleyk3y`     | Developer    |
 | **Charlie Pellett**       | `CharlieBTP`    | Developer    |
 
-## Project Overview - SpeakWise
+## Project Overview
 <img width="100" height="100" alt="app icon" src="https://github.com/user-attachments/assets/5a46df62-a29b-4a21-9544-d54680382baa" />
 
 SpeakWise is an accessible and inclusive mobile therapy application designed to assist individuals with dysarthria in improving their english speech clarity and speaking confidence without any distractions. The app allows users to practice from a list of pre-approved prompts and receive instant, targeted feedback based on their pronounciation. User's are also able to track their progress through graphical representations of their performance over time.
